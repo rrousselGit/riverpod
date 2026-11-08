@@ -14,6 +14,10 @@
 - Removed the unused internal `onCancel` and `hasListeners` of `$Observable`.
 - Fixed the internal `$Observable` dropping a `null` previous value while
   its notifications were locked.
+- Fix `persist` replacing the data of an `AsyncNotifier`/`StreamNotifier` with
+  the persisted value when the provider emitted data before an asynchronous
+  `Storage.read` completed. The provider no longer goes back to `AsyncLoading`
+  with stale data. (thanks to @uveshm003)
 
 ## 3.5.0 - 2026-11-06
 
