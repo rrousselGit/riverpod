@@ -335,6 +335,9 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
     try {
       _cancelSubscription = listen(
         data: (value) {
+          // The provider produced a value, so the next failure starts from
+          // the first retry delay again.
+          _retryCount = 0;
           onData(AsyncData(value), seamless: !ref.isReload);
           markInitialized();
         },
@@ -517,9 +520,6 @@ abstract class ProviderElement<StateT, ValueT> {
   AsyncValue<ValueT> get value => _value;
   bool setValue(AsyncValue<ValueT> value) {
     if (kDebugMode) _debugDidSetState = true;
-    // A value means the provider recovered, so the next failure starts
-    // from the first retry delay again.
-    if (value is AsyncData<ValueT>) _retryCount = 0;
 
     final previous = this.value;
     final next = _value = value;
@@ -805,9 +805,13 @@ depending on itself.
     _insideBuildFrame = true;
     initState(ref);
     try {
-      final whenComplete = create(ref) ?? (cb) => cb();
+      final whenComplete = create(ref);
+      // A synchronous build that produced a value succeeded, so the next
+      // failure starts from the first retry delay again. Asynchronous builds
+      // reset the count when their future or stream emits a value.
+      if (whenComplete == null && value is AsyncData<ValueT>) _retryCount = 0;
 
-      whenComplete(_didCompleteInitialization);
+      (whenComplete ?? (cb) => cb())(_didCompleteInitialization);
     } catch (err, stack) {
       if (kDebugMode) _debugDidSetState = true;
 

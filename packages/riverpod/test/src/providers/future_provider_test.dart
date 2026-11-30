@@ -404,6 +404,32 @@ void main() {
         }),
       );
 
+      test(
+        'does not reset the retry count when build sets cached data then fails',
+        () async {
+          final counts = <int>[];
+          final container = ProviderContainer.test();
+          final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
+            () => DeferredAsyncNotifier((ref, self) async {
+              // Show cached data while loading, then fail.
+              self.state = const AsyncData(42);
+              throw Exception('transient');
+            }),
+            retry: (retryCount, _) {
+              counts.add(retryCount);
+              if (retryCount >= 2) return null;
+              return const Duration(milliseconds: 1);
+            },
+          );
+          container.listen(provider, (_, _) {});
+
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+
+          // The retry limit is still reached, instead of retrying forever.
+          expect(counts, [0, 1, 2]);
+        },
+      );
+
       test('resets the retry count once the future resolves', () async {
         final counts = <int>[];
         final container = ProviderContainer.test(
