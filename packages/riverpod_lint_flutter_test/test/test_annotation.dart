@@ -47,6 +47,7 @@ class TestFor {
   static const avoid_ref_inside_state_dispose = TestFor(
     'avoid_ref_inside_state_dispose',
   );
+  static const avoid_ref_read_future = TestFor('avoid_ref_read_future');
   static const only_use_keep_alive_inside_keep_alive = TestFor(
     'only_use_keep_alive_inside_keep_alive',
   );

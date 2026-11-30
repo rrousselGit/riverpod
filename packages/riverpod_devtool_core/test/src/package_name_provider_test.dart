@@ -30,6 +30,7 @@ Future<String?> _packageName(FakeConnection connection) {
   final container = ProviderContainer.test(
     overrides: [appConnectionProvider.overrideWith((ref) => connection)],
   );
+  // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
   return container.read(currentPackageNameProvider.future);
 }
 
@@ -71,10 +72,12 @@ void main() {
         overrides: [appConnectionProvider.overrideWith((ref) => connection)],
       );
       container.listen(currentPackageNameProvider, (_, _) {});
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(currentPackageNameProvider.future), isNull);
 
       connection.isolate = IsolateRef(id: 'isolates/2', name: 'main');
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(currentPackageNameProvider.future), 'my_app');
     });
 
@@ -82,6 +85,7 @@ void main() {
       final app = await startApp();
 
       expect(
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await app.container().read(currentPackageNameProvider.future),
         isNull,
       );

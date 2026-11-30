@@ -62,6 +62,7 @@ class DevtoolSessionNotifier extends AsyncNotifier<String> {
   Future<void> close() async {
     final sessionId = state.value;
     if (sessionId == null) return;
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final eval = await ref.read(riverpodEvalProvider.future);
     await _closeSession(eval, sessionId);
   }

@@ -275,6 +275,7 @@ void main() {
           container.listen(provider, (a, b) {});
 
           completer.complete(0);
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await container.read(provider.future);
 
           completer = Completer<int>();
@@ -417,6 +418,7 @@ void main() {
         });
 
         container.read(dep);
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(provider.future);
         expect(container.read(provider), const AsyncValue.data(0));
 
@@ -518,6 +520,7 @@ void main() {
           return 0;
         });
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(provider.future);
         expect(container.read(provider), const AsyncValue.data(0));
 
@@ -4906,6 +4909,7 @@ void main() {
         expect(callCount, 0);
         expect(sub.read(), const AsyncValue<int>.loading());
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(computed.future);
 
         expect(sub.read(), const AsyncValue<int>.data(0));
@@ -4923,6 +4927,7 @@ void main() {
         );
         expect(callCount, 1);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(computed.future);
 
         expect(sub.read(), const AsyncValue<int>.data(42));

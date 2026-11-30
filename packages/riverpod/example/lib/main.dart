@@ -52,6 +52,7 @@ Future<void> main() async {
   final container = ProviderContainer();
 
   /// Obtains the [Repository]. This will implicitly load [Configuration] too.
+  // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
   final repository = await container.read(repositoryProvider.future);
 
   final comics = await repository.fetchComics();

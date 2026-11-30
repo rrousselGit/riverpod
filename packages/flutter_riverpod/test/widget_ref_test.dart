@@ -16,6 +16,7 @@ void main() {
 
         final ref = tester.firstElement(find.byType(Consumer)) as WidgetRef;
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await ref.read(provider.future);
         expect(ref.read(provider), const AsyncValue.data(0));
 

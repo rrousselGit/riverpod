@@ -56,6 +56,7 @@ void main() {
     final container = ProviderContainer.test();
 
     await expectLater(
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       container.read(appConnectionProvider.future),
       throwsA(isA<UnimplementedError>()),
     );

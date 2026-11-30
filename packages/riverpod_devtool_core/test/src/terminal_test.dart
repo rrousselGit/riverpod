@@ -15,6 +15,7 @@ void main() {
       () async {
         final container = app.container();
         final counter = await container.element('counterProvider');
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         final eval = await container.read(evalProvider.future);
         final isAlive = Disposable();
 
@@ -77,6 +78,7 @@ void main() {
     test('runs in the library of the notifier', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       final isAlive = Disposable();
 
@@ -97,6 +99,7 @@ void main() {
     test('variables without a value are null', () async {
       final container = app.container();
       final provider = await container.element('doubleProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       final isAlive = Disposable();
       expect(provider.notifier, isNull);
@@ -142,6 +145,7 @@ void main() {
     test('reports code that does not compile as the user typed it', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
 
       for (final notifier in [counter.notifier!.state, null]) {
@@ -176,6 +180,7 @@ void main() {
     test('reports code of several lines that does not compile', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       Future<String> error(String code) async {
         final result = await evalInTerminal(
@@ -203,6 +208,7 @@ void main() {
     test('reports code that fails as an error', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
 
       final result = await evalInTerminal(
@@ -227,6 +233,7 @@ void main() {
     test('fails once when nothing can be read anymore', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
 
       // Failures that nothing handles would fail this test.
@@ -247,6 +254,7 @@ void main() {
     test('reports objects that cannot be read anymore', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       final gone = RootCachedObject(CacheId('${eval.sessionId}:gone'));
 

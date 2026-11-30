@@ -3113,6 +3113,7 @@ void main() {
         final container = ProviderContainer.test();
         final provider = FutureProvider<int>((r) async => 0);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(provider.future);
         expect(container.read(provider), const AsyncValue.data(0));
 
@@ -5903,6 +5904,7 @@ void main() {
           });
           final container = ProviderContainer.test();
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(42));
 
           expect(callCount, 1);
@@ -5927,6 +5929,7 @@ void main() {
           );
           expect(callCount, 2);
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(21));
           expect(callCount, 2);
         },
@@ -5944,6 +5947,7 @@ void main() {
         expect(container.refresh(provider), const AsyncValue<int>.loading());
         expect(container.read(provider), const AsyncValue<int>.loading());
         expect(callCount, 1);
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(42));
         expect(callCount, 1);
       });
@@ -5972,6 +5976,7 @@ void main() {
           container.refresh(provider);
 
           expect(callCount, 2);
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(21));
           expect(callCount, 2);
         },
@@ -6512,6 +6517,7 @@ void main() {
         final completer = Completer<int>();
         final provider = FutureProvider((ref) => completer.future);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         final future = container.read(provider.future);
         container.dispose();
         clearInteractions(observer);
@@ -6532,6 +6538,7 @@ void main() {
         );
 
         container.listen(provider, (_, _) {});
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(provider.future).catchError((_) {});
 
         verifyInOrder([
@@ -6578,6 +6585,7 @@ void main() {
         );
 
         container.listen(provider, (_, _) {});
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(provider.future).catchError((_) {});
 
         verifyInOrder([

@@ -171,6 +171,7 @@ void main() {
       expect(find.text('is combined? false'), findsOneWidget);
 
       final container = tester.container(of: find.byKey(key));
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await container.read(futureProvider.future);
       await tester.pump();
 

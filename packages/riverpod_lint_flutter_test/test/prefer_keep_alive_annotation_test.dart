@@ -1,18 +1,10 @@
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
-import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
-import 'package:analyzer/error/listener.dart';
 import 'package:path/path.dart' as p;
-import 'package:riverpod_analyzer_utils/riverpod_analyzer_utils.dart';
 import 'package:riverpod_lint/src/lints/prefer_keep_alive_annotation.dart';
 import 'package:test/test.dart';
 
-import 'context.dart';
-import 'io_utils.dart';
-import 'registry.dart';
+import 'run_rule.dart';
 
 /// The declarations of [_fixturePath] which are expected to be reported.
 const _expectedReports = ['first', 'FirstClass'];
@@ -39,23 +31,9 @@ Future<void> main() async {
   late final List<Diagnostic> diagnostics;
 
   setUpAll(() async {
-    final collection = AnalysisContextCollection(
-      includedPaths: [_fixturePath],
-      sdkPath: dartSdkPath,
-    );
-    final session = collection.contextFor(_fixturePath).currentSession;
-
-    final unitResult =
-        await session.getResolvedUnit(_fixturePath) as ResolvedUnitResult;
-    final libraryResult =
-        await session.getResolvedLibrary(_fixturePath) as ResolvedLibraryResult;
-
-    unit = unitResult.unit;
-    diagnostics = _run(
-      PreferKeepAliveAnnotation(),
-      unit: unitResult,
-      library: libraryResult,
-    );
+    final result = await runRule(PreferKeepAliveAnnotation(), _fixturePath);
+    unit = result.unit.unit;
+    diagnostics = result.diagnostics;
   });
 
   test('reports providers which start with ref.keepAlive()', () {
@@ -76,36 +54,6 @@ Future<void> main() async {
   });
 }
 
-/// Runs [rule] against [unit] and returns the diagnostics it emitted.
-List<Diagnostic> _run(
-  AbstractAnalysisRule rule, {
-  required ResolvedUnitResult unit,
-  required ResolvedLibraryResult library,
-}) {
-  final previousErrorReporter = errorReporter;
-  errorReporter = (_) {};
-
-  try {
-    final diagnosticsListener = RecordingDiagnosticListener();
-    final registry = Registry();
-
-    rule.reporter = DiagnosticReporter(
-      diagnosticsListener,
-      unit.libraryFragment.source,
-    );
-    rule.registerNodeProcessors(
-      registry,
-      Context.fromResolvedUnitResult(unit, library, diagnosticsListener),
-    );
-
-    unit.unit.accept(_InvokeVisitor(registry));
-
-    return diagnosticsListener.diagnostics;
-  } finally {
-    errorReporter = previousErrorReporter;
-  }
-}
-
 /// The name of the top-level declaration of [unit] containing [offset].
 String _declarationAt(CompilationUnit unit, int offset) {
   for (final declaration in unit.declarations) {
@@ -119,19 +67,4 @@ String _declarationAt(CompilationUnit unit, int offset) {
   }
 
   return 'unknown declaration at $offset';
-}
-
-class _InvokeVisitor extends GeneralizingAstVisitor<void> {
-  _InvokeVisitor(this.registry);
-
-  final Registry registry;
-
-  @override
-  void visitNode(AstNode node) {
-    super.visitNode(node);
-
-    for (final (_, visitor) in registry.visitors) {
-      node.accept(visitor);
-    }
-  }
 }
