@@ -28,6 +28,8 @@ Future<void> fromRef(Ref ref) async {
   await ref.read(family(0).future);
   // ignore: riverpod_lint/avoid_ref_read_future
   await ref.read(notifier.future);
+  // ignore: riverpod_lint/avoid_ref_read_future
+  await ref.read((provider.future));
 
   ref.read(syncProvider);
   ref.read(notifier.notifier);

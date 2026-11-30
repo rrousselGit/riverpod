@@ -50,7 +50,10 @@ class _Visitor extends SimpleAstVisitor<void> {
       return;
     }
 
-    final property = switch (node.argumentList.arguments.singleOrNull) {
+    final property = switch (node.argumentList.arguments
+        .whereType<Expression>()
+        .singleOrNull
+        ?.unParenthesized) {
       PropertyAccess(:final propertyName) => propertyName,
       PrefixedIdentifier(:final identifier) => identifier,
       _ => null,
