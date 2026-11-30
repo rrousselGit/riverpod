@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:async/async.dart';
 import 'package:mockito/mockito.dart';
 import 'package:riverpod/src/internals.dart';
 import 'package:test/test.dart';
@@ -744,11 +745,14 @@ void main() {
 
         test(
           'resets the retry count once an async build emits a value',
-          () async {
-            final counts = <int>[];
+          () => fakeAsync((fake) async {
+            final retries = StreamController<int>();
+            addTearDown(retries.close);
+            final retryQueue = StreamQueue(retries.stream);
+            addTearDown(retryQueue.cancel);
             final container = ProviderContainer.test(
               retry: (retryCount, _) {
-                counts.add(retryCount);
+                retries.add(retryCount);
                 return const Duration(milliseconds: 50);
               },
             );
@@ -759,25 +763,31 @@ void main() {
             });
             container.listen(provider, (_, _) {});
 
-            await pumpEventQueue();
-            expect(counts, [0]);
+            var nextRetry = retryQueue.next;
+            fake.elapse(Duration.zero);
+            expect(await nextRetry, 0);
 
             fail = false;
-            expect(await container.read(provider.future), 42);
+            final value = container.read(provider.future);
+            fake.elapse(const Duration(milliseconds: 50));
+            expect(await value, 42);
 
             // A later failure starts from the first delay again.
             fail = true;
             container.invalidate(provider);
-            await pumpEventQueue();
-
-            expect(counts, [0, 0]);
-          },
+            nextRetry = retryQueue.next;
+            fake.elapse(Duration.zero);
+            expect(await nextRetry, 0);
+          }),
         );
 
         test(
           'keeps the retry count when an async build sets data and then fails',
-          () async {
-            final counts = <int>[];
+          () => fakeAsync((fake) async {
+            final retries = StreamController<int>();
+            addTearDown(retries.close);
+            final retryQueue = StreamQueue(retries.stream);
+            addTearDown(retryQueue.cancel);
             final container = ProviderContainer.test();
             final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
               () => DeferredAsyncNotifier((ref, self) async {
@@ -785,19 +795,21 @@ void main() {
                 throw StateError('');
               }),
               retry: (retryCount, _) {
-                counts.add(retryCount);
+                retries.add(retryCount);
                 if (retryCount >= 2) return null;
-                return const Duration(milliseconds: 1);
+                return const Duration(milliseconds: 50);
               },
             );
             container.listen(provider, (_, _) {});
 
-            await Future<void>.delayed(const Duration(milliseconds: 100));
-
             // Data set by the build itself is not a successful build, so the
-            // retry limit is still reached.
-            expect(counts, [0, 1, 2]);
-          },
+            // count keeps growing until the retry limit is reached.
+            for (final expected in [0, 1, 2]) {
+              final nextRetry = retryQueue.next;
+              fake.elapse(const Duration(milliseconds: 50));
+              expect(await nextRetry, expected);
+            }
+          }),
         );
 
         test(
