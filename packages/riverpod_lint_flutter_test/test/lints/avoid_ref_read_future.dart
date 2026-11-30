@@ -16,6 +16,11 @@ class Counter extends AsyncNotifier<int> {
   Future<int> build() async => 0;
 }
 
+/// A `future` that does not come from Riverpod.
+class Holder {
+  final future = Provider((ref) => 0);
+}
+
 Future<void> fromRef(Ref ref) async {
   // ignore: riverpod_lint/avoid_ref_read_future
   await ref.read(provider.future);
@@ -26,6 +31,7 @@ Future<void> fromRef(Ref ref) async {
 
   ref.read(syncProvider);
   ref.read(notifier.notifier);
+  ref.read(Holder().future);
   await ref.watch(provider.future);
 
   final sub = ref.listen(provider.future, (_, _) {});
