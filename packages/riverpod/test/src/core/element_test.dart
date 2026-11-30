@@ -703,6 +703,46 @@ void main() {
         );
 
         test(
+          'resets the retry count after a successful build',
+          () => fakeAsync((fake) {
+            final retry = RetryMock();
+            when(retry(any, any)).thenReturn(const Duration(milliseconds: 200));
+            final container = ProviderContainer.test(retry: retry.call);
+            var fail = true;
+            final provider = Provider<int>((ref) {
+              if (fail) throw StateError('');
+              return 42;
+            });
+
+            container.listen(
+              provider,
+              (prev, next) {},
+              fireImmediately: true,
+              onError: (e, s) {},
+            );
+
+            verifyOnly(retry, retry(0, isStateError));
+
+            fake.elapse(const Duration(milliseconds: 200));
+
+            verifyOnly(retry, retry(1, isStateError));
+
+            fail = false;
+            fake.elapse(const Duration(milliseconds: 200));
+
+            expect(container.read(provider), 42);
+            verifyNoMoreInteractions(retry);
+
+            // A later failure starts from the first delay again.
+            fail = true;
+            container.invalidate(provider);
+            fake.elapse(const Duration(milliseconds: 50));
+
+            verifyOnly(retry, retry(0, isStateError));
+          }),
+        );
+
+        test(
           'delays by the duration returned',
           () => fakeAsync((fake) {
             final container = ProviderContainer.test(

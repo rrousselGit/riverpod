@@ -517,6 +517,9 @@ abstract class ProviderElement<StateT, ValueT> {
   AsyncValue<ValueT> get value => _value;
   bool setValue(AsyncValue<ValueT> value) {
     if (kDebugMode) _debugDidSetState = true;
+    // A value means the provider recovered, so the next failure starts
+    // from the first retry delay again.
+    if (value is AsyncData<ValueT>) _retryCount = 0;
 
     final previous = this.value;
     final next = _value = value;
