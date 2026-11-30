@@ -1,5 +1,9 @@
 ## Unreleased patch
 
+- Fix `provider.future` never completing when a provider with `retry` fails
+  while nothing listens to it, such as with `container.read(provider.future)`.
+  It now completes with the error, and the provider retries once it is
+  listened again (#4675). (thanks to @Franklyn-R-Silva)
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - Fix the devtool failing to refresh when several tools inspect an application at the same time.
 - Fix an `autoDispose` provider being disposed while still listened to or kept

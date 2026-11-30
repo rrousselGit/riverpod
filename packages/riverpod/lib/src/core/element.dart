@@ -836,6 +836,14 @@ depending on itself.
           _pendingRetryTimer = null;
           _retryCount++;
           invalidateSelf(asReload: false, manual: false);
+          // Paused providers retry once listened again; fail `.future` now.
+          final self = this;
+          if (!isActive && self is ElementWithFuture<StateT, ValueT>) {
+            self._futureCompleter
+              ?..future.ignore()
+              ..completeError(error, stackTrace);
+            self._futureCompleter = null;
+          }
         });
       });
     }

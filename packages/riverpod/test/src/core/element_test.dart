@@ -644,6 +644,43 @@ void main() {
         }),
       );
 
+      test('fails `.future` of unlistened providers', () async {
+        final container = ProviderContainer.test(
+          retry: (count, _) => count >= 1 ? null : Duration.zero,
+        );
+        var buildCount = 0;
+        final provider = FutureProvider<int>((ref) async {
+          buildCount++;
+          throw StateError('');
+        });
+
+        await expectLater(
+          container.read(provider.future).timeout(const Duration(seconds: 5)),
+          throwsStateError,
+        );
+        expect(buildCount, 1);
+
+        container.listen(provider, (_, _) {}, onError: (_, _) {});
+
+        expect(buildCount, 2);
+      });
+
+      test('does not retry providers whose listeners were removed', () async {
+        final container = ProviderContainer.test(
+          retry: (count, _) => count >= 2 ? null : Duration.zero,
+        );
+        var buildCount = 0;
+        final provider = FutureProvider<int>((ref) async {
+          buildCount++;
+          throw StateError('');
+        });
+
+        container.listen(provider, (_, _) {}, onError: (_, _) {}).close();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        expect(buildCount, 1);
+      });
+
       group('custom retry', () {
         test(
           'if returns null, stops retrying',

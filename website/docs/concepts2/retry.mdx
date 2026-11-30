@@ -160,9 +160,12 @@ final value = await ref.watch(myProvider.future);
 But you may wonder how automatic retry interacts with this.
 
 In short, when an asynchronous provider fails and is retried, the associated future
-will keep waiting until either:
-- all retries are exhausted, or
-- the provider succeeds.
+will keep waiting until one of these happens:
+- all retries are exhausted,
+- the provider succeeds, or
+- a retry is due while nothing listens to the provider, such as after
+  `ref.read(myProvider.future)`. As paused providers only retry once listened
+  again, the future completes with the error instead.
 
 This ensures that `await ref.watch(myProvider.future)` skips the intermediate failures.
 
