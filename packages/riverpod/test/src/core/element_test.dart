@@ -743,6 +743,64 @@ void main() {
         );
 
         test(
+          'resets the retry count once an async build emits a value',
+          () async {
+            final counts = <int>[];
+            final container = ProviderContainer.test(
+              retry: (retryCount, _) {
+                counts.add(retryCount);
+                return const Duration(milliseconds: 50);
+              },
+            );
+            var fail = true;
+            final provider = FutureProvider<int>((ref) async {
+              if (fail) throw StateError('');
+              return 42;
+            });
+            container.listen(provider, (_, _) {});
+
+            await pumpEventQueue();
+            expect(counts, [0]);
+
+            fail = false;
+            expect(await container.read(provider.future), 42);
+
+            // A later failure starts from the first delay again.
+            fail = true;
+            container.invalidate(provider);
+            await pumpEventQueue();
+
+            expect(counts, [0, 0]);
+          },
+        );
+
+        test(
+          'keeps the retry count when an async build sets data and then fails',
+          () async {
+            final counts = <int>[];
+            final container = ProviderContainer.test();
+            final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
+              () => DeferredAsyncNotifier((ref, self) async {
+                self.state = const AsyncData(42);
+                throw StateError('');
+              }),
+              retry: (retryCount, _) {
+                counts.add(retryCount);
+                if (retryCount >= 2) return null;
+                return const Duration(milliseconds: 1);
+              },
+            );
+            container.listen(provider, (_, _) {});
+
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+
+            // Data set by the build itself is not a successful build, so the
+            // retry limit is still reached.
+            expect(counts, [0, 1, 2]);
+          },
+        );
+
+        test(
           'delays by the duration returned',
           () => fakeAsync((fake) {
             final container = ProviderContainer.test(
