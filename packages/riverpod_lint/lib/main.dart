@@ -11,6 +11,7 @@ import 'src/lints/async_value_nullable_pattern.dart';
 import 'src/lints/avoid_build_context_in_providers.dart';
 import 'src/lints/avoid_public_notifier_properties.dart';
 import 'src/lints/avoid_ref_inside_state_dispose.dart';
+import 'src/lints/avoid_ref_read_future.dart';
 import 'src/lints/functional_ref.dart';
 import 'src/lints/missing_provider_scope.dart';
 import 'src/lints/notifier_build.dart';
@@ -41,6 +42,7 @@ class _RiverpodPlugin extends Plugin {
     registry.registerWarningRule(AvoidBuildContextInProviders());
     registry.registerWarningRule(AvoidPublicNotifierProperties());
     registry.registerWarningRule(AvoidRefInsideStateDispose());
+    registry.registerWarningRule(AvoidRefReadFuture());
 
     registry.registerWarningRule(FunctionalRef());
     registry.registerFixForRule(FunctionalRef.code, FunctionalRefFix.new);

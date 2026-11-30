@@ -23,6 +23,7 @@ void main() {
         addTearDown(controller.close);
 
         container.listen(provider, (p, n) {});
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(42));
         expect(container.read(provider), const AsyncData<int>(42));
 
@@ -44,6 +45,7 @@ void main() {
 
         verifyNoMoreInteractions(listener);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(21));
         expect(container.read(provider), const AsyncData<int>(21));
       },
@@ -55,6 +57,7 @@ void main() {
       final provider = StreamProvider((ref) => Stream.value(result));
 
       container.listen(provider, (p, n) {});
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(provider.future), 0);
       expect(container.read(provider), const AsyncValue.data(0));
 
@@ -66,6 +69,7 @@ void main() {
         ),
       );
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(provider.future), 1);
       expect(container.read(provider), const AsyncValue.data(1));
     });
@@ -330,6 +334,7 @@ void main() {
 
           container.listen(provider, (p, n) {});
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(0));
           expect(container.read(provider), const AsyncData(0));
 
@@ -338,6 +343,7 @@ void main() {
             const AsyncLoading<int>().copyWithPrevious(const AsyncData(0)),
           );
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(1));
           expect(container.read(provider), const AsyncData(1));
 
@@ -347,6 +353,7 @@ void main() {
             container.read(provider),
             const AsyncLoading<int>().copyWithPrevious(const AsyncData(1)),
           );
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(2));
           expect(container.read(provider), const AsyncData(2));
         },
@@ -363,6 +370,7 @@ void main() {
 
           container.listen(provider, (p, n) {});
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(0));
           expect(container.read(provider), const AsyncData(0));
 
@@ -375,6 +383,7 @@ void main() {
             ),
           );
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(1));
           expect(container.read(provider), const AsyncData(1));
         },
@@ -391,6 +400,7 @@ void main() {
 
           container.listen(provider, (p, n) {});
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(0));
           expect(container.read(provider), const AsyncData(0));
 
@@ -403,6 +413,7 @@ void main() {
             ),
           );
 
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           await expectLater(container.read(provider.future), completion(1));
           expect(container.read(provider), const AsyncData(1));
         },
@@ -423,99 +434,98 @@ void main() {
         );
 
         container.listen(provider, (p, n) {});
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(42));
         expect(container.read(provider), const AsyncData(42));
 
         expect(root.getAllProviderElements(), isEmpty);
       });
 
-      group(
-        'scoping an override overrides all the associated sub-providers',
-        () {
-          test('when passing the provider itself', () async {
-            final provider = StreamProvider(
-              (ref) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [provider],
-            );
+      group('scoping an override overrides all the associated sub-providers', () {
+        test('when passing the provider itself', () async {
+          final provider = StreamProvider(
+            (ref) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [provider],
+          );
 
-            container.listen(provider, (p, n) {});
-            expect(await container.read(provider.future), 0);
-            expect(container.read(provider), const AsyncValue.data(0));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider,
-                ),
-              ]),
-            );
-          });
+          container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider.future), 0);
+          expect(container.read(provider), const AsyncValue.data(0));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider,
+              ),
+            ]),
+          );
+        });
 
-          test('when using provider.overrideWithValue', () async {
-            final provider = StreamProvider(
-              (ref) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [
-                provider.overrideWithValue(const AsyncValue.data(42)),
-              ],
-            );
+        test('when using provider.overrideWithValue', () async {
+          final provider = StreamProvider(
+            (ref) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [provider.overrideWithValue(const AsyncValue.data(42))],
+          );
 
-            container.listen(provider, (p, n) {});
-            expect(await container.read(provider.future), 42);
-            expect(container.read(provider), const AsyncValue.data(42));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider,
-                ),
-              ]),
-            );
-          });
+          container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider.future), 42);
+          expect(container.read(provider), const AsyncValue.data(42));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider,
+              ),
+            ]),
+          );
+        });
 
-          test('when using provider.overrideWith', () async {
-            final provider = StreamProvider(
-              (ref) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [provider.overrideWith((ref) => Stream.value(42))],
-            );
+        test('when using provider.overrideWith', () async {
+          final provider = StreamProvider(
+            (ref) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [provider.overrideWith((ref) => Stream.value(42))],
+          );
 
-            container.listen(provider, (p, n) {});
-            expect(await container.read(provider.future), 42);
-            expect(container.read(provider), const AsyncValue.data(42));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider,
-                ),
-              ]),
-            );
-          });
-        },
-      );
+          container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider.future), 42);
+          expect(container.read(provider), const AsyncValue.data(42));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider,
+              ),
+            ]),
+          );
+        });
+      });
     });
 
     group('.future', () {
@@ -548,6 +558,7 @@ void main() {
           // No value were emitted, so the future will fail. Catching the error to
           // avoid false positive.
           unawaited(
+            // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
             container.read(provider.future).catchError((Object _) => 0),
           );
         },
@@ -560,6 +571,7 @@ void main() {
           final provider = StreamProvider<int>((_) => controller.stream);
 
           container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           final future = container.read(provider.future);
 
           controller.add(42);
@@ -577,6 +589,7 @@ void main() {
           controller.add(42);
 
           container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           final future = container.read(provider.future);
 
           await expectLater(future, completion(42));
@@ -595,6 +608,7 @@ void main() {
           controller.addError(42);
 
           container.listen(provider, (p, n) {});
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
           final future = container.read(provider.future);
 
           await expectLater(future, throwsA(42));
@@ -684,96 +698,96 @@ void main() {
     });
 
     group('scoping', () {
-      group(
-        'scoping an override overrides all the associated subproviders',
-        () {
-          test('when passing the provider itself', () async {
-            final provider = StreamProvider.autoDispose.family<int, int>(
-              (ref, _) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [provider],
-            );
+      group('scoping an override overrides all the associated subproviders', () {
+        test('when passing the provider itself', () async {
+          final provider = StreamProvider.autoDispose.family<int, int>(
+            (ref, _) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [provider],
+          );
 
-            container.listen(provider(0), (p, n) {});
+          container.listen(provider(0), (p, n) {});
 
-            expect(await container.read(provider(0).future), 0);
-            expect(container.read(provider(0)), const AsyncData(0));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider(0),
-                ),
-              ]),
-            );
-          });
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider(0).future), 0);
+          expect(container.read(provider(0)), const AsyncData(0));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider(0),
+              ),
+            ]),
+          );
+        });
 
-          test('when passing the provider itself', () async {
-            final provider = StreamProvider.family<int, int>(
-              (ref, _) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [provider],
-            );
+        test('when passing the provider itself', () async {
+          final provider = StreamProvider.family<int, int>(
+            (ref, _) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [provider],
+          );
 
-            container.listen(provider(0), (p, n) {});
+          container.listen(provider(0), (p, n) {});
 
-            expect(await container.read(provider(0).future), 0);
-            expect(container.read(provider(0)), const AsyncData(0));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider(0),
-                ),
-              ]),
-            );
-          });
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider(0).future), 0);
+          expect(container.read(provider(0)), const AsyncData(0));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider(0),
+              ),
+            ]),
+          );
+        });
 
-          test('when using provider.overrideWith', () async {
-            final provider = StreamProvider.family<int, int>(
-              (ref, _) => Stream.value(0),
-              dependencies: const [],
-            );
-            final root = ProviderContainer.test();
-            final container = ProviderContainer.test(
-              parent: root,
-              overrides: [
-                provider.overrideWith((ref, value) => Stream.value(42)),
-              ],
-            );
+        test('when using provider.overrideWith', () async {
+          final provider = StreamProvider.family<int, int>(
+            (ref, _) => Stream.value(0),
+            dependencies: const [],
+          );
+          final root = ProviderContainer.test();
+          final container = ProviderContainer.test(
+            parent: root,
+            overrides: [
+              provider.overrideWith((ref, value) => Stream.value(42)),
+            ],
+          );
 
-            container.listen(provider(0), (p, n) {});
+          container.listen(provider(0), (p, n) {});
 
-            expect(await container.read(provider(0).future), 42);
-            expect(container.read(provider(0)), const AsyncData(42));
-            expect(root.getAllProviderElements(), isEmpty);
-            expect(
-              container.getAllProviderElements(),
-              unorderedEquals(<Object?>[
-                isA<ProviderElement>().having(
-                  (e) => e.origin,
-                  'origin',
-                  provider(0),
-                ),
-              ]),
-            );
-          });
-        },
-      );
+          // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
+          expect(await container.read(provider(0).future), 42);
+          expect(container.read(provider(0)), const AsyncData(42));
+          expect(root.getAllProviderElements(), isEmpty);
+          expect(
+            container.getAllProviderElements(),
+            unorderedEquals(<Object?>[
+              isA<ProviderElement>().having(
+                (e) => e.origin,
+                'origin',
+                provider(0),
+              ),
+            ]),
+          );
+        });
+      });
 
       test('can be auto-scoped', () async {
         final dep = Provider((ref) => 0, dependencies: const []);
@@ -789,6 +803,7 @@ void main() {
 
         container.listen(provider(10), (p, n) {});
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider(10).future), completion(52));
         expect(container.read(provider(10)), const AsyncData(52));
 
@@ -809,6 +824,7 @@ void main() {
 
         container.listen(provider(10), (p, n) {});
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider(10).future), completion(52));
         expect(container.read(provider(10)), const AsyncData(52));
 
@@ -832,6 +848,7 @@ void main() {
 
       container.listen(provider, (p, n) {});
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await expectLater(container.read(provider.future), completion(42));
       expect(container.read(provider), const AsyncData(42));
 
@@ -852,6 +869,7 @@ void main() {
 
         container.listen(provider, (prev, value) {});
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(42));
         expect(container.read(provider), const AsyncData<int>(42));
 
@@ -873,6 +891,7 @@ void main() {
 
         verifyNoMoreInteractions(listener);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), completion(21));
         expect(container.read(provider), const AsyncData<int>(21));
       },
@@ -887,6 +906,7 @@ void main() {
 
       container.listen(provider, (_, _) {});
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(provider.future), 0);
       expect(container.read(provider), const AsyncValue.data(0));
 
@@ -898,6 +918,7 @@ void main() {
         ),
       );
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(provider.future), 1);
       expect(container.read(provider), const AsyncValue.data(1));
     });
@@ -946,6 +967,7 @@ void main() {
 
         // No value were emitted, so the future will fail. Catching the error to
         // avoid false positive.
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         unawaited(container.read(provider.future).catchError((Object _) => 0));
       },
     );
@@ -964,6 +986,7 @@ void main() {
 
         container.listen(provider, (p, n) {});
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         expect(await container.read(provider.future), 0);
         expect(container.read(provider), const AsyncValue.data(0));
         expect(root.getAllProviderElements(), isEmpty);
@@ -986,6 +1009,7 @@ void main() {
           overrides: [provider.overrideWithValue(const AsyncValue.data(42))],
         );
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         expect(await container.read(provider.future), 42);
         expect(container.read(provider), const AsyncValue.data(42));
         expect(root.getAllProviderElements(), isEmpty);
@@ -1010,6 +1034,7 @@ void main() {
 
         container.listen(provider, (p, n) {});
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         expect(await container.read(provider.future), 42);
         expect(container.read(provider), const AsyncValue.data(42));
         expect(root.getAllProviderElements(), isEmpty);

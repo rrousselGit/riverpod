@@ -200,6 +200,7 @@ class InvalidateProviderButton extends ConsumerWidget {
 
     String? errorMessage;
     try {
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final evalFactory = await ref.read(evalProvider.future);
       await element.invalidate(evalFactory, isAlive: isAlive);
     } catch (error) {

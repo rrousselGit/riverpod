@@ -53,6 +53,7 @@ Riverpod_lint adds various warnings with quick fixes and refactoring options, su
   - [riverpod\_syntax\_error (riverpod\_generator only)](#riverpod_syntax_error-riverpod_generator-only)
   - [async\_value\_nullable\_pattern](#async_value_nullable_pattern)
   - [protected\_notifier\_properties](#protected_notifier_properties)
+  - [avoid\_ref\_read\_future](#avoid_ref_read_future)
 - [All assists](#all-assists)
   - [Wrap widgets with a `Consumer`](#wrap-widgets-with-a-consumer)
   - [Wrap widgets with a `ProviderScope`](#wrap-widgets-with-a-providerscope)
@@ -789,6 +790,41 @@ class B extends _$B {
     // Only access what notifiers explicitly enables us to.
     ref.read(aProvider.notifier).increment();
   }
+}
+```
+
+### avoid_ref_read_future
+
+Avoid `ref.read(provider.future)`, including with a `WidgetRef` or a
+`ProviderContainer`. A provider that is only read is paused,
+so its future may never complete, such as when the provider fails and retries.
+Read it inside a mutation instead, with `tsx.get`, which keeps the provider
+alive until the mutation completes.
+
+**Bad**:
+
+```dart
+final userProvider = FutureProvider<String>((ref) async => 'John');
+
+Future<void> onPressed(WidgetRef ref) async {
+  // If nothing listens to userProvider, this may never complete
+  await ref.read(userProvider.future);
+}
+```
+
+**Good**:
+
+```dart
+import 'package:flutter_riverpod/experimental/mutation.dart';
+
+final userProvider = FutureProvider<String>((ref) async => 'John');
+final greet = Mutation<void>();
+
+Future<void> onPressed(WidgetRef ref) async {
+  await greet.run(ref, (tsx) async {
+    final user = await tsx.get(userProvider.future);
+    print('Hello $user');
+  });
 }
 ```
 

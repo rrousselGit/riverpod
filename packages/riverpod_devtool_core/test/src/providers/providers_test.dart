@@ -76,6 +76,7 @@ Future<void> _settleProviders(ProviderContainer container) async {
     fireImmediately: true,
   );
   addTearDown(subscription.close);
+  // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
   await container.read(framesProvider.future);
   await pumpEventQueue();
 }

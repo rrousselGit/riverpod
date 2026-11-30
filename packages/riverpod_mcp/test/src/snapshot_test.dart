@@ -39,6 +39,7 @@ void main() {
     addTearDown(container.dispose);
     container.listen(framesProvider, (_, _) {});
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final frames = await container.read(framesProvider.future);
     values = frames.last.elements.values
         .firstWhere((e) => e.provider.origin.toStringValue == 'valuesProvider')
@@ -48,6 +49,7 @@ void main() {
       final provider = resolvedVariableForObjectProvider(object);
       final subscription = container.listen(provider, (_, _) {});
       try {
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         return await container.read(provider.future);
       } finally {
         subscription.close();

@@ -58,7 +58,6 @@ baseline:
     packages/riverpod/test/src/core/async_value_test.dart: 1
     packages/riverpod/test/src/core/provider/notifier_provider_test.dart: 8
     packages/riverpod/test/src/providers/async_notifier_test.dart: 1
-    packages/riverpod/test/src/providers/future_provider_test.dart: 1
     packages/riverpod/test/src/providers/stream_notifier_test.dart: 1
     packages/riverpod_analyzer_utils/lib/src/nodes.dart: 1
     packages/riverpod_annotation/lib/riverpod_annotation.dart: 32

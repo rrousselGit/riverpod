@@ -257,6 +257,7 @@ void main() {
     test('reports values that are no longer retained', () async {
       final container = app.container();
       await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
 
       final result = await container.resolve(
