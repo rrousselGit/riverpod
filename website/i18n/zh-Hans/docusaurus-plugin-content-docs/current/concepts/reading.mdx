@@ -193,9 +193,10 @@ And if that `count` changes, the widget will rebuild and the UI will update
 to show the new value.
 
 :::caution
-The `watch` method should not be called asynchronously,
-like inside an `onPressed` of an [ElevatedButton]. Nor should it be used
+The `watch` method should not be used inside event handlers,
+like the `onPressed` of an [ElevatedButton]. Nor should it be used
 inside `initState` and other [State] life-cycles.
+Using `watch` after an `await` inside a provider, such as a `FutureProvider`, is fine.
 
 In those cases, consider using `ref.read` instead.
 :::
@@ -222,8 +223,8 @@ or inside the `build` method of a widget:
 <AutoSnippet language="dart" {...listenBuild}></AutoSnippet>
 
 :::caution
-The `listen` method should not be called asynchronously,
-like inside an `onPressed` of an [ElevatedButton]. Nor should it be used
+The `listen` method should not be used inside event handlers,
+like the `onPressed` of an [ElevatedButton]. Nor should it be used
 inside `initState` and other [State] life-cycles.
 :::
 
