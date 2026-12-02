@@ -207,6 +207,23 @@ Consumer(
 Now, instead of updating every second, our UI will only update
 when the boolean value changes.  
 
+:::caution
+Call [Ref.watch] while a widget or provider is being built, not from event handlers.  
+It is fine to use `ref.watch` after an `await` inside a provider, such as a `FutureProvider`:
+
+```dart
+@riverpod
+Future<String> userName(Ref ref) async {
+  final id = await ref.watch(userIdProvider.future);
+  final api = ref.watch(apiProvider);
+  return api.fetchName(id);
+}
+```
+
+What you should avoid is calling `ref.watch` inside callbacks that run later on, such as
+the `onPressed` of a button, a `Timer`, or `State.initState`. Use [Ref.read] there instead.
+:::
+
 #### Ref.listen
 
 [Ref.listen] is a more manual way of listening to providers.
