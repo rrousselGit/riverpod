@@ -1,0 +1,218 @@
+---
+title: 突变（实验性）
+description: "突变（mutation）目前处于实验阶段，其 API 可能会在不升级主版本号的情况下发生破坏性变更。"
+---
+import { Link } from "/src/components/Link";
+import CodeBlock from "@theme/CodeBlock";
+import { trimSnippet } from "/src/components/CodeSnippet";
+import listener from 'raw-loader!./mutations/listening.dart';
+import keyed from 'raw-loader!/docs/concepts2/mutations/keyed.dart';
+import generic from 'raw-loader!/docs/concepts2/mutations/generic.dart';
+import triggering from 'raw-loader!./mutations/triggering.dart';
+import switching from 'raw-loader!./mutations/switching.dart';
+import resetting from 'raw-loader!./mutations/resetting.dart';
+
+:::caution
+
+<!---
+Mutations are experimental, and the API may change in a breaking way without
+a major version bump.
+-->
+突变（mutation）<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#mutation--突变" title="译名说明：mutation">注</a></sup>目前处于实验阶段，其 API 可能会在不升级主版本号的情况下发生破坏性变更。
+:::
+
+<!---
+Mutations, in Riverpod, are objects which enable the user interface
+to react to state changes.
+A common use-case is displaying a loading indicator while a form is being submitted
+-->
+在 Riverpod 中，突变（mutation）是一类让用户界面能够对状态变化作出响应的对象。
+一个常见的用例是在提交表单时显示加载指示器。
+
+<!---
+In short, mutations are to achieve effects such as this:
+![Submit progress indicator](/img/concepts2/mutations/spinner.gif)
+-->
+简而言之，突变就是用来实现下面这类效果的：
+![提交进度指示器](/img/concepts2/mutations/spinner.gif)
+
+<!---
+Without mutations, you would have to store the progress of the form submission
+directly inside the state of a provider. This is not ideal as it pollutes the
+state of your provider with UI concerns ; and it involves a lot of boilerplate code
+to handle the loading state, error state, and success state.
+-->
+如果没有突变，你就得把表单提交的进度直接存放在某个提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>的状态里。
+这并不理想：它会让 UI 相关的关注点污染提供者程序的状态，
+而且还需要大量样板代码来处理加载、错误和成功这几种状态。
+
+<!---
+Mutations are designed to handle these concerns in a more elegant way.
+-->
+突变的设计目的，就是以更优雅的方式处理这些问题。
+
+<!---
+## Defining a mutation
+-->
+## 定义突变 {#defining-a-mutation}
+
+<!---
+Mutations are instances of the [Mutation] object, stored in a final variable somewhere.
+-->
+突变是 [Mutation] 对象的实例，保存在某处的一个 final 变量中。
+
+```dart
+// 一个用于跟踪“添加 todo”操作的突变。
+// 泛型类型是可选的，指定后 UI 就可以
+// 与突变的结果交互。
+final addTodo = Mutation<Todo>();
+```
+
+:::note
+
+<!---
+Typically, this variable will either be global or as a `static final` variable on
+a [Notifier].
+-->
+通常，这个变量要么是全局变量，要么是某个 [Notifier] 上的 `static final` 变量。
+:::
+
+<!---
+## Listening to a mutation
+-->
+## 监听突变 {#listening-to-a-mutation}
+
+<!---
+Once we've defined a mutation, we can start using it inside <Link documentID="concepts2/consumers" /> or <Link documentID="concepts2/providers" />.  
+For this, we will need a <Link documentID="concepts2/refs" /> and pick a listening method of our choice
+(typically [Ref.watch]).
+-->
+定义好突变之后，就可以在 <Link documentID="concepts2/consumers" /> 或 <Link documentID="concepts2/providers" /> 中使用它了。  
+为此，需要一个 <Link documentID="concepts2/refs" />，并选择一种监听方式
+（通常是 [Ref.watch]）。
+
+<!---
+A typical example would be:
+-->
+一个典型的例子如下：
+
+<CodeBlock>{trimSnippet(listener)}</CodeBlock>
+
+<!---
+### Scoping a mutation
+-->
+### 为突变划分作用域 {#scoping-a-mutation}
+
+<!---
+Sometimes, you may want to have multiple instances of the same mutation.
+-->
+有时，你可能需要同一个突变的多个实例。
+
+<!---
+This can include things like an id, or any other parameter that makes the mutation unique.
+-->
+可以用 id 或其他任何能让突变唯一的参数来区分它们。
+
+<!---
+This is useful if you want to have multiple instances of the same mutation,
+such as deleting a specific item in a list
+-->
+当你需要同一个突变的多个实例时，这会很有用，例如删除列表中的某一项。
+
+<!---
+Simply call the mutation with the unique key:
+-->
+只需用唯一的键来调用该突变：
+
+<CodeBlock>{trimSnippet(keyed)}</CodeBlock>
+
+<!---
+Sometimes, these mutations have a generic return type,
+such as if an api response may have different response types
+based on the input parameters, such as with deserialization.
+-->
+有时，这些突变的返回类型是泛型的，
+例如 API 会根据输入参数返回不同类型的响应（比如在反序列化时）。
+
+<CodeBlock>{trimSnippet(generic)}</CodeBlock>
+
+<!---
+### Triggering a mutation
+-->
+### 触发突变 {#triggering-a-mutation}
+
+<!---
+So far, we've listened to the state of a mutation, but nothing actually happens yet.
+-->
+到目前为止，只是监听了突变的状态，实际上还什么都没有发生。
+
+<!---
+To trigger a mutation, we can use [Mutation.run], pass our mutation, and provide an asynchronous callback
+that updates whatever state we want. Lastly, we'll need to return a value matching the generic type of the mutation.
+-->
+要触发突变，可以使用 [Mutation.run]：传入要触发的突变，再提供一个异步回调，在回调中更新需要更新的状态。
+最后，需要返回一个与突变的泛型类型相匹配的值。
+
+<CodeBlock>{trimSnippet(triggering)}</CodeBlock>
+
+<!---
+### The different mutation states and their meaning
+-->
+### 突变的各种状态及其含义 {#the-different-mutation-states-and-their-meaning}
+
+<!---
+Mutations can be in one of the following states:
+- [MutationPending]: The mutation has started and is currently loading.
+- [MutationError]: The mutation has failed, and an error is available.
+- [MutationSuccess]: The mutation has succeeded, and the result is available.
+- [MutationIdle]: The mutation has not been called yet, or has been reset.
+-->
+突变可能处于以下状态之一：
+- [MutationPending]：突变已开始，正在加载中。
+- [MutationError]：突变失败，可以获取到错误。
+- [MutationSuccess]：突变成功，可以获取到结果。
+- [MutationIdle]：突变尚未被调用，或已被重置。
+
+<!---
+You can switch over the different states using a `switch` statement:
+-->
+你可以使用 `switch` 语句根据不同状态进行分支处理：
+
+<CodeBlock>{trimSnippet(switching)}</CodeBlock>
+
+<!---
+### After a mutation has been started once, how to reset it to its idle state?
+-->
+### 突变启动过一次后，如何将其重置为空闲状态？ {#after-a-mutation-has-been-started-once-how-to-reset-it-to-its-idle-state}
+
+<!---
+Mutations naturally reset themselves to [MutationIdle] if:
+- They have completed (either successfully or with an error).
+- All listeners have been removed (e.g. the spinner widget has been removed)
+-->
+满足以下条件时，突变会自动重置为 [MutationIdle]：
+- 突变已完成（无论成功还是出错）；
+- 所有监听器都已移除（例如加载指示器 widget 已被移除）。
+
+<!---
+This is similar to how <Link documentID="concepts2/auto_dispose"/> works, but for mutations.
+-->
+这与 <Link documentID="concepts2/auto_dispose"/> 的工作方式类似，只不过作用对象是突变。
+
+<!---
+Alternatively, you can manually reset a mutation to its idle state
+by calling the [Mutation.reset] method:
+-->
+另外，你也可以调用 [Mutation.reset] 方法，手动将突变重置为空闲状态：
+
+<CodeBlock>{trimSnippet(resetting)}</CodeBlock>
+
+[MutationPending]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/MutationPending-class.html
+[MutationError]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/MutationError-class.html
+[MutationSuccess]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/MutationSuccess-class.html
+[MutationIdle]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/MutationIdle-class.html
+[Mutation.reset]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/Mutation/reset.html
+[Mutation.run]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/Mutation/run.html
+[Mutation]: https://pub.dev/documentation/riverpod/latest/experimental_mutation/Mutation-class.html
+[Notifier]: https://pub.dev/documentation/riverpod/latest/riverpod/Notifier-class.html
+[Ref.watch]: https://pub.dev/documentation/riverpod/latest/riverpod/Ref/watch.html

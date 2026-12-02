@@ -1,0 +1,187 @@
+---
+title: 消费者
+description: "“消费者（Consumer）”是一类 widget，它在 widget 树和提供者程序树之间架起了桥梁。"
+---
+import { Link } from "/src/components/Link";
+
+<!---
+A "Consumer" is a type of widget that bridges the gap between the Widget tree and the Provider tree.
+-->
+“消费者（Consumer）”是一类 widget，它在 widget 树和提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>树之间架起了桥梁。
+
+<!---
+The only real difference between a Consumer and typical widgets is that Consumers
+get access to a [Ref]. This enables them to read providers and listen to their changes.
+See <Link documentID="concepts2/refs" /> for more information.
+-->
+消费者与普通 widget 唯一真正的区别在于，消费者能够访问 [Ref]。
+因此，消费者可以读取提供者程序，并监听提供者程序的变化。
+更多信息请参阅 <Link documentID="concepts2/refs" />。
+
+<!---
+Consumers come in a few different flavors, mostly for personal preference. You will find:
+- [Consumer], a "builder" widget (similar to [FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)).
+  It allows widgets to interact with providers without having to subclass something other than `StatelessWidget` or `StatefulWidget`.
+-->
+消费者有几种不同的形式，选择哪种主要看个人喜好。包括：
+- [Consumer]，一个“builder”式的 widget（类似于 [FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)）。
+  它让 widget 无需继承 `StatelessWidget` 或 `StatefulWidget` 以外的类，就能与提供者程序交互。
+  ```dart
+  // 照常继承 `StatelessWidget`
+  class MyWidget extends StatelessWidget {
+    @override
+    Widget build(BuildContext context) {
+      // 一个类似 `FutureBuilder` 的 widget
+      return Consumer(
+        // `builder` 回调会提供一个 `ref` 参数
+        builder: (context, ref, _) {
+          // 可以用这个 `ref` 来监听提供者程序
+          final value = ref.watch(myProvider);
+          return Text(value.toString());
+        },
+      );
+    }
+  }
+  ```
+
+<!---
+- [ConsumerWidget], a variant of `StatelessWidget` widget.
+  Instead of subclassing `StatelessWidget`, you subclass `ConsumerWidget`. It will behave the same,
+  besides the fact that `build` receives an extra [WidgetRef] parameter.
+-->
+- [ConsumerWidget]，`StatelessWidget` 的一个变体。
+  你不再继承 `StatelessWidget`，而是继承 `ConsumerWidget`。它的行为完全相同，
+  只是 `build` 会额外接收一个 [WidgetRef] 参数。
+  ```dart
+  // 继承 `ConsumerWidget`，而不是 `StatelessWidget`
+  class MyWidget extends ConsumerWidget {
+    // `build` 会多接收一个参数
+    @override
+    Widget build(BuildContext context, WidgetRef ref) {
+      // 可以用这个 `ref` 来监听提供者程序
+      final value = ref.watch(myProvider);
+      return Text(value.toString());
+    }
+  }
+  ```
+
+<!---
+- [ConsumerStatefulWidget], a variant of `StatefulWidget` widget.  
+  Again, instead of subclassing `StatefulWidget`, you subclass `ConsumerStatefulWidget`.
+  And instead of `State`, you subclass [ConsumerState].
+  The unique part is that [ConsumerState] has a `ref` property.
+-->
+- [ConsumerStatefulWidget]，`StatefulWidget` 的一个变体。  
+  同样地，你不再继承 `StatefulWidget`，而是继承 `ConsumerStatefulWidget`；
+  也不再继承 `State`，而是继承 [ConsumerState]。
+  唯一的不同之处在于 [ConsumerState] 拥有一个 `ref` 属性。
+  ```dart
+  // 继承 `ConsumerStatefulWidget`，而不是 `StatefulWidget`
+  class MyWidget extends ConsumerStatefulWidget {
+    @override
+    ConsumerState<MyWidget> createState() => _MyWidgetState();
+  }
+  // 继承 `ConsumerState`，而不是 `State`
+  class _MyWidgetState extends ConsumerState<MyWidget> {
+    // 可以使用 `this.ref` 属性
+    @override
+    Widget build(BuildContext context) {
+      // 可以用这个 `ref` 来监听提供者程序
+      final value = ref.watch(myProvider);
+      return Text(value.toString());
+    }
+  }
+  ```
+
+<!---
+Alternatively, you will find extra consumers in the [hooks_riverpod](https://pub.dev/packages/hooks_riverpod) package.
+Those combine Riverpod consumers with [flutter_hooks](https://pub.dev/packages/flutter_hooks).
+If you don't care about hooks, you can ignore them.
+-->
+此外，[hooks_riverpod](https://pub.dev/packages/hooks_riverpod) 包中还提供了额外的消费者，
+它们将 Riverpod 的消费者与 [flutter_hooks](https://pub.dev/packages/flutter_hooks) 结合在一起。
+如果你不关心 hooks，可以忽略它们。
+
+
+<!---
+### Which one to use?
+-->
+### 该用哪一种？ {#which-one-to-use}
+
+<!---
+The choice of which consumer to use is mostly a matter of personal preference.
+You could use [Consumer] for everything. It is a slightly more verbose option than the others.
+But this is a reasonable price to pay if you do not like how Riverpod hijacks `StatelessWidget` and `StatefulWidget`.
+-->
+选择哪种消费者主要是个人喜好问题。
+你完全可以处处都用 [Consumer]，它比其他方式稍微啰嗦一点。
+如果你不喜欢 Riverpod 接管 `StatelessWidget` 和 `StatefulWidget` 的方式，付出这点代价也是合理的。
+
+<!---
+But if you do not have a strong opinion, we recommend using [ConsumerWidget] (or [ConsumerStatefulWidget] when you need a `State`).
+-->
+不过，如果你没有特别的偏好，我们推荐使用 [ConsumerWidget]（需要 `State` 时则使用 [ConsumerStatefulWidget]）。
+
+<!---
+### Why can't we use `StatelessWidget` + `context.watch`?
+-->
+### 为什么不能用 `StatelessWidget` + `context.watch`？ {#why-cant-we-use-statelesswidget--contextwatch}
+
+<!---
+In alternative packages like [provider](https://pub.dev/packages/provider), you can use `context.watch` to listen to providers.
+This works inside any widget, as long as you have a `BuildContext`. So why isn't this the case in Riverpod?
+-->
+在 [provider](https://pub.dev/packages/provider) 等其他包中，你可以使用 `context.watch` 来监听提供者程序。
+只要有 `BuildContext`，它在任何 widget 中都能工作。那为什么 Riverpod 不这样做呢？
+
+<!---
+The reason is that relying purely on `BuildContext` instead of a [Ref] would prevent the implementation
+of Riverpod's <Link documentID="concepts2/auto_dispose" /> in a reliable way. There _are_ tricks to make
+an implementation that "mostly works" with `BuildContext`.
+The problem is that there are lots of subtle edge-cases which could silently break the auto-dispose feature.
+-->
+原因在于，如果只依赖 `BuildContext` 而不是 [Ref]，就无法可靠地实现 Riverpod 的 <Link documentID="concepts2/auto_dispose" />。
+*确实*有一些技巧能基于 `BuildContext` 做出一个“大体可用”的实现，
+但问题在于存在大量微妙的边界情况，可能会悄无声息地破坏自动释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>功能。
+
+<!---
+This would cause memory leaks, but that's not the real issue.  
+Automatic disposal is more importantly about stopping the execution of code that is no longer needed.
+If auto-dispose fails to dispose a provider, then that provider may continuously perform
+network requests in the background.
+-->
+这会导致内存泄漏，但内存泄漏还不是真正的问题。  
+更重要的是，自动释放的意义在于停止执行那些不再需要的代码。
+如果自动释放没能释放某个提供者程序，那么这个提供者程序可能会在后台持续发起网络请求。
+
+<!---
+Riverpod preferred to not compromise on reliability for the sake of a little convenience.
+-->
+Riverpod 选择不为了一点便利而牺牲可靠性。
+
+:::note
+
+<!---
+To alleviate the downsides of having to use [ConsumerWidget]/[ConsumerStatefulWidget] instead of `StatelessWidget`/`StatefulWidget`,
+Riverpod offers various refactors in IDEs like VSCode and Android Studio.
+-->
+为了减轻必须使用 [ConsumerWidget]/[ConsumerStatefulWidget] 而不是 `StatelessWidget`/`StatefulWidget` 带来的不便，
+Riverpod 在 VSCode 和 Android Studio 等 IDE 中提供了多种重构操作。
+
+<!---
+![Refactor to Consumer](/img/intro/convert_to_class_provider.gif)
+-->
+![重构为 Consumer](/img/intro/convert_to_class_provider.gif)
+
+<!---
+To enable them in your IDE, see <Link documentID="introduction/getting_started" hash="enabling-riverpod_lint" />
+-->
+要在 IDE 中启用这些重构操作，请参阅 <Link documentID="introduction/getting_started" hash="enabling-riverpod_lint" />
+:::
+
+[ref]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref-class.html
+[consumer]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Consumer-class.html
+[consumerWidget]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ConsumerWidget-class.html
+[consumerStatefulWidget]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ConsumerStatefulWidget-class.html
+[consumerState]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ConsumerState-class.html
+[widgetref]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/WidgetRef-class.html
