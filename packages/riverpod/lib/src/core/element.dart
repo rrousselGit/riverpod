@@ -832,6 +832,7 @@ depending on itself.
         if (duration == null) return;
 
         retrying = true;
+        _pendingRetryTimer?.cancel();
         _pendingRetryTimer = Timer(duration, () {
           _pendingRetryTimer = null;
           _retryCount++;

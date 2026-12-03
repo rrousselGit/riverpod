@@ -11,6 +11,42 @@ import '../utils.dart';
 void main() {
   group('StreamProvider', () {
     test(
+      'a stream emitting several errors schedules one retry at a time',
+      () async {
+        final container = ProviderContainer.test();
+        final controller = StreamController<int>.broadcast();
+        addTearDown(controller.close);
+        final retries = <int>[];
+        var buildCount = 0;
+        final provider = StreamProvider<int>(
+          (ref) {
+            buildCount++;
+            return controller.stream;
+          },
+          retry: (count, _) {
+            retries.add(count);
+            return const Duration(milliseconds: 100);
+          },
+        );
+
+        container.listen(provider, (prev, next) {});
+        await Future<void>.delayed(Duration.zero);
+
+        controller.addError(Exception('a'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        controller.addError(Exception('b'));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+
+        expect(buildCount, 2);
+
+        controller.addError(Exception('c'));
+        await Future<void>.delayed(Duration.zero);
+
+        expect(retries, [0, 0, 1]);
+      },
+    );
+
+    test(
       'when going from AsyncLoading to AsyncLoading, does not notify listeners',
       () async {
         final dep = NotifierProvider(
