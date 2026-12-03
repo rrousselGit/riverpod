@@ -18,8 +18,10 @@ Riverpod 的很多设计来自函数式编程（FP）：派生状态是纯函数
 
 ### provider → 提供者程序
 
-**FP 视角**：provider 本质上是一个**带记忆化（memoization）的纯函数**，它的“参数”是它 `watch` 的其他 provider。
+**FP 视角**：provider 本质上是一个**带记忆化（memoization）的函数**，它的“参数”是它 `watch` 的其他 provider。
 第一次被读取时才求值（惰性求值，lazy evaluation），结果被缓存，依赖不变就直接复用。
+只从其他 provider 派生值的 provider 就是一个纯函数；但 provider 也可以有副作用，例如英文指南里通过 HTTP 请求获取数据的 `FutureProvider`。
+它不是纯函数，却同样会被缓存、参与依赖图。所以这里的类比只取“记忆化 + 依赖图”这部分，并不是说所有 provider 都必须是纯函数。
 从这个角度看，整个应用的状态就是一张由 provider 组成的**依赖图**，每个节点的值都由上游节点派生（derived state），
 和电子表格的单元格公式、或 FRP（函数式响应式编程）里的 *behavior / signal* 是一回事。
 
@@ -29,7 +31,7 @@ Riverpod 的 provider 是一段会运行、会重算、有生命周期的**计�
 
 ### notifier → 通知者程序
 
-**FP 视角**：如果说普通 provider 是纯函数，notifier 就是**带状态的那部分**：它持有当前状态，并暴露修改状态的方法。
+**FP 视角**：如果说只做派生的 provider 像纯函数，notifier 就是**带状态的那部分**：它持有当前状态，并暴露修改状态的方法。
 可以类比 Elm 架构 / Redux 里的 `update` / reducer：外部发出“意图”，notifier 计算出**新的不可变状态**替换旧状态，然后通知依赖它的节点重算。
 
 **译名**：沿用观察者模式中 notifier 的角色“通知者”，加“程序”与“提供者程序”保持对称。
@@ -106,7 +108,8 @@ mutation 指的是一次具体的“写”，是一个动作；mutable / immutab
 ### side effect → 副作用
 
 FP 的标准术语，指函数在返回值之外对外部世界产生的影响（网络请求、写数据库、弹出提示）。
-Riverpod 鼓励 provider 保持“纯”（只读取、只派生），副作用交给 notifier 的方法或 mutation。
+provider 的初始化可以包含读取型的副作用，例如发起 GET 请求获取数据；
+而修改外部世界的写操作（提交表单、POST 请求）通常放在 notifier 的方法或 mutation 里。
 
 ### family → family（不译）
 
@@ -122,7 +125,8 @@ Riverpod 鼓励 provider 保持“纯”（只读取、只派生），副作用�
 
 ### invalidate / refresh / rebuild → 使失效 / 刷新 / 重建
 
-- invalidate：标记缓存失效，下次读取时重新求值（惰性）。译“使失效”，与“缓存失效（cache invalidation）”一致。
+- invalidate：标记缓存失效，不会立即重新求值。如果 provider 正在被监听，通常会在下一帧开始时重新求值；
+  如果当前没有被监听，要等到它再次被监听时才会重新求值（见常见问题）。译“使失效”，与“缓存失效（cache invalidation）”一致。
 - refresh：立即失效并重新求值（急切）。译“刷新”。
 - rebuild：widget 或 provider 重新执行 build。译“重建”，与 Flutter 中文社区一致。
 
