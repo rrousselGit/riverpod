@@ -822,6 +822,9 @@ depending on itself.
 
     // Don't start retry if the provider was disposed
     if (!_disposed) {
+      _pendingRetryTimer?.cancel();
+      _pendingRetryTimer = null;
+
       final retry =
           origin.retry ?? container.retry ?? ProviderContainer.defaultRetry;
 
@@ -832,7 +835,6 @@ depending on itself.
         if (duration == null) return;
 
         retrying = true;
-        _pendingRetryTimer?.cancel();
         _pendingRetryTimer = Timer(duration, () {
           _pendingRetryTimer = null;
           _retryCount++;
