@@ -126,7 +126,7 @@ provider 的初始化可以包含读取型的副作用，例如发起 GET 请求
 ### invalidate / refresh / rebuild → 使失效 / 刷新 / 重建
 
 - invalidate：标记缓存失效，不会立即重新求值。如果 provider 正在被监听，通常会在下一帧开始时重新求值；
-  如果当前没有被监听，要等到它再次被监听时才会重新求值（见常见问题）。译“使失效”，与“缓存失效（cache invalidation）”一致。
+  如果当前没有被监听，要等到下一次被读取（例如 `ref.read`）或再次被监听时才会重新求值（见常见问题）。译“使失效”，与“缓存失效（cache invalidation）”一致。
 - refresh：立即失效并重新求值（急切）。译“刷新”。
 - rebuild：widget 或 provider 重新执行 build。译“重建”，与 Flutter 中文社区一致。
 
