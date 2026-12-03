@@ -1,0 +1,250 @@
+---
+title: 实现下拉刷新
+version: 2
+description: "Riverpod 是声明式的，因此原生就支持下拉刷新。"
+---
+
+import { Link } from "/src/components/Link";
+import { AutoSnippet, When } from "/src/components/CodeSnippet";
+import brewery from "/docs/how_to/pull_to_refresh/brewery";
+import fetchBrewery from "/docs/how_to/pull_to_refresh/fetch_brewery";
+import displayBrewery from "!!raw-loader!./pull_to_refresh/display_brewery.dart";
+import displayBrewery2 from "!!raw-loader!./pull_to_refresh/display_brewery2.dart";
+import displayBrewery3 from "!!raw-loader!./pull_to_refresh/display_brewery3.dart";
+import displayBrewery4 from "!!raw-loader!./pull_to_refresh/display_brewery4.dart";
+import fullApp from "/docs/how_to/pull_to_refresh/full_app";
+
+<!---
+Riverpod natively supports pull-to-refresh thanks to its declarative nature.
+-->
+Riverpod 是声明式的，因此原生就支持下拉刷新。
+
+<!---
+In general, pull-to-refreshes can be complex due as there are multiple
+problems to solve:
+-->
+一般来说，下拉刷新可能相当复杂，因为有好几个问题需要解决：
+
+<!---
+- Upon first entering a page, we want to show a spinner.
+  But during refresh, we want to show the refresh indicator instead.
+  We shouldn't show both the refresh indicator _and_ spinner.
+- While a refresh is pending, we want to show the previous data/error.
+- We need to show the refresh indicator for as long as the refresh is happening.
+-->
+- 首次进入页面时，我们希望显示一个加载动画（spinner）。
+  但在刷新期间，我们希望显示的是刷新指示器。
+  不应该*同时*显示刷新指示器和加载动画。
+- 刷新进行中时，我们希望继续显示之前的数据/错误。
+- 只要刷新还在进行，就需要一直显示刷新指示器。
+
+<!---
+Let's see how to solve this using Riverpod.  
+For this, we will make a simple example which displays a random brewery.  
+And doing a pull-to-refresh will fetch a new one:
+-->
+我们来看看如何用 Riverpod 解决这些问题。  
+为此，我们将编写一个显示随机啤酒厂的简单示例。  
+下拉刷新时会获取一家新的啤酒厂：
+
+<img
+  alt="上文所述应用的运行效果（gif）"
+  src="/img/how_to/pull_to_refresh/app.gif"
+/>
+
+<!---
+## Making a bare-bones application.
+-->
+## 编写一个最简单的应用 {#making-a-bare-bones-application}
+
+<!---
+Before implement a pull-to-refresh, we first need something to refresh.  
+We can make a simple application which uses [Open Brewery DB](https://www.openbrewerydb.org/)
+to display a random brewery.
+-->
+在实现下拉刷新之前，我们首先得有可以刷新的东西。  
+我们可以编写一个简单的应用，使用 [Open Brewery DB](https://www.openbrewerydb.org/)
+来显示一家随机的啤酒厂。
+
+<!---
+First, let's define a `Brewery` class:
+-->
+首先，定义一个 `Brewery` 类：
+
+<AutoSnippet {...brewery} />
+
+<!---
+That class will be responsible for representing a brewery
+in a type-safe manner, and handle JSON encoding/decoding.  
+Using Freezed/json_serializable is not required, but it is recommended.
+-->
+这个类负责以类型安全的方式表示一家啤酒厂，并处理 JSON 的编码/解码。  
+使用 Freezed/json_serializable 不是必须的，但推荐使用。
+
+<!---
+Now, we'll want to define a provider making a HTTP GET request to fetch
+a single brewery:
+-->
+接下来，我们要定义一个提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>，通过 HTTP GET 请求获取一家啤酒厂：
+
+<AutoSnippet {...fetchBrewery} />
+
+<!---
+We can now use this provider to display a random brewery.  
+For now, we will not handle the loading/error state, and simply
+display the brewery when available:
+-->
+现在可以用这个提供者程序来显示一家随机啤酒厂了。  
+目前我们先不处理加载/错误状态，只在数据可用时显示啤酒厂：
+
+<AutoSnippet raw={displayBrewery} />
+
+<!---
+## Adding `RefreshIndicator`
+-->
+## 添加 `RefreshIndicator` {#adding-refreshindicator}
+
+<!---
+Now that we have a simple application, we can add a `RefreshIndicator` to it.  
+That widget is an official Material widget responsible for displaying a refresh indicator
+when the user pulls down the screen.
+-->
+有了一个简单的应用之后，就可以给它添加 `RefreshIndicator` 了。  
+这是一个官方的 Material widget，负责在用户下拉屏幕时显示刷新指示器。
+
+<!---
+Using `RefreshIndicator` requires a scrollable surface. But so far, we don't have
+any. We can fix that by using a `ListView`/`GridView`/`SingleChildScrollView`/etc:
+-->
+使用 `RefreshIndicator` 需要一个可滚动的区域，但目前我们还没有。
+可以通过使用 `ListView`/`GridView`/`SingleChildScrollView` 等来解决：
+
+<AutoSnippet raw={displayBrewery2} />
+
+<!---
+Users can now pull down the screen. But our data isn't refreshed yet.
+-->
+现在用户可以下拉屏幕了，但数据还不会刷新。
+
+<!---
+## Adding the refresh logic
+-->
+## 添加刷新逻辑 {#adding-the-refresh-logic}
+
+<!---
+When users pull down the screen, `RefreshIndicator` will invoke
+the `onRefresh` callback. We can use that callback to refresh our data.
+In there, we can use `ref.refresh` to refresh the provider of our choice.
+-->
+当用户下拉屏幕时，`RefreshIndicator` 会调用 `onRefresh` 回调。
+我们可以利用这个回调来刷新数据，
+在回调里用 `ref.refresh` 刷新想要刷新的提供者程序。
+
+<!---
+**Note**: `onRefresh` is expected to return a `Future`.
+And it is important for that future to complete when the refresh is done.
+-->
+**注意**：`onRefresh` 需要返回一个 `Future`，
+并且这个 future 必须在刷新完成时才完成，这一点很重要。
+
+<!---
+To obtain such a future, we can read our provider's `.future` property.
+This will return a future which completes when our provider has resolved.
+-->
+要得到这样的 future，可以读取提供者程序的 `.future` 属性。
+这个 future 会在提供者程序得出结果时完成。
+
+<!---
+We can therefore update our `RefreshIndicator` to look like this:
+-->
+因此，我们可以把 `RefreshIndicator` 更新成这样：
+
+<AutoSnippet raw={displayBrewery3} />
+
+<!---
+## Showing a spinner only during initial load and handling errors.
+-->
+## 仅在首次加载时显示加载动画，并处理错误 {#showing-a-spinner-only-during-initial-load-and-handling-errors}
+
+<!---
+At the moment, our UI does not handle the error/loading states.  
+Instead the data magically pops up when the loading/refresh is done.
+-->
+目前，我们的 UI 并没有处理错误/加载状态。  
+数据只是在加载/刷新完成后凭空冒出来。
+
+<!---
+Let's change this by gracefully handling those states. There are two
+cases:
+-->
+我们来改进一下，妥善地处理这些状态。有两种情况：
+
+<!---
+- During the initial load, we want to show a full-screen spinner.
+- During a refresh, we want to show the refresh indicator
+  and the previous data/error.
+-->
+- 首次加载时，我们希望显示一个全屏的加载动画。
+- 刷新时，我们希望显示刷新指示器以及之前的数据/错误。
+
+<!---
+Fortunately, when listening to an asynchronous provider in Riverpod,
+Riverpod gives us an `AsyncValue`, which offers everything we need.
+-->
+幸运的是，在 Riverpod 中监听异步提供者程序时，
+Riverpod 会给我们一个 `AsyncValue`，它提供了我们所需的一切。
+
+<!---
+That `AsyncValue` can then be combined with Dart 3.0's pattern matching
+as follows:
+-->
+然后可以把这个 `AsyncValue` 与 Dart 3.0 的模式匹配结合使用，如下所示：
+
+<AutoSnippet raw={displayBrewery4} />
+
+:::caution
+
+<!---
+We use `valueOrNull` here, as currently, using `value` throws
+if in error/loading state.
+-->
+这里使用的是 `valueOrNull`，因为目前在错误/加载状态下使用 `value` 会抛出异常。
+
+<!---
+Riverpod 3.0 will change this to have `value` behave like `valueOrNull`.
+But for now, let's stick to `valueOrNull`.
+-->
+Riverpod 3.0 会改变这一点，让 `value` 的行为与 `valueOrNull` 一致。
+但目前我们还是先使用 `valueOrNull`。
+:::
+
+:::tip
+
+<!---
+Notice the usage of the `:final valueOrNull?` syntax in our pattern matching.
+This syntax can be used only because `breweryProvider` returns a non-nullable
+`Brewery`.
+-->
+注意模式匹配中使用的 `:final valueOrNull?` 语法。
+之所以能使用这种语法，是因为 `breweryProvider` 返回的是不可为空的 `Brewery`。
+
+<!---
+If your data can be `null`, you can instead use `AsyncValue(hasData: true, :final valueOrNull)`.
+This will correctly handle cases where the data is `null`, at the cost of
+a few extra characters.
+-->
+如果你的数据可能为 `null`，可以改用 `AsyncValue(hasData: true, :final valueOrNull)`。
+这样能正确处理数据为 `null` 的情况，代价只是多写几个字符。
+:::
+
+<!---
+## Wrapping up: full application
+-->
+## 总结：完整应用 {#wrapping-up-full-application}
+
+<!---
+Here is the combined source of everything we've covered so far:
+-->
+下面是把以上所有内容整合在一起的完整源码：
+
+<AutoSnippet {...fullApp} />
