@@ -1,5 +1,8 @@
 ## Unreleased patch
 
+- Fix a stream that emits several errors in a row starting a retry for each of
+  them, which made the retry count skip values and rebuilt the provider once per
+  error. A new error now replaces the pending retry. (thanks to @turalbabayev)
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - Fix the devtool failing to refresh when several tools inspect an application at the same time.
 - Fix an `autoDispose` provider being disposed while still listened to or kept
