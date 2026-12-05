@@ -165,6 +165,8 @@ Here's the updated `main` function:
 <AutoSnippet
   title="lib/main.dart"
   raw={`
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 void main() {
   runApp(
     // Add ProviderScope above your app
@@ -242,6 +244,8 @@ as this logic is closely related to the `Joke` class.
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:dio/dio.dart';
+
   final dio = Dio();
   
   Future<Joke> fetchRandomJoke() async {
@@ -275,6 +279,8 @@ many times we access to the value, the network request will only be performed on
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:flutter_riverpod/flutter_riverpod.dart';
+
   final randomJokeProvider = FutureProvider<Joke>((ref) async {
     // Using the fetchRandomJoke function to get a random joke
     return fetchRandomJoke();
@@ -319,6 +325,8 @@ The updated `home.dart` code should look like this:
   raw={`
   import 'package:material_ui/material_ui.dart';
   import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
+  import 'joke.dart';
   
   class HomeView extends StatelessWidget {
     const HomeView({super.key});

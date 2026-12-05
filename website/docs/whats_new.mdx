@@ -370,7 +370,7 @@ Alternatively, this can be configured on a per-provider basis by passing a `retr
 <AutoSnippet
   language="dart"
   codegen={`
-  Duration retry(int retryCount, Object error) {
+  Duration? retry(int retryCount, Object error) {
     if (error is SomeSpecificError) return null;
     if (retryCount > 5) return null;
   
@@ -1089,7 +1089,7 @@ use the original implementation of the notifier.
       }
     }
     
-    void main() {
+    test('example', () {
       final container = ProviderContainer.test(
         overrides: [
           myProvider.overrideWithBuild((ref, self) {
@@ -1099,7 +1099,7 @@ use the original implementation of the notifier.
           }),
         ],
       );
-    }
+    });
   `}
   
   raw={`
@@ -1114,7 +1114,7 @@ use the original implementation of the notifier.
     
     final myProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
     
-    void main() {
+    test('example', () {
       final container = ProviderContainer.test(
         overrides: [
           myProvider.overrideWithBuild((ref, self) {
@@ -1124,7 +1124,7 @@ use the original implementation of the notifier.
           }),
         ],
       );
-    }
+    });
   `}
 ></AutoSnippet>
 
@@ -1138,11 +1138,11 @@ They are finally back!
   language="dart"
   codegen={`
     @riverpod
-    Future<int> myFutureProvider() async {
+    Future<int> myFutureProvider(Ref ref) async {
       return 42;
     }
     
-    void main() {
+    test('example', () {
       final container = ProviderContainer.test(
         overrides: [
           // Initializes the provider with a value.
@@ -1150,7 +1150,7 @@ They are finally back!
           myFutureProvider.overrideWithValue(AsyncValue.data(42)),
         ],
       );
-    }
+    });
   `}
   
   raw={`
@@ -1158,7 +1158,7 @@ They are finally back!
       return 42;
     });
     
-    void main() {
+    test('example', () {
       final container = ProviderContainer.test(
         overrides: [
           // Initializes the provider with a value.
@@ -1166,7 +1166,7 @@ They are finally back!
           myFutureProvider.overrideWithValue(AsyncValue.data(42)),
         ],
       );
-    }
+    });
   `}
 ></AutoSnippet>
 
@@ -1377,7 +1377,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     Future<int> example(Ref ref) {
       // onDispose and other life-cycle listeners return a function
       // to remove the listener.
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // Simply call the function to remove the listener:
       removeListener();
       
@@ -1389,7 +1389,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     final exampleProvider = FutureProvider<int>((ref) {
       // onDispose and other life-cycle listeners return a function
       // to remove the listener.
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // Simply call the function to remove the listener:
       removeListener();
        
