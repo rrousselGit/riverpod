@@ -19,7 +19,7 @@ void main() {
     // {@endtemplate}
     expect(
       container.read(provider),
-      equals('some value'),
+      equals(42),
     );
   });
 }

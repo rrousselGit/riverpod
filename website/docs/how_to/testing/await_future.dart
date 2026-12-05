@@ -27,7 +27,7 @@ void main() {
       // We can verify that the future resolves with the expected value.
       // Alternatively we can use "throwsA" for errors.
       // {@endtemplate}
-      completion('some value'),
+      completion(42),
     );
     /* SNIPPET END */
   });
