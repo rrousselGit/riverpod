@@ -370,7 +370,7 @@ Alternatively, this can be configured on a per-provider basis by passing a `retr
 <AutoSnippet
   language="dart"
   codegen={`
-  Duration retry(int retryCount, Object error) {
+  Duration? retry(int retryCount, Object error) {
     if (error is SomeSpecificError) return null;
     if (retryCount > 5) return null;
   
@@ -1090,15 +1090,17 @@ use the original implementation of the notifier.
     }
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // Mock the build method to start at 42.
-            // The "increment" method is unaffected.
-            return 42;
-          }),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // Mock the build method to start at 42.
+              // The "increment" method is unaffected.
+              return 42;
+            }),
+          ],
+        );
+      });
     }
   `}
   
@@ -1115,15 +1117,17 @@ use the original implementation of the notifier.
     final myProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // Mock the build method to start at 42.
-            // The "increment" method is unaffected.
-            return 42;
-          }),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // Mock the build method to start at 42.
+              // The "increment" method is unaffected.
+              return 42;
+            }),
+          ],
+        );
+      });
     }
   `}
 ></AutoSnippet>
@@ -1138,18 +1142,20 @@ They are finally back!
   language="dart"
   codegen={`
     @riverpod
-    Future<int> myFutureProvider() async {
+    Future<int> myFutureProvider(Ref ref) async {
       return 42;
     }
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          // Initializes the provider with a value.
-          // Changing the override will update the value.
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // Initializes the provider with a value.
+            // Changing the override will update the value.
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
     }
   `}
   
@@ -1159,13 +1165,15 @@ They are finally back!
     });
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          // Initializes the provider with a value.
-          // Changing the override will update the value.
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // Initializes the provider with a value.
+            // Changing the override will update the value.
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
     }
   `}
 ></AutoSnippet>
@@ -1377,7 +1385,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     Future<int> example(Ref ref) {
       // onDispose and other life-cycle listeners return a function
       // to remove the listener.
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // Simply call the function to remove the listener:
       removeListener();
       
@@ -1389,7 +1397,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     final exampleProvider = FutureProvider<int>((ref) {
       // onDispose and other life-cycle listeners return a function
       // to remove the listener.
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // Simply call the function to remove the listener:
       removeListener();
        
