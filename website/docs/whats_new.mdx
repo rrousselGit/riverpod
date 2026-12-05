@@ -1089,17 +1089,19 @@ use the original implementation of the notifier.
       }
     }
     
-    test('example', () {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // Mock the build method to start at 42.
-            // The "increment" method is unaffected.
-            return 42;
-          }),
-        ],
-      );
-    });
+    void main() {
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // Mock the build method to start at 42.
+              // The "increment" method is unaffected.
+              return 42;
+            }),
+          ],
+        );
+      });
+    }
   `}
   
   raw={`
@@ -1114,17 +1116,19 @@ use the original implementation of the notifier.
     
     final myProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
     
-    test('example', () {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // Mock the build method to start at 42.
-            // The "increment" method is unaffected.
-            return 42;
-          }),
-        ],
-      );
-    });
+    void main() {
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // Mock the build method to start at 42.
+              // The "increment" method is unaffected.
+              return 42;
+            }),
+          ],
+        );
+      });
+    }
   `}
 ></AutoSnippet>
 
@@ -1142,15 +1146,17 @@ They are finally back!
       return 42;
     }
     
-    test('example', () {
-      final container = ProviderContainer.test(
-        overrides: [
-          // Initializes the provider with a value.
-          // Changing the override will update the value.
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
-    });
+    void main() {
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // Initializes the provider with a value.
+            // Changing the override will update the value.
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
+    }
   `}
   
   raw={`
@@ -1158,15 +1164,17 @@ They are finally back!
       return 42;
     });
     
-    test('example', () {
-      final container = ProviderContainer.test(
-        overrides: [
-          // Initializes the provider with a value.
-          // Changing the override will update the value.
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
-    });
+    void main() {
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // Initializes the provider with a value.
+            // Changing the override will update the value.
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
+    }
   `}
 ></AutoSnippet>
 

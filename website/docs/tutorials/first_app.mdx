@@ -240,6 +240,8 @@ But you can use any HTTP client you prefer.
 
 We can place that logic in the `joke.dart` file we just created,
 as this logic is closely related to the `Joke` class.
+Add the `dio` import at the top of `joke.dart` (Dart requires imports to come before
+any declaration), then add the rest below the `Joke` class.
 
 <AutoSnippet
   title="lib/joke.dart"
@@ -275,6 +277,7 @@ We can place the provider in the same `joke.dart` file, as it is also related to
 
 By doing this, the execution of `fetchRandomJoke` will be cached, and regardless of how
 many times we access to the value, the network request will only be performed once.
+As before, add the import at the top of `joke.dart` and the provider below the existing code.
 
 <AutoSnippet
   title="lib/joke.dart"
