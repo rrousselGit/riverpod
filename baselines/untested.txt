@@ -37,7 +37,6 @@ packages/riverpod_analyzer_utils/lib/src/nodes/widgets/widget.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/core.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/generator.dart
-packages/riverpod_analyzer_utils/lib/src/riverpod_types/legacy_providers.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/providers.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/widgets.dart
 packages/riverpod_analyzer_utils/lib/src/type_checker.dart

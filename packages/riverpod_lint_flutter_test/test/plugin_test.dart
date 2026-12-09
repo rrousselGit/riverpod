@@ -14,6 +14,7 @@ import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/ignore_comments/ignore_info.dart';
 import 'package:analyzer/src/lint/config.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
@@ -91,6 +92,11 @@ Future<void> main() async {
 
         testIds = _findTestIds(unit);
         _verifyAllIdsExist(registry, testIds);
+      });
+
+      // First, as the analyzer runs the rules on files that nothing parsed yet.
+      test('diagnostics', () {
+        _expectDiagnosticsMatchIgnores(registry, unit: unit, library: library);
       });
 
       _testProducers(
@@ -203,6 +209,51 @@ void _verifyOnlyFailingProviders(
   }
 }
 
+/// What `flutter analyze` checks on the fixtures (with unnecessary_ignore),
+/// as a test: the rules report exactly what `// ignore: riverpod_lint/<code>`
+/// comments expect.
+void _expectDiagnosticsMatchIgnores(
+  _PluginRegistry registry, {
+  required ResolvedUnitResult unit,
+  required ResolvedLibraryResult library,
+}) {
+  bool isOurs(IgnoredElement e) =>
+      e is IgnoredDiagnosticName && e.pluginName == 'riverpod_lint';
+
+  final ignores = IgnoreInfo.forDart(unit.unit, unit.content);
+  final ignoredForFile = ignores.ignoredForFile
+      .where(isOurs)
+      .map((e) => (e as IgnoredDiagnosticName).name)
+      .toSet();
+
+  final expected = {
+    for (final MapEntry(key: line, value: elements)
+        in ignores.ignoredOnLine.entries)
+      for (final element in elements.where(isOurs))
+        'line $line: ${(element as IgnoredDiagnosticName).name}',
+  };
+
+  final actual = {
+    for (final diagnostic in _runRules(
+      unit: unit,
+      library: library,
+      rules: registry.rules.map((e) => e.$1),
+      parentsFirst: true,
+    ))
+      if (!ignoredForFile.contains(diagnostic.diagnosticCode.lowerCaseName))
+        'line ${unit.lineInfo.getLocation(diagnostic.offset).lineNumber}: '
+            '${diagnostic.diagnosticCode.lowerCaseName}',
+  };
+
+  expect(
+    actual,
+    expected,
+    reason:
+        'The diagnostics (actual) must be those that '
+        '"// ignore: riverpod_lint/<code>" comments expect.',
+  );
+}
+
 void _testFixes(
   _PluginRegistry pluginRegistry,
   ({
@@ -295,6 +346,7 @@ List<Diagnostic> _runRules({
   required ResolvedUnitResult unit,
   required ResolvedLibraryResult library,
   required Iterable<AbstractAnalysisRule> rules,
+  bool parentsFirst = false,
 }) {
   final _errorReporter = errorReporter;
   errorReporter = (_) {};
@@ -318,7 +370,7 @@ List<Diagnostic> _runRules({
       rule.registerNodeProcessors(registry, context);
     }
 
-    unit.unit.accept(_InvokeVisitor(registry));
+    unit.unit.accept(_InvokeVisitor(registry, parentsFirst: parentsFirst));
 
     return diagnosticsListener.diagnostics;
   } finally {
@@ -329,15 +381,20 @@ List<Diagnostic> _runRules({
 class _InvokeVisitor extends GeneralizingAstVisitor<void> {
   final Registry registry;
 
-  _InvokeVisitor(this.registry);
+  /// Whether the rules see a node before its children, as in the analyzer.
+  final bool parentsFirst;
+
+  _InvokeVisitor(this.registry, {this.parentsFirst = false});
 
   @override
   void visitNode(AstNode node) {
-    super.visitNode(node);
+    if (!parentsFirst) super.visitNode(node);
 
     for (final (_, visitor) in registry.visitors) {
       node.accept(visitor);
     }
+
+    if (parentsFirst) super.visitNode(node);
   }
 }
 

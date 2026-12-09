@@ -32,8 +32,8 @@
 #                                              files and of the comments
 #                                              of the Dart files are valid
 #   mutation    scripts/mutation.sh            the test of each
-#                                              lib/ file of packages/riverpod
-#                                              kills the mutants on its
+#                                              lib/ file of the packages it
+#                                              lists kills the mutants on its
 #                                              changed lines (with
 #                                              --mutate-all: all of them, but
 #                                              those baselines/mutation.yaml
@@ -41,7 +41,7 @@
 #                                              default nor by `all`
 # graph, generate and snippets run first, one after the other, since the rest
 # reads their output. format, analyze, test, changelog, tested, legacy, issues
-# and links then share one parallel pool. mutation runs last, alone, as it changes the
+# and links then share one parallel pool. mutation runs last, alone, as it can change
 # files in place. Each failure is listed with the exact command that re-runs
 # it.
 #

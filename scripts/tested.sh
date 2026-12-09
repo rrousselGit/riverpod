@@ -20,6 +20,9 @@
 # riverpod_lint_flutter_test/test/lints/x.dart, its goldens (x.*), or the
 # files of a test/lints/x/ folder.
 #
+# Vendored packages (see is_vendored), such as tools/dart_mutant, are not
+# checked: their tests are laid out as they are where they come from.
+#
 # Usage: scripts/tested.sh [--base REF] [PACKAGE...]
 #   --base REF  Ref to compare against (default: origin/master; fetched if
 #               missing). Changes are taken from where the current branch
@@ -59,6 +62,11 @@ done
 # shellcheck disable=SC2086 # word splitting of the package list is intended
 set -- $paths
 validate_packages "$@"
+for package in "$@"; do
+  shift
+  is_vendored "$package" || set -- "$@" "$package"
+done
+[ $# -gt 0 ] || exit 0
 cd "$ROOT" || exit 1
 
 from="$(fork_point "$base")" || exit

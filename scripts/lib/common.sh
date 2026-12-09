@@ -90,6 +90,15 @@ is_example() {
   return 1
 }
 
+# Packages copied from elsewhere and kept close to their source, so that its
+# later versions stay easy to merge: tools/dart_mutant, a fork of the
+# package of that name. They keep the layout and the comments they came
+# with, which the checks of how ours are written do not apply to.
+is_vendored() {
+  case "$1" in tools/dart_mutant) return 0 ;; esac
+  return 1
+}
+
 # Whether the file only holds directives (export, import, library, part),
 # optionally annotated, like the barrel files that re-export lib/src.
 is_directives_only() {

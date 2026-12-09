@@ -1,8 +1,9 @@
-# How many mutants of each lib/ file of packages/riverpod its own test let
-# survive when mutation testing was added. A mutant is a small change to the
-# code, such as `>` to `>=`; it survives when the test of its file, the
-# test/src/**/x_test.dart of lib/src/**/x.dart, still passes. Only that test
-# runs: one that catches the mutant from another file does not count.
+# How many mutants of each lib/ file of the packages that scripts/mutation.sh
+# lists its own test let survive when mutation testing was added to its
+# package. A mutant is a small change to the code, such as `>` to `>=`; it
+# survives when the test of its file, the test/src/**/x_test.dart of
+# lib/src/**/x.dart, still passes. Only that test runs: one that catches the
+# mutant from another file does not count.
 #
 # Enforced on every file daily by scripts/mutation.sh --all, and on the files
 # a change touches, or whose test it touches, by --whole-files. Pull requests
@@ -12,6 +13,10 @@
 # do), which `scripts/mutation.sh --update-baseline` does.
 # Paths are relative to the repository root.
 baseline:
+  packages/flutter_riverpod/lib/src/core/consumer.dart: 46
+  packages/flutter_riverpod/lib/src/core/provider_scope.dart: 79
+  packages/flutter_riverpod/lib/src/core/widget_ref.dart: 3
+  packages/flutter_riverpod/lib/src/providers/legacy/change_notifier_provider.dart: 8
   packages/riverpod/lib/src/common/result.dart: 5
   packages/riverpod/lib/src/core/async_value.dart: 44
   packages/riverpod/lib/src/core/devtool.dart: 65
@@ -45,3 +50,35 @@ baseline:
   packages/riverpod/lib/src/providers/stream_notifier/family.dart: 1
   packages/riverpod/lib/src/providers/stream_notifier/orphan.dart: 1
   packages/riverpod/lib/src/providers/stream_provider.dart: 17
+  packages/riverpod_devtool_core/lib/src/collection.dart: 6
+  packages/riverpod_devtool_core/lib/src/connection.dart: 4
+  packages/riverpod_devtool_core/lib/src/elements.dart: 6
+  packages/riverpod_devtool_core/lib/src/frames.dart: 43
+  packages/riverpod_devtool_core/lib/src/inspector.dart: 8
+  packages/riverpod_devtool_core/lib/src/providers/providers.dart: 12
+  packages/riverpod_devtool_core/lib/src/search/fuzzy_match.dart: 2
+  packages/riverpod_devtool_core/lib/src/vm_service.dart: 9
+  packages/riverpod_devtool_core/lib/src/vm_service/byte.dart: 10
+  packages/riverpod_devtool_core/lib/src/vm_service/cache.dart: 65
+  packages/riverpod_devtool_core/lib/src/vm_service/eval.dart: 30
+  packages/riverpod_devtool_core/lib/src/vm_service/instance.dart: 95
+  packages/riverpod_devtool_core/lib/src/vm_service/instance_kind.dart: 2
+  packages/riverpod_devtool_core/lib/src/vm_service/session.dart: 7
+  packages/riverpod_devtool_core/lib/src/vm_service/vm_instance.dart: 15
+  packages/riverpod_lint/lib/src/lints/async_value_nullable_pattern.dart: 15
+  packages/riverpod_lint/lib/src/lints/avoid_build_context_in_providers.dart: 6
+  packages/riverpod_lint/lib/src/lints/avoid_public_notifier_properties.dart: 7
+  packages/riverpod_lint/lib/src/lints/avoid_ref_inside_state_dispose.dart: 6
+  packages/riverpod_lint/lib/src/lints/functional_ref.dart: 17
+  packages/riverpod_lint/lib/src/lints/missing_provider_scope.dart: 14
+  packages/riverpod_lint/lib/src/lints/notifier_build.dart: 15
+  packages/riverpod_lint/lib/src/lints/notifier_extends.dart: 6
+  packages/riverpod_lint/lib/src/lints/only_use_keep_alive_inside_keep_alive.dart: 6
+  packages/riverpod_lint/lib/src/lints/prefer_keep_alive_annotation.dart: 13
+  packages/riverpod_lint/lib/src/lints/protected_notifier_properties.dart: 11
+  packages/riverpod_lint/lib/src/lints/provider_dependencies.dart: 54
+  packages/riverpod_lint/lib/src/lints/provider_parameters.dart: 10
+  packages/riverpod_lint/lib/src/lints/riverpod_syntax_error.dart: 2
+  packages/riverpod_lint/lib/src/lints/scoped_providers_should_specify_dependencies.dart: 11
+  packages/riverpod_lint/lib/src/lints/unsupported_provider_value.dart: 6
+  packages/riverpod_sqflite/lib/src/riverpod_sqflite.dart: 29

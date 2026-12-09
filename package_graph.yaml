@@ -50,6 +50,14 @@ packages:
     dev_dependencies: [riverpod_generator]
     dependency_overrides: []
     dependents: []
+  dart_mutant:
+    path: tools/dart_mutant
+    codegen: false
+    test: dart
+    dependencies: []
+    dev_dependencies: []
+    dependency_overrides: []
+    dependents: []
   devtool_debug_app:
     path: other_projects/devtool_debug_app
     codegen: true
@@ -384,6 +392,7 @@ tree:
           riverpod_devtool_generator (dev):
             riverpod_analyzer_utils:
               lint_visitor_generator (dev): {}
+  dart_mutant: {}
   devtool_embedded_app:
     devtool_debug_app:
       flutter_riverpod:
@@ -778,7 +787,7 @@ tree:
 # depends on earlier groups. Run the groups in order; everything
 # within a group can run at the same time.
 layers:
-  - [code_changes, generate_providers, lint_visitor_generator, package_graph, repo_checks]
+  - [code_changes, dart_mutant, generate_providers, lint_visitor_generator, package_graph, repo_checks]
   - [riverpod_analyzer_utils]
   - [internal_lint, riverpod_devtool_generator]
   - [riverpod]

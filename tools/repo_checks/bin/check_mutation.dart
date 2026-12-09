@@ -19,7 +19,8 @@ import 'package:repo_checks/src/mutation_scope.dart';
 /// where `root` is the repository root, `package` the path of the mutated
 /// package relative to it, `report` the dart_mutant report, `coverage` the
 /// folder holding, for each file, the lcov report of its test alone at
-/// `coverage/file.info`, and `file` the mutated files, relative to
+/// `coverage/file.info`, or `-` when no coverage could be collected (the
+/// tests run in a browser), and `file` the mutated files, relative to
 /// `package`.
 ///
 /// With `--update-baseline`, the entries of the files are set to their number
@@ -95,6 +96,8 @@ Future<void> main(List<String> args) async {
 
   final lines = <String, Map<int, bool>?>{};
   bool neverRun(String path, int line) {
+    // Without coverage at all, nothing says that a line never runs.
+    if (coverage == '-') return false;
     final file = p.posix.relative(path, from: package);
     final listed = lines.putIfAbsent(file, () {
       final lcov = File(p.join(coverage, '$file.info'));
