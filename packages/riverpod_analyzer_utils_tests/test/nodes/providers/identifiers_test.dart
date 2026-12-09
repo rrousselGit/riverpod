@@ -1,3 +1,8 @@
+// Resolving the sources takes a while, even more so with coverage: the first
+// test of a run that imports Flutter resolves all of it.
+@Timeout.factor(4)
+library;
+
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:riverpod_analyzer_utils/riverpod_analyzer_utils.dart';
