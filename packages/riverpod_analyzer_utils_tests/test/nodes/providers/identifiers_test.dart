@@ -6,7 +6,6 @@ library;
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:riverpod_analyzer_utils/riverpod_analyzer_utils.dart';
-import 'package:test/expect.dart';
 import 'package:test/test.dart';
 
 import '../../analyzer_test_utils.dart';
