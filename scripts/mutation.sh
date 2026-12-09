@@ -168,6 +168,10 @@ esac
 # The test command, when it is not the one dart_mutant picks.
 command=()
 [ "$runner" != chrome ] || command=(-- flutter test --no-pub --platform chrome)
+# The test of the lints needs nothing of Flutter. With `dart test`, it is
+# compiled once for the mutants of a file, with the analyzer already warm,
+# which is most of what a start of it takes.
+[ -z "$tests_in" ] || command=(-- dart test)
 
 cd "$ROOT/$package" || exit 1
 

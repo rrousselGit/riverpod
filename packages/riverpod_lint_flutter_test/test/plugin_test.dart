@@ -5,7 +5,6 @@ import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/registry.dart';
 import 'package:analysis_server_plugin/src/correction/fix_generators.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -13,6 +12,8 @@ import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/src/dart/analysis/file_byte_store.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/ignore_comments/ignore_info.dart';
 import 'package:analyzer/src/lint/config.dart';
@@ -34,16 +35,27 @@ import 'registry.dart';
 import 'context.dart';
 import 'string.dart';
 
-Future<void> main() async {
+void main() {
   final registry = _PluginRegistry();
   plugin.register(registry);
 
-  final filesToAnalyze = await _findFilesToAnalyze().toList();
+  final filesToAnalyze = _findFilesToAnalyze().toList();
   final codegenExcludes = _readCodegenExcludes();
 
-  final collection = AnalysisContextCollection(
+  // What the analyzer computes of the fixtures and of what they import (the
+  // whole of Flutter) is kept for the next run, as the analysis server does:
+  // it is most of the time of a run that tests one fixture, as the runs of
+  // scripts/mutation.sh do.
+  final cache = Directory(p.join('.dart_tool', 'plugin_test_analysis'))
+    ..createSync(recursive: true);
+  final byteStore = FileByteStore(cache.absolute.path);
+  // It writes in the background: without this, a run ends before it is done.
+  tearDownAll(byteStore.flush);
+
+  final collection = AnalysisContextCollectionImpl(
     includedPaths: filesToAnalyze.map((e) => e.absolute.path).toList(),
     sdkPath: dartSdkPath,
+    byteStore: byteStore,
   );
 
   for (final file in filesToAnalyze) {
@@ -967,11 +979,10 @@ Future<void> _writeProducerResultToFile(
   ]);
 }
 
-Stream<File> _findFilesToAnalyze() {
+Iterable<File> _findFilesToAnalyze() {
   return Directory.current
-      .list(recursive: true)
-      .where((e) => e is File)
-      .cast<File>()
+      .listSync(recursive: true)
+      .whereType<File>()
       .where(
         (e) {
           switch (e.uri.pathSegments

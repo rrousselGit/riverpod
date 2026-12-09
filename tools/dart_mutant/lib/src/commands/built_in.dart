@@ -225,6 +225,9 @@ Future<BuiltInRun> runBuiltIn({
   required Duration Function(Duration baseline) limitOf,
   required int Function(int baseline) memoryLimitOf,
   required SignalWatch signals,
+  String? testRoot,
+  String Function(String copy)? testsOf,
+  String? name,
 }) async {
   final killed = <int, int>{};
   String? failure;
@@ -233,13 +236,18 @@ Future<BuiltInRun> runBuiltIn({
   var heavy = 0;
 
   Future<void> worker(String copy, List<int> share) async {
+    // Where the tests are, and run: the copy, or the copy of the package
+    // that holds them.
+    final run = testsOf?.call(copy) ?? copy;
     // The drivers, their programs and what they write down.
-    final state = Directory(_inPackage(copy, driverDirectory));
+    final state = Directory(_inPackage(run, driverDirectory));
     final target = File(_inPackage(copy, path));
     try {
       for (final test in tests) {
-        final bytes = File(_inPackage(root, test)).readAsBytesSync();
-        File(_inPackage(copy, test))
+        final bytes = File(
+          _inPackage(testRoot ?? root, test),
+        ).readAsBytesSync();
+        File(_inPackage(run, test))
           ..parent.createSync(recursive: true)
           ..writeAsBytesSync(bytes, flush: true);
       }
@@ -261,7 +269,7 @@ Future<BuiltInRun> runBuiltIn({
       // The tests with the mutants in them, compiled once.
       final programs = <String>[];
       for (final (index, test) in tests.indexed) {
-        File(_inPackage(copy, driverPathOf(index))).writeAsStringSync(
+        File(_inPackage(run, driverPathOf(index))).writeAsStringSync(
           driverSource(
             testLibrary: testLibrary,
             target: importOf(
@@ -272,13 +280,14 @@ Future<BuiltInRun> runBuiltIn({
             test: importOf(test, directory: driverDirectory),
             index: index,
             state: state.absolute.path,
+            name: name,
           ),
           flush: true,
         );
         final program = p.join(state.absolute.path, 'driver_$index.jit');
         final compiled = await runCommand(
           compileCommand(dart, driverPathOf(index), program),
-          workingDirectory: copy,
+          workingDirectory: run,
           capture: true,
           signals: signals,
           timeout: baselineLimit,
@@ -327,7 +336,7 @@ Future<BuiltInRun> runBuiltIn({
           );
           final result = await runCommand(
             driverCommand(dart, program, id),
-            workingDirectory: copy,
+            workingDirectory: run,
             capture: true,
             signals: signals,
             timeout: limit ?? baselineLimit,

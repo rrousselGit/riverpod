@@ -789,7 +789,7 @@ Future<int> _locked(
   if (schemata) {
     String? config;
     try {
-      config = readText(_inPackage(root, 'dart_test.yaml'));
+      config = readText(_inPackage(testRoot, 'dart_test.yaml'));
     } on FileSystemException {
       // None: nothing that only the test runner would read.
     }
@@ -824,15 +824,19 @@ Future<int> _locked(
     } on FileSystemException {
       // No pubspec: in place.
     }
-    // The mutants are built into the file for tests of the same package.
-    schemata = false;
+    // One start of `flutter test` for many mutants is for tests of the
+    // same package.
     batch = false;
     if (testsCopied) {
-      io.err(
-        '$executable run: the tests are in another package (--tests-in), so '
-        'each mutant gets a start of the test runner of its own',
-      );
+      if (!schemata) {
+        io.err(
+          '$executable run: the tests are in another package (--tests-in), '
+          'so each mutant gets a start of the test runner of its own',
+        );
+      }
     } else {
+      // The mutants are built into the file for tests that are copied.
+      schemata = false;
       // A copy of the package would not be the one its tests import.
       io.err(
         '$executable run: the tests are in another package (--tests-in), so '
@@ -1030,10 +1034,14 @@ Future<int> _locked(
               few = compiling.length;
             } else {
               notBuilt =
-                  (name == null
+                  (name == null || schemata
                       ? null
                       : 'has a "name" in the plan, which only the test '
                             'runner reads') ??
+                  (testRoot == root || path.startsWith('lib/')
+                      ? null
+                      : 'is not below lib/, where tests in another package '
+                            '(--tests-in) import it from') ??
                   fileObstacle(source) ??
                   targetObstacle(source) ??
                   (batch
@@ -1195,6 +1203,9 @@ Future<int> _locked(
                     limitOf: shorter,
                     memoryLimitOf: memoryLimitOf,
                     signals: signals,
+                    testRoot: testRoot,
+                    testsOf: copies.testsOf,
+                    name: name,
                   );
             if (outcome.aborted != null) {
               aborted = outcome.aborted;
@@ -1243,7 +1254,7 @@ Future<int> _locked(
               // the driver, and are no tests to judge a mutant by.
               final usual = await runCommand(
                 mutantCommand(ownCommand, target.tests),
-                workingDirectory: used.first,
+                workingDirectory: copies.testsOf(used.first),
                 capture: true,
                 signals: signals,
                 timeout: baselineLimit,

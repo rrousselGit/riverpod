@@ -331,13 +331,16 @@ String? testLibraryOf(String? packageConfig) {
 ///   ends it. That also happens within the moment when something failed
 ///   that no test saw.)
 ///
-/// [testLibrary] is what declares `setUp` in the package.
+/// [testLibrary] is what declares `setUp` in the package. With [name], only
+/// the tests whose name has a match of that regular expression are run,
+/// as with `--name` of the test runner.
 String driverSource({
   required String testLibrary,
   required String target,
   required String test,
   required int index,
   required String state,
+  String? name,
 }) =>
     '''
 // Written by dart_mutant for one run, and removed with it.
@@ -388,7 +391,11 @@ Future<void> main(List<String> arguments) async {
       RunnerSuite(
         const PluginEnvironment(),
         SuiteConfiguration.empty,
-        declarer.build(),
+        ${name == null ? 'declarer.build()' : '''
+declarer.build().filter(
+              (test) => RegExp(${dartString(name)}).hasMatch(test.name),
+            ) ??
+            Group.root(const [])'''},
         SuitePlatform(Runtime.vm, compiler: null, os: currentOSGuess),
       ),
     )

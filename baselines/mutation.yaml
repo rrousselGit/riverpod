@@ -65,20 +65,20 @@ baseline:
   packages/riverpod_devtool_core/lib/src/vm_service/instance_kind.dart: 2
   packages/riverpod_devtool_core/lib/src/vm_service/session.dart: 7
   packages/riverpod_devtool_core/lib/src/vm_service/vm_instance.dart: 15
-  packages/riverpod_lint/lib/src/lints/async_value_nullable_pattern.dart: 15
-  packages/riverpod_lint/lib/src/lints/avoid_build_context_in_providers.dart: 6
-  packages/riverpod_lint/lib/src/lints/avoid_public_notifier_properties.dart: 7
-  packages/riverpod_lint/lib/src/lints/avoid_ref_inside_state_dispose.dart: 6
-  packages/riverpod_lint/lib/src/lints/functional_ref.dart: 17
-  packages/riverpod_lint/lib/src/lints/missing_provider_scope.dart: 14
-  packages/riverpod_lint/lib/src/lints/notifier_build.dart: 15
-  packages/riverpod_lint/lib/src/lints/notifier_extends.dart: 6
-  packages/riverpod_lint/lib/src/lints/only_use_keep_alive_inside_keep_alive.dart: 6
-  packages/riverpod_lint/lib/src/lints/prefer_keep_alive_annotation.dart: 13
-  packages/riverpod_lint/lib/src/lints/protected_notifier_properties.dart: 11
-  packages/riverpod_lint/lib/src/lints/provider_dependencies.dart: 54
-  packages/riverpod_lint/lib/src/lints/provider_parameters.dart: 10
+  packages/riverpod_lint/lib/src/lints/async_value_nullable_pattern.dart: 14
+  packages/riverpod_lint/lib/src/lints/avoid_build_context_in_providers.dart: 5
+  packages/riverpod_lint/lib/src/lints/avoid_public_notifier_properties.dart: 6
+  packages/riverpod_lint/lib/src/lints/avoid_ref_inside_state_dispose.dart: 5
+  packages/riverpod_lint/lib/src/lints/functional_ref.dart: 16
+  packages/riverpod_lint/lib/src/lints/missing_provider_scope.dart: 13
+  packages/riverpod_lint/lib/src/lints/notifier_build.dart: 14
+  packages/riverpod_lint/lib/src/lints/notifier_extends.dart: 5
+  packages/riverpod_lint/lib/src/lints/only_use_keep_alive_inside_keep_alive.dart: 4
+  packages/riverpod_lint/lib/src/lints/prefer_keep_alive_annotation.dart: 11
+  packages/riverpod_lint/lib/src/lints/protected_notifier_properties.dart: 10
+  packages/riverpod_lint/lib/src/lints/provider_dependencies.dart: 48
+  packages/riverpod_lint/lib/src/lints/provider_parameters.dart: 9
   packages/riverpod_lint/lib/src/lints/riverpod_syntax_error.dart: 2
-  packages/riverpod_lint/lib/src/lints/scoped_providers_should_specify_dependencies.dart: 11
-  packages/riverpod_lint/lib/src/lints/unsupported_provider_value.dart: 6
+  packages/riverpod_lint/lib/src/lints/scoped_providers_should_specify_dependencies.dart: 10
+  packages/riverpod_lint/lib/src/lints/unsupported_provider_value.dart: 4
   packages/riverpod_sqflite/lib/src/riverpod_sqflite.dart: 29
