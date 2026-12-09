@@ -14,3 +14,10 @@ tags:
   # (test/commands/flutter_hazards_test.dart). It needs `flutter` on the PATH,
   # and is skipped without it. CI runs it in a job with the Flutter SDK.
   flutter:
+
+# Added by the fork. What scripts/test.sh of this repository runs: without
+# the two comparisons on whole packages, which take most of the time of the
+# tests, and enough processors for the tests run beside them to time out.
+presets:
+  check:
+    exclude_tags: hazards || flutter
