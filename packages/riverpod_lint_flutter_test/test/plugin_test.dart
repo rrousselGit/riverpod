@@ -233,13 +233,33 @@ void _expectDiagnosticsMatchIgnores(
         'line $line: ${(element as IgnoredDiagnosticName).name}',
   };
 
+  final diagnostics = _runRules(
+    unit: unit,
+    library: library,
+    rules: registry.rules.map((e) => e.$1),
+    parentsFirst: true,
+  );
+
+  // What the user reads: a message, and a correction when the rule has one,
+  // with every placeholder filled.
+  final placeholder = RegExp(r'\{\d+\}');
+  for (final diagnostic in diagnostics) {
+    final name = diagnostic.diagnosticCode.lowerCaseName;
+    expect(diagnostic.message, isNotEmpty, reason: 'The message of $name');
+    expect(
+      diagnostic.message,
+      isNot(contains(placeholder)),
+      reason: 'The message of $name',
+    );
+    expect(
+      diagnostic.correctionMessage,
+      anyOf(isNull, allOf(isNotEmpty, isNot(contains(placeholder)))),
+      reason: 'The correction of $name',
+    );
+  }
+
   final actual = {
-    for (final diagnostic in _runRules(
-      unit: unit,
-      library: library,
-      rules: registry.rules.map((e) => e.$1),
-      parentsFirst: true,
-    ))
+    for (final diagnostic in diagnostics)
       if (!ignoredForFile.contains(diagnostic.diagnosticCode.lowerCaseName))
         'line ${unit.lineInfo.getLocation(diagnostic.offset).lineNumber}: '
             '${diagnostic.diagnosticCode.lowerCaseName}',
