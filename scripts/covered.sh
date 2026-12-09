@@ -9,9 +9,10 @@
 # not code that runs, and pass. A changed file missing from the data, which no
 # test loaded, fails too.
 #
-# Exempt are example packages (see is_example), packages tested in a browser
-# (no coverage is collected there), tests, generated files, and files with
-# only directives (export/import/library/part).
+# Exempt are example packages (see is_example), vendored packages (see
+# is_vendored), whose tests are those of their upstream, packages tested in
+# a browser (no coverage is collected there), tests, generated files, and
+# files with only directives (export/import/library/part).
 #
 # Usage: scripts/covered.sh [--base REF] PACKAGE...
 #   --base REF  Ref to compare against (default: origin/master; fetched if
@@ -62,6 +63,7 @@ changed_lines() {
 status=0
 for package in "$@"; do
   is_example "$package" && continue
+  is_vendored "$package" && continue
   [ "$(test_runner "$package")" = chrome ] && continue
   lines="$(changed_lines "$package")" || die "could not list the changes since $base"
   [ -n "$lines" ] || continue

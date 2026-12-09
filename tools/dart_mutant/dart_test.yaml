@@ -16,8 +16,9 @@ tags:
   flutter:
 
 # Added by the fork. What scripts/test.sh of this repository runs: without
-# the two comparisons on whole packages, which take most of the time of the
-# tests, and enough processors for the tests run beside them to time out.
+# the tests that start processes. They take most of the time of the tests,
+# and enough processors for the tests of the packages run beside them to
+# time out. Run them with `dart test` here after a change to the tool.
 presets:
   check:
-    exclude_tags: hazards || flutter
+    exclude_tags: process || hazards || flutter
