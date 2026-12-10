@@ -19,10 +19,11 @@ const stateNotifierType = TypeChecker.fromName(
 );
 
 /// [TypeChecker] for `ChangeNotifier`
-const changeNotifierType = TypeChecker.fromName(
-  'ChangeNotifier',
-  packageName: 'flutter',
-);
+const changeNotifierType = TypeChecker.any([
+  TypeChecker.fromName('ChangeNotifier', packageName: 'flutter'),
+  // Where recent versions of Flutter declare it.
+  TypeChecker.fromName('ChangeNotifier', packageName: 'listen'),
+]);
 
 /// Either StateProvider or AutoDisposeStateProvider
 const stateProviderType = TypeChecker.fromName(
