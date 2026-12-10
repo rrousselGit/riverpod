@@ -37,8 +37,15 @@ fi
 validate_packages "$package"
 for arg in "$@"; do
   # A test to run would be added to the run of every test file, whose
-  # coverage would then not be its own.
-  [ ! -e "$ROOT/$package/$arg" ] || die "'$arg' is a path: TEST_ARGS only takes options, as every test file runs"
+  # coverage would then not be its own. Only paths with a / or a .dart
+  # extension are taken for tests, as a bare word may be the value of an
+  # option, such as `--name test`.
+  case "$arg" in
+    -*) ;;
+    */*|*.dart)
+      [ ! -e "$ROOT/$package/$arg" ] ||
+        die "'$arg' is a path: TEST_ARGS only takes options, as every test file runs" ;;
+  esac
 done
 runner="$(test_runner "$package")"
 case "$runner" in dart|flutter) ;; *) die "$package is not tested with dart test or flutter test" ;; esac
