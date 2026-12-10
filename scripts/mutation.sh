@@ -94,8 +94,9 @@ fi
 
 cd "$ROOT/$package" || exit 1
 
-# The lib/ file that test/**/x_test.dart tests, and the reverse.
-test_of() { local t="test/${1#lib/}"; printf '%s' "${t%.dart}_test.dart"; }
+# The test of a lib/ file (see tests_for), and the lib/ file that
+# test/**/x_test.dart tests.
+test_of() { local t; t="$(tests_for "$package" "${1#lib/}" | head -n 1)"; printf '%s' "${t#"$package/"}"; }
 lib_of() { local l="lib/${1#test/}"; printf '%s' "${l%_test.dart}.dart"; }
 
 # The lib/ files changed since $1, or whose test changed, untracked ones
