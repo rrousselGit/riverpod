@@ -1,57 +1,108 @@
 ---
 title: ^0.14.0 到 ^1.0.0
+version: 2
+description: "经过漫长的等待，Riverpod 的首个稳定版本终于发布了 👏"
 ---
 
-import { Link } from "@site/src/components/Link";
+import { Link } from "/src/components/Link";
 
 
-经过漫长的等待，Riverpod 迎来了首个稳定版本的发布 👏
+<!---
+After a long wait, the first stable version of Riverpod is finally released 👏
+-->
+经过漫长的等待，Riverpod 的首个稳定版本终于发布了 👏
 
-要查看完整的变更列表，请参阅 [Changelog](https://pub.dev/packages/flutter_riverpod/changelog#100).  
-在本页面中，我们将重点介绍如何将现有的 Riverpod 应用程序从版本 0.14.x 迁移到版本 1.0.0。
+<!---
+To see the full list of changes, consult the [Changelog](https://pub.dev/packages/flutter_riverpod/changelog#100).  
+In this page, we will focus on how to migrate an existing Riverpod application
+from version 0.14.x to version 1.0.0.
+-->
+完整的变更列表请参阅 [Changelog](https://pub.dev/packages/flutter_riverpod/changelog#100)。  
+本页重点介绍如何把现有的 Riverpod 应用从 0.14.x 版本迁移到 1.0.0 版本。
 
-## 使用迁移工具自动升级项目到新的语法
+<!---
+## Using the migration tool to automatically upgrade your project to the new syntax
+-->
+## 使用迁移工具自动将项目升级到新语法 {#using-the-migration-tool-to-automatically-upgrade-your-project-to-the-new-syntax}
 
-在解释各种变更之前，值得注意的是，Riverpod 提供了一个命令行工具，可以自动为您的项目进行迁移。
+<!---
+Before explaining the various changes, it is worth noting that Riverpod comes with
+a command-line tool to automatically migrate your project for you.
+-->
+在介绍各项变更之前，值得一提的是：Riverpod 提供了一个命令行工具，可以自动帮你迁移项目。
 
-### 安装命令行工具
+<!---
+### Installing the command line tool
+-->
+### 安装命令行工具 {#installing-the-command-line-tool}
 
+<!---
+To install the migration tool, run:
+-->
 要安装迁移工具，请运行：
 
 ```sh
 dart pub global activate riverpod_cli
 ```
 
-现在您应该能够运行：
+<!---
+You should now be able to run:
+-->
+安装完成后，应该就可以运行：
 
 ```sh
 riverpod --help
 ```
 
-### 使用说明
+<!---
+### Usage
+-->
+### 使用方法 {#usage}
 
-既然命令行工具已经安装，我们可以开始使用它了。
+<!---
+Now that the command line is installed, we can start using it.
+-->
+装好命令行工具后，就可以开始使用了。
 
-- 首先，在终端中打开您想要迁移的项目。
-- **不用** 升级 Riverpod.  
-  迁移工具将会为您升级 Riverpod 的版本。
+<!---
+- First, open the project you want to migrate in your terminal.
+- **Do not** upgrade Riverpod.  
+  The migration tool will upgrade the version of Riverpod for you.
+-->
+- 首先，在终端中打开你要迁移的项目。
+- **不要**自行升级 Riverpod。  
+  迁移工具会替你升级 Riverpod 的版本。
 
   :::danger
-  不升级 Riverpod 非常重要。  
-  如果您已经安装了版本 1.0.0，该工具将无法正常执行。因此，请确保在启动工具之前正确使用较旧的版本。
+
+  <!---
+  Not upgrading Riverpod is important.  
+  The tool will not execute properly if you have already installed version 1.0.0.
+  As such, make sure that you are properly using an older version before starting the tool.
+  -->
+  不升级 Riverpod 这一点很重要。  
+  如果已经装上了 1.0.0 版本，这个工具就无法正常运行。
+  所以启动工具前，请确认项目用的确实还是旧版本。
   :::
 
-- 确保您的项目不包含错误。
-- 执行
+<!---
+- Make sure that your project does not contain errors.
+- Execute:
+-->
+- 确保项目中没有错误。
+- 执行：
   ```sh
   riverpod migrate
   ```
 
-然后，该工具将分析您的项目并提出更改建议。例如，您可能会看到：
+<!---
+The tool will then analyze your project and suggest changes. For example you may see:
+-->
+接着，工具会分析项目并给出修改建议，例如：
 
 ```diff
 -Widget build(BuildContext context, ScopedReader watch) {
-+Widget build(BuildContext context, Widget ref) {
++Widget build(BuildContext context, WidgetRef ref) {
 -  MyModel state = watch(provider);
 +  MyModel state = ref.watch(provider);
 }
@@ -59,130 +110,204 @@ riverpod --help
 Accept change (y = yes, n = no [default], A = yes to all, q = quit)?
 ```
 
-要接受更改，只需按 <kbd>y</kbd> 键。否则，要拒绝更改，按 <kbd>n</kbd> 键.
+<!---
+To accept the change, simply press <kbd>y</kbd>. Otherwise to reject it, press <kbd>n</kbd>.
+-->
+按 <kbd>y</kbd> 接受修改，按 <kbd>n</kbd> 拒绝。
 
-## 变更内容
+<!---
+## The changes
+-->
+## 变更内容 {#the-changes}
 
-现在我们已经了解了如何使用命令行工具自动升级项目，让我们详细看看所需的更改。
+<!---
+Now that we've seen how to use the CLI to automatically upgrade your project,
+let's see in detail the changes necessary.
+-->
+了解了如何用命令行工具自动升级项目之后，下面来详细看看需要做哪些修改。
 
+<!---
+### Syntax unification
+-->
+### 语法统一 {#syntax-unification}
 
-### 语法统一
+<!---
+Version 1.0.0 of Riverpod focused on the unification of the syntax for
+interacting with providers.  
+Before, Riverpod had many similar yet different syntaxes for reading a provider,
+such as `ref.watch(provider)` vs `useProvider(provider)` vs `watch(provider)`.  
+With version 1.0.0, only one syntax remains: `ref.watch(provider)`. The
+others were removed.
+-->
+Riverpod 1.0.0 的重点是统一与提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>交互的语法。  
+以前，读取提供者程序有好几种相似却不相同的写法，
+例如 `ref.watch(provider)`、`useProvider(provider)` 和 `watch(provider)`。  
+从 1.0.0 版本起，只保留一种语法：`ref.watch(provider)`，其他语法都已移除。
 
-Riverpod 1.0.0 版本主要关注与提供程序交互的语法统一。  
-在此之前，Riverpod 对于读取提供程序有许多类似但不同的语法，
-例如 `ref.watch(provider)` 与 `useProvider(provider)` 与 `watch(provider)`。  
-在版本 1.0.0 中，只剩下一种语法： `ref.watch(provider)`。其他的语法已经被移除。
+<!---
+As such:
+-->
+因此：
 
-例如：
+<!---
+- `useProvider` is removed in favor of `HookConsumerWidget`.
+-->
+- `useProvider` 已被移除，改用 `HookConsumerWidget`。
 
-- `useProvider` 已被移除，而推荐使用 `HookConsumerWidget`。
+  <!---
+  Before:
+  -->
+  迁移前：
 
-  之前:
-
-  ```dart
+  ```dart no-analyze
   class Example extends HookWidget {
     @override
     Widget build(BuildContext context) {
-      useState(...);
+      useState(0);
       int count = useProvider(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   }
   ```
 
-  之后:
+  <!---
+  After:
+  -->
+  迁移后：
 
   ```dart
   class Example extends HookConsumerWidget {
     @override
     Widget build(BuildContext context, WidgetRef ref) {
-      useState(...);
+      useState(0);
       int count = ref.watch(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   }
   ```
 
-- 在 `ConsumerWidget` 的 `build` 方法和 `Consumer` 的 `builder` 方法原型发生了变化.
+<!---
+- The prototype of `ConsumerWidget`'s `build` and `Consumer`'s `builder` changed.
+-->
+- `ConsumerWidget` 的 `build` 方法和 `Consumer` 的 `builder` 的签名发生了变化。
  
-  之前:
+  <!---
+  Before:
+  -->
+  迁移前：
 
-  ```dart
+  ```dart no-analyze
   class Example extends ConsumerWidget {
     @override
     Widget build(BuildContext context, ScopedReader watch) {
       int count = watch(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   }
+  ```
 
+  ```dart no-analyze
   Consumer(
     builder: (context, watch, child) {
       int count = watch(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   )
   ```
 
-  之后:
+  <!---
+  After:
+  -->
+  迁移后：
 
   ```dart
   class Example extends ConsumerWidget {
     @override
     Widget build(BuildContext context, WidgetRef ref) {
       int count = ref.watch(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   }
+  ```
 
+  ```dart
   Consumer(
     builder: (context, ref, child) {
       int count = ref.watch(counterProvider);
-      ...
+      // ...
+      return Text('$count');
     }
   )
   ```
 
-- `context.read` 被移除，取而代之的是 `ref.read` 。
+<!---
+- `context.read` is removed in favor of `ref.read`.
+-->
+- `context.read` 已被移除，改用 `ref.read`。
 
-  之前:
+  <!---
+  Before:
+  -->
+  迁移前：
 
-  ```dart
+  ```dart no-analyze
   class Example extends StatelessWidget {
     @override
     Widget build(BuildContext context) {
-      SomeButton(
+      return SomeButton(
         onPressed: () => context.read(provider.notifier).doSomething(),
       );
     }
   }
   ```
 
-  之后:
+  <!---
+  After:
+  -->
+  迁移后：
 
   ```dart
   class Example extends ConsumerWidget {
     @override
     Widget build(BuildContext context, WidgetRef ref) {
-      SomeButton(
+      return SomeButton(
         onPressed: () => ref.read(provider.notifier).doSomething(),
       );
     }
   }
   ```
 
-### StateProvider 更新
+<!---
+### StateProvider update
+-->
+### StateProvider 的更新 {#stateprovider-update}
 
-[StateProvider] 已更新以匹配 [StateNotifierProvider]。
+<!---
+[StateProvider] was updated to match [StateNotifierProvider].
+-->
+[StateProvider] 已更新，与 [StateNotifierProvider] 的行为保持一致。
 
-在更新之前，使用 `ref.watch(StateProvider)` 会返回一个 `StateController` 实例。
+<!---
+Before, doing `ref.watch(StateProvider)` returned a `StateController` instance.
+Now it only returns the state of the `StateController`.
+-->
+以前，`ref.watch(StateProvider)` 返回的是一个 `StateController` 实例。
 现在它只返回 `StateController` 的状态。
 
-要进行迁移，有几种解决方案。  
-如果您的代码仅获取状态而不修改它，可以从：
+<!---
+To migrate you have a few solutions.  
+If your code only obtained the state without modifying it, you can change from:
+-->
+迁移的方式有几种。  
+如果代码只是获取状态、并不修改它，可以把：
 
-```dart
-final provider = StateProvider<int>(...);
+```dart no-analyze
+final provider = StateProvider<int>((ref) => 0);
 
 Consumer(
   builder: (context, ref, child) {
@@ -190,13 +315,16 @@ Consumer(
 
     return Text('${count.state}');
   }
-)
+);
 ```
 
-变到:
+<!---
+to:
+-->
+改为：
 
 ```dart
-final provider = StateProvider<int>(...);
+final provider = StateProvider<int>((ref) => 0);
 
 Consumer(
   builder: (context, ref, child) {
@@ -204,13 +332,16 @@ Consumer(
 
     return Text('${count}');
   }
-)
+);
 ```
 
-或者，您可以使用新的 `StateProvider.state` 来保持旧的行为。
+<!---
+Alternatively you can use the new `StateProvider.state` to keep the old behavior.
+-->
+也可以改用新的 `StateProvider.state`，保留原来的行为。
 
-```dart
-final provider = StateProvider<int>(...);
+```dart no-analyze
+final provider = StateProvider<int>((ref) => 0);
 
 Consumer(
   builder: (context, ref, child) {
@@ -218,7 +349,7 @@ Consumer(
 
     return Text('${count.state}');
   }
-)
+);
 ```
 
 [statenotifierprovider]: https://pub.dev/documentation/hooks_riverpod/latest/legacy/StateNotifierProvider-class.html

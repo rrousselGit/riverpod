@@ -1,0 +1,311 @@
+---
+title: 离线持久化（实验性）
+description: "离线持久化是指将提供者程序的状态存储在用户设备上的能力，这样即使用户处于离线状态或应用被重启，也依然能够访问这些状态。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+import storage from './offline/storage'
+import manualPersist from './offline/manual_persist'
+import destroyKey from './offline/destroy_key';
+import waitPersist from 'raw-loader!./offline/wait_persist.dart';
+import jsonPersist from 'raw-loader!./offline/json_persist.dart'
+import customDuration from 'raw-loader!./offline/custom_duration.dart';
+import inMemoryTest from 'raw-loader!./offline/in_memory_test.dart';
+
+<!---
+Offline persistence is the ability to store the state of <Link documentID="concepts2/providers" />
+on the user's device, so that it can be accessed even when the user is offline or when the app is restarted.
+-->
+离线持久化是指将 <Link documentID="concepts2/providers" /> 的状态存储在用户设备上的能力，
+这样即使用户处于离线状态或应用被重启，也依然能够访问这些状态。
+
+<!---
+Riverpod is independent from the underlying database or the protocol used to store the data.
+But by default, Riverpod provides [riverpod_sqflite] alongside basic JSON serialization.
+-->
+Riverpod 与底层数据库以及存储数据所用的协议无关。
+不过，Riverpod 默认提供了 [riverpod_sqflite] 以及基础的 JSON 序列化支持。
+
+:::caution
+
+<!---
+Riverpod's offline persistence is designed to be a simple wrapper around
+databases. It is not designed to fully replace code for interacting with a database.
+-->
+Riverpod 的离线持久化被设计为对数据库的一层简单封装，
+并不打算完全取代与数据库交互的代码。
+
+<!---
+You may still need to manually interact with a database for:
+- Advanced Database migrations
+- More optimized storage strategies
+- Unusual use-cases
+-->
+在以下场景中，你可能仍然需要手动与数据库交互：
+- 复杂的数据库迁移
+- 更优化的存储策略
+- 不常见的使用场景
+:::
+
+
+<!---
+Offline persistence works using two parts:
+1. [Storage], an interface to interact with your database.
+  This is typically implemented by a package (such as [riverpod_sqflite]).
+1. [AnyNotifier.persist], a function used inside notifiers to opt-in to persistence.
+-->
+离线持久化由两部分组成：
+1. [Storage]，用于与数据库交互的接口。
+  它通常由某个包（例如 [riverpod_sqflite]）来实现。
+1. [AnyNotifier.persist]，在通知者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>内部调用、用于启用持久化的函数。
+
+<!---
+## Creating a Storage
+-->
+## 创建 Storage {#creating-a-storage}
+
+<!---
+Before we start persisting notifiers, we need to instantiate an object that implements the
+[Storage] interface. This object will be responsible for connecting Riverpod with your database.
+-->
+在开始持久化通知者程序之前，需要先实例化一个实现了 [Storage] 接口的对象。
+这个对象负责把 Riverpod 和数据库连接起来。
+
+<!---
+You need have to either:
+- Download a package that provides a way to connect Riverpod with your Database of choice.
+- Manually implement [Storage]
+-->
+你需要选择以下其中一种方式：
+- 安装一个能将 Riverpod 与你所选数据库连接起来的包。
+- 手动实现 [Storage]
+
+<!---
+If using SQFlite, you can use [riverpod_sqflite]:
+-->
+如果使用 SQFlite，可以使用 [riverpod_sqflite]：
+
+```sh
+dart pub add riverpod_sqflite sqflite
+```
+
+<!---
+Then, you can create a Storage by instantiating [JsonSqFliteStorage]:
+-->
+然后，通过实例化 [JsonSqFliteStorage] 来创建 Storage：
+
+<AutoSnippet {...storage} />
+
+<!---
+## Persisting the state of a provider
+-->
+## 持久化提供者程序的状态 {#persisting-the-state-of-a-provider}
+
+<!---
+Once we've created a [Storage], we can start persisting the state of providers.  
+Currently, only "Notifiers" can be persisted. See <Link documentID="concepts2/providers" /> for more information about them.
+-->
+创建好 [Storage] 之后，就可以开始持久化提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>的状态了。  
+目前只有“通知者程序（Notifier）”可以被持久化。关于通知者程序的更多信息，请参阅 <Link documentID="concepts2/providers" />。
+
+<!---
+To persist the state of a notifier, you will typically need to call [AnyNotifier.persist] inside the `build` method of your notifier.
+-->
+要持久化某个通知者程序的状态，通常需要在该通知者程序的 `build` 方法中调用 [AnyNotifier.persist]。
+
+<AutoSnippet {...manualPersist} />
+
+<!---
+### Using simplified JSON serialization (code-generation)
+-->
+### 使用简化的 JSON 序列化（代码生成） {#using-simplified-json-serialization-code-generation}
+
+<!---
+If you are using [riverpod_sqflite] and code-generation, you can simplify the `persist` call
+by using the [JsonPersist] annotation:
+-->
+如果你同时使用了 [riverpod_sqflite] 和代码生成，
+可以借助 [JsonPersist] 注解来简化 `persist` 调用：
+
+<AutoSnippet raw={jsonPersist} />
+
+<!---
+## Understanding persist keys
+-->
+## 理解持久化键 {#understanding-persist-keys}
+
+<!---
+In some of the previous snippets, we've passed a `key` parameter to [AnyNotifier.persist]. 
+That key is there to enable your database to know where to store the state of a provider in the Database.
+Depending on the database, this key may be a unique row ID.
+-->
+在前面的一些代码片段中，向 [AnyNotifier.persist] 传入了 `key` 参数。
+这个键用于让数据库知道应该把提供者程序的状态存储在数据库中的什么位置。
+视数据库而定，这个键可能是一个唯一的行 ID。
+
+<!---
+When specifying `key`, it is critical to ensure that:
+- The key is unique across all providers that you persist.  
+  Failing to do so could cause data corruption, as two providers could be trying to write
+  to the same row in the database. If Riverpod detects two providers using the same key, an assertion will be thrown.
+- The key is stable across app restarts.
+  If the key changes, Riverpod will not be able to restore the state of the provider
+  when the app is restarted, and the provider will be initialized as if it was never persisted
+- The key needs to include any parameter that the provider takes.
+  When using "families" (cf <Link documentID="concepts2/family" />), the key needs to include the family parameter.
+-->
+指定 `key` 时，务必确保：
+- 该键在所有被持久化的提供者程序中是唯一的。  
+  否则可能导致数据损坏，因为两个提供者程序可能会尝试写入数据库中的同一行。
+  如果 Riverpod 检测到两个提供者程序使用了相同的键，就会抛出断言错误。
+- 该键在应用重启前后保持稳定。
+  如果键发生变化，应用重启时 Riverpod 将无法恢复提供者程序的状态，
+  提供者程序会像从未被持久化过一样进行初始化。
+- 该键需要包含提供者程序接收的所有参数。
+  使用 family（参见 <Link documentID="concepts2/family" />）时，键需要包含 family 的参数。
+
+
+<!---
+## Changing the cache duration
+-->
+## 修改缓存时长 {#changing-the-cache-duration}
+
+<!---
+By default, state is only cached for 2 days. This default ensures that
+no leak happens and deleted providers stay in the database indefinitely
+-->
+默认情况下，状态只会缓存 2 天。这个默认值可以确保不会发生泄漏，
+避免已删除的提供者程序的数据无限期地留在数据库中。
+
+<!---
+This is generally safe, as Riverpod is designed to be used primarily
+as a cache for IO operations (network requests, database queries, etc).
+But such default will not be suitable for all use-cases, such as if
+you want to store user preferences.
+-->
+这通常是安全的，因为 Riverpod 的主要设计用途就是作为 IO 操作
+（网络请求、数据库查询等）的缓存。
+但这个默认值并不适用于所有场景，比如你想存储用户偏好设置的时候。
+
+<!---
+To change this default, specify `options` like so:
+-->
+要修改这个默认值，可以像这样指定 `options`：
+
+<AutoSnippet raw={customDuration} />
+
+:::caution
+
+<!---
+If you set the cache duration to infinite, make sure to
+manually delete the persisted state from the database if you ever delete the provider.
+-->
+如果你把缓存时长设置为无限，那么在删除某个提供者程序时，
+务必手动从数据库中删除它被持久化的状态。
+
+<!---
+For this, refer to your database's documentation.
+-->
+具体做法请参阅所用数据库的文档。
+:::
+
+
+<!---
+## Using "destroy key" for simple data-migration
+-->
+## 使用“销毁键”进行简单的数据迁移 {#using-destroy-key-for-simple-data-migration}
+
+<!---
+A common challenge when persisting data is handling when the data structure changes.
+If you change how an object is serialized, you may need to migrate the data stored in the database.
+-->
+持久化数据时一个常见的难题是如何应对数据结构的变化。
+如果你改变了某个对象的序列化方式，可能就需要迁移数据库中已存储的数据。
+
+<!---
+While Riverpod does not provide a way to do proper data migration, it does provide a way to
+easily replace the old persisted state with a brand new one: Destroy keys.
+-->
+虽然 Riverpod 没有提供完善的数据迁移方案，但它提供了一种
+轻松地用全新状态替换旧的持久化状态的方式：销毁键（destroy key）。
+
+<AutoSnippet {...destroyKey} />
+
+<!---
+Destroy keys help doing simple data migrations by enabling Riverpod to know when
+the old persisted state should be discarded. When a new version of the application
+is released with a different destroyKey, the old persisted state will be discarded,
+and the provider will be initialized as if it was never persisted.
+-->
+销毁键让 Riverpod 知道何时应当丢弃旧的持久化状态，从而帮助完成简单的数据迁移。
+当新版本的应用以不同的 `destroyKey` 发布时，旧的持久化状态会被丢弃，
+提供者程序会像从未被持久化过一样进行初始化。
+
+<!---
+## Waiting for persistence decoding
+-->
+## 等待持久化数据解码 {#waiting-for-persistence-decoding}
+
+<!---
+Until now, we've never waited for [AnyNotifier.persist] to complete.  
+This is voluntary, as this allows the provider to start its network requests as soon as possible.
+However, it means that the provider cannot easily access the persisted state
+right after calling `persist`.
+-->
+到目前为止，示例都没有等待 [AnyNotifier.persist] 完成。  
+这是有意为之，这样提供者程序就能尽早发起网络请求。
+但这也意味着，提供者程序在调用 `persist` 之后无法立刻方便地访问已持久化的状态。
+
+<!---
+In some cases, instead of initializing the provider with a network request,
+you may want to initialize it with the persisted state.
+-->
+在某些情况下，你可能希望用已持久化的状态来初始化提供者程序，
+而不是通过网络请求来初始化。
+
+<!---
+In that case, you can await the result of `persist` as follows:
+-->
+这时，可以像下面这样用 `await` 等待 `persist` 的结果：
+
+```dart no-analyze
+await persist(...).future;
+```
+
+<!---
+This enables accessing the persisted state within `build` using `this.state`:
+-->
+这样就可以在 `build` 中通过 `this.state` 访问已持久化的状态：
+
+<AutoSnippet raw={waitPersist} />
+
+<!---
+## Testing persistence
+-->
+## 测试持久化 {#testing-persistence}
+
+<!---
+When testing your application, it may be inconvenient to use a real database.
+In particular, unit and widget tests will not have access to a device,
+and thus cannot use a database.
+-->
+测试应用时，使用真实的数据库可能并不方便。
+尤其是单元测试和 widget 测试无法访问设备，因此也无法使用数据库。
+
+<!---
+For this reason, Riverpod provides a way to use an in-memory database using [Storage.inMemory].  
+To have your test use this in-memory database, you can use <Link documentID="concepts2/overrides" />:
+-->
+为此，Riverpod 提供了 [Storage.inMemory]，可以使用内存数据库。  
+要让测试使用这个内存数据库，可以使用 <Link documentID="concepts2/overrides" />：
+
+<AutoSnippet raw={inMemoryTest} />
+
+[riverpod_sqflite]: https://pub.dev/packages/riverpod_sqflite
+[Storage]: https://pub.dev/documentation/hooks_riverpod/latest/experimental_persist/Storage-class.html
+[AnyNotifier.persist]: https://pub.dev/documentation/hooks_riverpod/latest/experimental_persist/NotifierPersistX/persist.html
+[JsonSqFliteStorage]: https://pub.dev/documentation/riverpod_sqflite/latest/riverpod_sqflite/JsonSqFliteStorage-class.html
+[JsonPersist]: https://pub.dev/documentation/riverpod_annotation/latest/experimental_json_persist/JsonPersist-class.html
+[Storage.inMemory]: https://pub.dev/documentation/hooks_riverpod/latest/experimental_persist/Storage/Storage.inMemory.html

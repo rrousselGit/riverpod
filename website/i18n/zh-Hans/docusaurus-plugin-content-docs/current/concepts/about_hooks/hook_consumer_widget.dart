@@ -1,0 +1,26 @@
+// ignore_for_file: use_key_in_widget_constructors
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+final myProvider = Provider<MyValue>((ref) {
+  // This provider can be used to provide some value
+  return MyValue();
+});
+
+class MyValue {}
+
+/* SNIPPET START */
+
+// 继承 `HookConsumerWidget`，而不是 `HookWidget`
+class Example extends HookConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 这里既可以使用 hooks，也可以使用提供者程序
+    final counter = useState(0);
+    final value = ref.watch(myProvider);
+
+    return Text('Hello $counter $value');
+  }
+}
