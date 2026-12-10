@@ -260,6 +260,28 @@ baseline:
       );
     });
 
+    test('patches a mutant that ends at the start of a line', () {
+      final report = _report('final a = true\n    ;\n', [
+        _mutant(
+          'Survived',
+          start: (1, 11),
+          end: (2, 1),
+          mutatorName: 'BooleanLiteral',
+          replacement: 'false',
+        ),
+      ]);
+
+      final survivor = parseMutationReport(
+        report,
+        package: 'a',
+      )['a/lib/a.dart']!.single;
+      expect(survivor.lastLine, 1);
+      expect(
+        survivor.patch,
+        '- final a = true\n-     ;\n+ final a = false    ;',
+      );
+    });
+
     test('includes files without survivors', () {
       final report = _report('final a = 1;\n', [
         _mutant('Killed', start: (1, 11), end: (1, 12)),

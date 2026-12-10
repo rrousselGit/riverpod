@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
@@ -205,7 +206,12 @@ List<Survivor> _survivors(String path, Object? file) {
         source,
         lineStarts: lineStarts,
         first: line,
-        last: lastLine,
+        // The end is exclusive: a mutant that ends at the start of a line
+        // still needs that line, whose text follows its replacement.
+        last: max(
+          lastLine,
+          '\n'.allMatches(source.substring(0, to)).length + 1,
+        ),
         start: from,
         end: to,
         replacement: replacement,
