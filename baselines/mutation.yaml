@@ -15,7 +15,7 @@ baseline:
   packages/riverpod/lib/src/common/result.dart: 5
   packages/riverpod/lib/src/core/async_value.dart: 44
   packages/riverpod/lib/src/core/devtool.dart: 65
-  packages/riverpod/lib/src/core/element.dart: 262
+  packages/riverpod/lib/src/core/element.dart: 259
   packages/riverpod/lib/src/core/family.dart: 2
   packages/riverpod/lib/src/core/foundation.dart: 36
   packages/riverpod/lib/src/core/modifiers/future.dart: 3
@@ -23,7 +23,7 @@ baseline:
   packages/riverpod/lib/src/core/modifiers/select.dart: 6
   packages/riverpod/lib/src/core/modifiers/select_async.dart: 8
   packages/riverpod/lib/src/core/mutations.dart: 24
-  packages/riverpod/lib/src/core/override_with_value.dart: 15
+  packages/riverpod/lib/src/core/override_with_value.dart: 7
   packages/riverpod/lib/src/core/persist.dart: 8
   packages/riverpod/lib/src/core/provider/notifier_provider.dart: 28
   packages/riverpod/lib/src/core/provider/provider.dart: 26
@@ -33,6 +33,7 @@ baseline:
   packages/riverpod/lib/src/core/provider_subscription.dart: 77
   packages/riverpod/lib/src/core/proxy_provider_listenable.dart: 3
   packages/riverpod/lib/src/core/ref.dart: 45
+  packages/riverpod/lib/src/core/scheduler.dart: 95
   packages/riverpod/lib/src/providers/async_notifier/family.dart: 1
   packages/riverpod/lib/src/providers/async_notifier/orphan.dart: 1
   packages/riverpod/lib/src/providers/future_provider.dart: 1
