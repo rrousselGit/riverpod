@@ -66,10 +66,66 @@ void main() {
 
         expect(notifier.state, 42);
       });
+
+      test(
+        'overrideWith2 creates the notifier of every provider of the family, '
+        'from its argument',
+        () {
+          final provider = factory.simpleTestProvider((ref, _) => 0).from!;
+          provider
+              as NotifierProviderFamily<DeferredNotifier<int>, int, Object?>;
+
+          final container = ProviderContainer.test(
+            overrides: [
+              provider.overrideWith2(
+                (arg) => DeferredNotifier<int>((ref, _) => (arg! as int) * 2),
+              ),
+            ],
+          );
+
+          expect(container.read(provider(21)), 42);
+          expect(container.read(provider(42)), 84);
+        },
+      );
+    });
+  });
+
+  group('Family', () {
+    test('from is the family itself', () {
+      final family = Provider.family<int, int>((ref, arg) => 0);
+
+      expect(family.from, same(family));
+    });
+
+    test('toString is the name, if any', () {
+      final family = Provider.family<int, int>((ref, arg) => 0, name: 'name');
+
+      expect(family.toString(), 'name');
+    });
+
+    test('toString falls back to the type and hash', () {
+      final family = Provider.family<int, int>((ref, arg) => 0);
+
+      expect(
+        family.toString(),
+        equalsIgnoringHashCodes('ProviderFamily<int, int>#00000'),
+      );
     });
   });
 
   group('FunctionalFamily', () {
+    test('overrideWith creates the state of every provider of the family, '
+        'from its ref and argument', () {
+      final dep = Provider((ref) => 2);
+      final family = Provider.family<int, int>((ref, arg) => 0);
+      final container = ProviderContainer.test(
+        overrides: [family.overrideWith((ref, arg) => arg * ref.watch(dep))],
+      );
+
+      expect(container.read(family(21)), 42);
+      expect(container.read(family(42)), 84);
+    });
+
     test('caches the provider per value', () {
       final family = Provider.family<String, int>((ref, a) => '$a');
       final container = ProviderContainer.test();
