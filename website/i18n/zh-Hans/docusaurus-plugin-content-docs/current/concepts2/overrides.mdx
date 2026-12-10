@@ -1,0 +1,80 @@
+---
+title: 覆盖提供者程序
+description: "在 Riverpod 中，所有提供者程序都可以被覆盖，从而改变它的行为。这可以用于测试、调试、在不同环境中提供不同的实现，甚至用来实现提供者程序的作用域。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<!---
+In Riverpod, _all_ providers can be overridden to change their behavior.
+This is useful for testing, debugging, or providing different implementations in different environments,
+or even <Link documentID="concepts2/scoping"/>.
+-->
+在 Riverpod 中，*所有*提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>都可以被覆盖，从而改变它的行为。
+这可以用于测试、调试、在不同环境中提供不同的实现，
+甚至用来实现 <Link documentID="concepts2/scoping"/>。
+
+<!---
+Overriding a provider is done on <Link documentID="concepts2/containers"/>, using the `overrides` parameter.
+In it, you can specify a list of instructions on how to override a specific provider.
+-->
+覆盖提供者程序是在 <Link documentID="concepts2/containers"/> 上通过 `overrides` 参数完成的。
+你可以在其中给出一组指令，说明如何覆盖某个具体的提供者程序。
+
+<!---
+Such "instruction" is created using your provider, combined with value methods named `overrideWithSomething`.  
+There are a bunch of these methods available, but all of them have their name starting with `overrideWith`.
+This includes:
+- [overrideWith](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Provider/overrideWith.html)
+- [overrideWithValue](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/FutureProvider/overrideWithValue.html)
+- [overrideWithBuild](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/StreamNotifierProvider/overrideWithBuild.html)
+-->
+这样的“指令”通过在提供者程序上调用名为 `overrideWithSomething` 的方法来创建。  
+这类方法有很多，但名字都以 `overrideWith` 开头，
+包括：
+- [overrideWith](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Provider/overrideWith.html)
+- [overrideWithValue](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/FutureProvider/overrideWithValue.html)
+- [overrideWithBuild](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/StreamNotifierProvider/overrideWithBuild.html)
+
+<!---
+A typical override looks like this:
+-->
+一个典型的覆盖如下所示：
+
+<Tabs>
+<TabItem value="scope" label="ProviderScope">
+
+```dart
+void main() {
+  runApp(
+    ProviderScope(
+      overrides: [
+        // 在这里定义覆盖。
+        // 下面演示如何覆盖一个“计数器提供者程序”，
+        // 让它使用不同的初始值。
+        counterProvider.overrideWith((ref) => 42),
+      ],
+      child: MyApp(),
+    )
+  );
+}
+```
+</TabItem>
+<TabItem value="container" label="ProviderContainer">
+
+```dart
+final container = ProviderContainer(
+  overrides: [
+    // 在这里定义覆盖。
+    // 下面演示如何覆盖一个“计数器提供者程序”，
+    // 让它使用不同的初始值。
+    counterProvider.overrideWith((ref) => 42),
+  ]
+);
+```
+</TabItem>
+</Tabs>

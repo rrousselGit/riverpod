@@ -1,0 +1,270 @@
+---
+title: ProviderContainer/ProviderScope
+description: "ProviderContainer 是 Riverpod 架构中最核心的部分。在 Riverpod 中，提供者程序自身并不保存任何状态，提供者程序的状态都存储在这个容器对象中。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+import allProviders from 'raw-loader!./containers/all_providers.dart';
+import familyProviders from 'raw-loader!./containers/all_providers_family.dart';
+
+<!---
+[ProviderContainer] is _the_ central piece of Riverpod's architecture.  
+In Riverpod, <Link documentID="concepts2/providers" /> hold no state themselves. Instead,
+the state of a given provider is stored inside this container object.
+-->
+[ProviderContainer] 是 Riverpod 架构中*最*核心的部分。  
+在 Riverpod 中，<Link documentID="concepts2/providers" /> 自身并不保存任何状态，
+提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>的状态都存储在这个容器对象中。
+
+<!---
+[ProviderScope] is a widget that creates a [ProviderContainer] and exposes it to the 
+widget tree. Hence why, when you use Riverpod, you will always see a scope at the root of apps.  
+Without it, Riverpod would be unable to store the state of providers!
+-->
+[ProviderScope] 是一个 widget，它会创建一个 [ProviderContainer]，并把这个容器提供给 widget 树。
+这就是为什么使用 Riverpod 时，你总会在应用的根部看到一个 `ProviderScope`。  
+没有它，Riverpod 就无法存储提供者程序的状态！
+
+<!---
+### Using a ProviderContainer for pure Dart applications
+-->
+### 在纯 Dart 应用中使用 ProviderContainer {#using-a-providercontainer-for-pure-dart-applications}
+
+<!---
+[ProviderContainer] is a useful object when you want to use Riverpod
+in pure Dart codebases, such as command-line applications or server-side applications.
+-->
+当你想在纯 Dart 代码库（例如命令行应用或服务端应用）中使用 Riverpod 时，
+[ProviderContainer] 是一个很有用的对象。
+
+<!---
+You can create a [ProviderContainer] inside your `main`, and use it to read and modify providers:
+-->
+你可以在 `main` 中创建一个 [ProviderContainer]，并用它来读取和修改提供者程序：
+
+```dart
+import 'package:riverpod/riverpod.dart';
+
+void main() {
+  final container = ProviderContainer();
+
+  try {
+    final sub = container.listen(counterProvider, (previous, next) {
+      print('Counter changed from $previous to $next');
+    });
+    print('Counter starts at ${sub.read()}');
+  } finally {
+    // 用完后释放容器
+    container.dispose();
+  }
+}
+```
+
+:::note
+
+<!---
+Inside tests, do not use [ProviderContainer] directly.
+Use [ProviderContainer.test](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderContainer/ProviderContainer.test.html) instead.
+This will automatically dispose the container when the test ends.
+-->
+在测试中，不要直接使用 [ProviderContainer]，
+而应改用 [ProviderContainer.test](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderContainer/ProviderContainer.test.html)。
+它会在测试结束时自动释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>容器。
+
+```dart
+test('Counter starts at 0 and can be incremented', () {
+  // 测试结束时无需手动释放容器
+  final container = ProviderContainer.test();
+
+  // 使用容器测试你的提供者程序
+});
+```
+:::
+
+<!---
+### Listing active providers in a container
+-->
+### 列出容器中处于活跃状态的提供者程序 {#listing-active-providers-in-a-container}
+
+<!---
+`ProviderContainer` exposes `allProviders()`, which returns the active providers
+mounted in that container and its parents.
+-->
+`ProviderContainer` 提供了 `allProviders()` 方法，它会返回挂载在该容器及其父容器中、
+处于活跃状态的提供者程序。
+
+<!---
+This can be useful for debugging, testing, or applying the same operation to
+all currently live providers:
+-->
+这在调试、测试，或者需要对当前所有存活的提供者程序执行同一操作时会很有用：
+
+<AutoSnippet raw={allProviders} />
+
+<!---
+You can optionally specify `family` to only list active providers of a family:
+-->
+你还可以选择指定 `family`，只列出某个 family 中处于活跃状态的提供者程序：
+
+<AutoSnippet raw={familyProviders} />
+
+
+<!---
+### Using a ProviderScope for Flutter applications
+-->
+### 在 Flutter 应用中使用 ProviderScope {#using-a-providerscope-for-flutter-applications}
+
+<!---
+In Flutter applications, you shouldn't use [ProviderContainer] directly.
+Instead, you should use [ProviderScope], which is a widget equivalent of [ProviderContainer].
+-->
+在 Flutter 应用中，不应该直接使用 [ProviderContainer]，
+而应该使用 [ProviderScope]，它是 [ProviderContainer] 对应的 widget 版本。
+
+<!---
+The end-result is the same: Create a [ProviderScope] in your `main`. After that, you can
+use <Link documentID="concepts2/consumers" /> to read and modify providers in your widgets.
+-->
+最终效果是一样的：在 `main` 中创建一个 [ProviderScope]。之后，
+就可以在 widget 中使用 <Link documentID="concepts2/consumers" /> 来读取和修改提供者程序。
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+void main() {
+  runApp(
+    ProviderScope(
+      child: Consumer(
+        builder: (context, ref, _) {
+          final counter = ref.watch(counterProvider);
+
+          // TODO 使用 `counter`
+          return const Placeholder();
+        },
+      ),
+    ),
+  );
+}
+```
+
+<!---
+## Why store the state of providers inside a container?
+-->
+## 为什么要把提供者程序的状态存储在容器中？ {#why-store-the-state-of-providers-inside-a-container}
+
+<!---
+One might wonder why providers don't store their state themselves.
+If we got rid of that requirement, we could imagine a world where we could write:
+-->
+你可能会好奇，为什么提供者程序不自己保存状态。
+如果没有这个限制，就可以想象这样一种写法：
+
+```dart no-analyze
+print(helloWorldProvider.value); // 打印 "Hello world!"
+```
+
+<!---
+instead of having to write `ref.watch(helloWorldProvider)`.
+-->
+而不必写成 `ref.watch(helloWorldProvider)`。
+
+<!---
+Riverpod does this for a few reasons, which come down the same logic: "No global state".
+-->
+Riverpod 这样设计有几个原因，归根结底都出于同一个理念：“没有全局状态”。
+
+<!---
+1. Better separation of concerns.  
+  If Riverpod were to allow providers to store their own state,
+  it would imply that _anything_ could read/write to that state. This means
+  that it would be difficult to control how/when a state is modified.
+
+  Using Riverpod's architecture, state updates are centralized: All the logic
+  for modifying a provider is done in the provider itself.
+  And generally, the UI will only invoke one method on the provider's Notifier.
+-->
+1. 更好的关注点分离。  
+  如果 Riverpod 允许提供者程序自己保存状态，
+  就意味着*任何东西*都可以读写这个状态，
+  从而很难控制状态在何时、以何种方式被修改。
+
+  在 Riverpod 的架构下，状态更新是集中管理的：修改提供者程序的所有逻辑
+  都在提供者程序自身中完成。
+  通常情况下，UI 只需调用提供者程序的通知者程序（Notifier）<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>上的某个方法。
+
+<!---
+1. Better testing.
+  By storing the state of providers inside a container, we do not have to worry about
+  resetting the application state between tests. We can simply create a new container
+  for each test, and a fresh state will be created for each provider:
+-->
+1. 更便于测试。
+  由于提供者程序的状态存储在容器中，你不必担心在测试之间重置应用状态。
+  只需为每个测试创建一个新容器，每个提供者程序就都会获得全新的状态：
+
+  ```dart
+  test('Counter starts at 0 and can be incremented', () {
+    final container = ProviderContainer.test();
+
+    expect(container.read(counterProvider), 0);
+    container.read(counterProvider.notifier).increment();
+    expect(container.read(counterProvider), 1);
+  });
+
+  test('Counter cannot go below 0', () {
+    final container = ProviderContainer.test();
+
+    expect(container.read(counterProvider), 0);
+    container.read(counterProvider.notifier).decrement();
+    expect(container.read(counterProvider), 0);
+  });
+  ```
+
+  <!---
+  Here, we can see that both tests rely on the same provider. Yet state changes
+  inside one test do not affect the other test.
+
+  Of course, the same applies when using [ProviderScope] and widget tests.
+  -->
+  可以看到，两个测试依赖的是同一个提供者程序，但一个测试中的状态变化并不会影响另一个测试。
+
+  当然，使用 [ProviderScope] 和 widget 测试时也同样如此。
+
+<!---
+1. A centralized place for configuring your application.  
+  Through [ProviderContainer] and [ProviderScope], we can configure various app-wide
+  aspects of Riverpod. For example:
+    * We can define a custom [ProviderObserver] to listen to all state changes in the app.
+      See <Link documentID="concepts2/observers"/>.
+    * We can override providers, either locally or globally. This
+      can be useful for testing or for applications with different environments,
+      or for development.
+      See <Link documentID="concepts2/overrides"/>.
+-->
+1. 集中配置应用的地方。  
+  通过 [ProviderContainer] 和 [ProviderScope]，可以配置 Riverpod 在整个应用范围内的各种行为。例如：
+    * 可以定义自定义的 [ProviderObserver] 来监听应用中所有的状态变化。
+      参见 <Link documentID="concepts2/observers"/>。
+    * 可以在局部或全局覆盖提供者程序。这在测试、
+      多环境应用或开发阶段都很有用。
+      参见 <Link documentID="concepts2/overrides"/>。
+
+<!---
+1. Support for <Link documentID="concepts2/scoping"/>.
+  By storing the state of a provider inside a container, we can have the same provider
+  resolve to a different state depending on where in the widget tree it is used.
+  This feature is quite advanced and generally discouraged, but useful for performance
+  optimizations.
+-->
+1. 支持 <Link documentID="concepts2/scoping"/>。
+  由于提供者程序的状态存储在容器中，同一个提供者程序可以根据它在 widget 树中被使用的位置，
+  解析为不同的状态。
+  这一功能相当高级，通常不推荐使用，但对性能优化很有帮助。
+
+
+[ProviderContainer]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderContainer-class.html
+[ProviderScope]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderScope-class.html
+[ProviderObserver]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderObserver-class.html

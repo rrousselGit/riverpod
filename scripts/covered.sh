@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks that the tests cover every changed line of a package's lib/ folder,
 # using the coverage/lcov.info that `scripts/test.sh --coverage` left in it.
+# That report only counts the lines that the test of each file runs (see
+# scripts/coverage.sh): a line that only other tests run is not covered.
 # Changes are taken from where the current branch forked from REF up to the
 # working tree, untracked files included.
 #
@@ -121,9 +123,9 @@ for package in "$@"; do
     }
   ' "$lcov" - <<<"$lines" | sort)"
   if [ -n "$report" ]; then
-    printf 'These changed lines of %s are not covered by its tests (since %s):\n%s\n' \
+    printf 'These changed lines of %s are not covered by the test of their file (since %s):\n%s\n' \
       "$package" "$base" "$report" >&2
-    printf 'Add tests that run them. Re-check with: scripts/test.sh --coverage %s && scripts/covered.sh --base %s %s\n\n' \
+    printf 'Add tests that run them to the test of their file (lib/src/x.dart -> test/src/x_test.dart). Re-check with: scripts/test.sh --coverage %s && scripts/covered.sh --base %s %s\n\n' \
       "$package" "$base" "$package" >&2
     status=1
   fi

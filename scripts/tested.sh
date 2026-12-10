@@ -63,27 +63,7 @@ cd "$ROOT" || exit 1
 
 from="$(fork_point "$base")" || exit
 
-# Prints the fixtures that test REL, a path relative to lib/ of the package
-# at PATH, for lib/ files tested through fixtures rather than x_test.dart
-# files: a file (whose goldens, <name>.*, count too) and a folder, ending with
-# /, any file of which counts.
-fixtures_of() {
-  case "$1:$2" in
-    packages/riverpod_lint:src/lints/*.dart)
-      local name="${2#src/lints/}"
-      name="${name%.dart}"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name.dart"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name/"
-      ;;
-  esac
-}
-
-# Prints the tests that may test REL, a path relative to lib/ of the package
-# at PATH: <package>/test/<rel>_test.dart, then its fixtures.
-tests_for() {
-  echo "$1/test/${2%.dart}_test.dart"
-  fixtures_of "$1" "$2"
-}
+# tests_for and fixtures_of, the tests of each file, are in lib/common.sh.
 
 # Prints the paths of stdin that are, or belong to, one of the TESTS (as
 # printed by tests_for).
