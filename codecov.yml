@@ -23,6 +23,8 @@ ignore:
   - "packages/riverpod_cli"
   - "packages/riverpod_generator/integration"
   - "packages/internal_lint"
+  # Vendored: its tests that start processes are not run here.
+  - "tools/dart_mutant"
 
 comment:
   layout: "reach,diff,flags,tree"
