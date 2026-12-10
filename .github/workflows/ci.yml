@@ -143,7 +143,8 @@ jobs:
         with:
           channel: master
           cache: true
-      # Codecov checks the coverage collected here.
+      # Codecov checks the coverage collected here: of each lib/ file, only
+      # the lines its own test runs (see scripts/coverage.sh).
       - run: scripts/check.sh test --no-coverage-check --shard ${{ matrix.shard }}/3
       - uses: codecov/codecov-action@v5
         with:
