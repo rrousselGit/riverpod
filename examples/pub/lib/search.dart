@@ -68,6 +68,7 @@ class SearchPage extends HookConsumerWidget {
                 // disposes the pages previously fetched. Next read will refresh them
                 ref.invalidate(fetchPackagesProvider);
                 // keep showing the progress indicator until the first page is fetched
+                // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
                 return ref.read(
                   fetchPackagesProvider(
                     page: 1,

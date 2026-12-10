@@ -40,6 +40,7 @@ void main() {
         final provider = FutureProvider<void>((ref) {
           return Future<void>.error(StateError('inspection failed'));
         });
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await expectLater(container.read(provider.future), throwsStateError);
       },
       zoneSpecification: ZoneSpecification(

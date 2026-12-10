@@ -129,11 +129,13 @@ void main() {
       ],
     );
     container.listen(framesProvider, (_, _) {});
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final initial = await container.read(framesProvider.future);
     expect(initial.single.frame.timestamp.millisecondsSinceEpoch, 1);
     eval.expireFetch = true;
     service.notify();
     await tester.pump();
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final refreshed = await container.read(framesProvider.future);
     expect(eval.factory.sessionId, 'session-2');
     expect(refreshed.single.frame.timestamp.millisecondsSinceEpoch, 2);
@@ -153,6 +155,7 @@ void main() {
     final eval = _SessionEval();
     final container = _container(eval);
     final subscription = container.listen(devtoolSessionProvider, (_, _) {});
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(devtoolSessionProvider.future), 'session-1');
     expect(eval.factory.sessionId, 'session-1');
     await tester.pump(DevtoolSessionNotifier.heartbeatInterval);
@@ -186,6 +189,7 @@ void main() {
     expect(eval.commands, ['RiverpodDevtool.instance.openSession()']);
 
     eval.pendingOpen!.complete(ByteVariable(VmInstanceRef.string('session-1')));
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await container.read(devtoolSessionProvider.future);
     await notifier.close();
     expect(
@@ -211,6 +215,7 @@ void main() {
         inspector(name),
         (_, value) => changes.add('$name:$value'),
       );
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(inspector(name).future), 'session-1');
     }
     changes.clear();
@@ -240,9 +245,11 @@ void main() {
       return foldFrames(const [], [Frame.test(index: 0, events: const [])]);
     });
     container.listen(snapshot, (_, _) {});
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await container.read(snapshot.future);
     eval.valid = false;
     await tester.pump(DevtoolSessionNotifier.heartbeatInterval);
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await container.read(snapshot.future);
     expect(fetchedSessions, ['session-1', 'session-2']);
     expect(eval.factory.sessionId, 'session-2');
@@ -265,13 +272,17 @@ void main() {
       return ++builds;
     });
     container.listen(inspector, (_, _) {});
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(inspector.future), 1);
     eval.failRenewal = true;
     await tester.pump(DevtoolSessionNotifier.heartbeatInterval);
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(devtoolSessionProvider.future), 'session-1');
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(inspector.future), 1);
     eval.failRenewal = false;
     await tester.pump(DevtoolSessionNotifier.heartbeatInterval);
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(inspector.future), 1);
     expect(eval.sessions, 1);
     expect(
@@ -289,6 +300,7 @@ void main() {
     final container = _container(eval);
     final states = <AsyncValue<String>>[];
     container.listen(devtoolSessionProvider, (_, next) => states.add(next));
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(devtoolSessionProvider.future), 'session-1');
     states.clear();
     final response = eval.pendingRenewal = Completer<Byte<VmInstanceRef>>();
@@ -321,9 +333,11 @@ void main() {
       ],
     );
     container.listen(devtoolSessionProvider, (_, _) {});
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await container.read(devtoolSessionProvider.future);
     restart.notifyListeners();
     await tester.pump();
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(await container.read(devtoolSessionProvider.future), 'session-2');
     expect(eval.factory.sessionId, 'session-2');
     container.dispose();

@@ -1,4 +1,4 @@
-// ignore_for_file: unnecessary_async
+// ignore_for_file: riverpod_lint/avoid_ref_read_future, unnecessary_async, https://github.com/rrousselGit/riverpod/issues/5022
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';

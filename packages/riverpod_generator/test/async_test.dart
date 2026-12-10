@@ -34,6 +34,7 @@ void main() {
       ],
     );
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final result = container.read(publicProvider.future);
     expect(await result, 'Hello world');
   });
@@ -54,9 +55,11 @@ void main() {
       ],
     );
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final result = container.read(familyProvider(42, third: .42).future);
     expect(await result, 'Hello world 42 null 0.42 true null');
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final result2 = container.read(familyProvider(21, third: .21).future);
     expect(await result2, 'Override');
   });
@@ -170,12 +173,14 @@ void main() {
     );
 
     expect(container.read(publicProvider), const AsyncData('test'));
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(container.read(publicProvider.future), completion('test'));
     expect(
       container.read(familyProvider(42, third: .2)),
       const AsyncData('test'),
     );
     expect(
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       container.read(familyProvider(42, third: .2).future),
       completion('test'),
     );

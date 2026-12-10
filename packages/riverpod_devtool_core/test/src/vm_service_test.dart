@@ -155,6 +155,7 @@ void main() {
       );
       var restarts = 0;
       container.listen(hotRestartEventProvider, (_, _) => restarts++);
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await container.read(appConnectionProvider.future);
       await pumpEventQueue();
 
@@ -188,6 +189,7 @@ void main() {
       );
       var restarts = 0;
       container.listen(hotRestartEventProvider, (_, _) => restarts++);
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await container.read(appConnectionProvider.future);
       await pumpEventQueue();
 
@@ -213,6 +215,7 @@ void main() {
       );
       var reloads = 0;
       container.listen(hotReloadEventProvider, (_, _) => reloads++);
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await container.read(appConnectionProvider.future);
       await pumpEventQueue();
 

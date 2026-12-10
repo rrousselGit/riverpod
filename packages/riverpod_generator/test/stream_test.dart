@@ -180,12 +180,14 @@ void main() {
     );
 
     expect(container.read(publicProvider), const AsyncData('test'));
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     expect(container.read(publicProvider.future), completion('test'));
     expect(
       container.read(familyProvider(42, third: .2)),
       const AsyncData('test'),
     );
     expect(
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       container.read(familyProvider(42, third: .2).future),
       completion('test'),
     );

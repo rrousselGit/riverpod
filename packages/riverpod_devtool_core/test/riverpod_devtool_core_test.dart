@@ -13,6 +13,7 @@ void main() {
     );
     container.listen(framesProvider, (_, _) {});
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final frames = await container.read(framesProvider.future);
     final counter = frames.last.elements.values.firstWhere(
       (element) => element.provider.origin.toStringValue == 'counterProvider',
@@ -21,6 +22,7 @@ void main() {
     container.listen(state, (_, _) {});
 
     expect(
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await container.read(state.future),
       isA<ByteVariable<ResolvedVariable>>().having(
         (e) => e.instance,
@@ -29,6 +31,7 @@ void main() {
       ),
     );
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     final eval = await container.read(evalProvider.future);
     final result = await evalInTerminal(
       r'$state + 1',

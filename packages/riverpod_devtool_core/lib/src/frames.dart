@@ -361,6 +361,7 @@ class TimeTravelNotifier extends AsyncNotifier<bool> {
     // provider before the assignment's VM response arrives.
     final isAlive = Disposable();
     try {
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await ref.read(riverpodEvalProvider.future);
       final result = await eval.eval(
         'debugTrackProviderHistory = $enabled',

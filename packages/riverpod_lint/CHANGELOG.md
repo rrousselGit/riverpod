@@ -1,3 +1,11 @@
+## Unreleased minor
+
+- Added `avoid_ref_read_future`, which warns when `read` is called on a
+  `provider.future` with a `Ref`, a `WidgetRef` or a `ProviderContainer`.
+  A provider that is only read is paused, so its future may never complete.
+  It suggests reading the provider in a mutation with `tsx.get` instead (#3746).
+  (thanks to @Franklyn-R-Silva)
+
 ## 3.2.0 - 2026-11-06
 
 - Updated widget assists to recognize imports from `material_ui` and

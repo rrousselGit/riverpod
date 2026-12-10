@@ -384,6 +384,7 @@ void main() {
 
       container.listen(provider1, (previous, next) {});
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       await expectLater(container.read(numberProvider.future), completes);
     });
 
@@ -428,7 +429,9 @@ void main() {
         expect(depF.isActive, false);
         expect(depS.isActive, false);
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(streamP.future);
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         await container.read(futureP.future);
 
         expect(depP.hasNonWeakListeners, false);
@@ -1349,6 +1352,7 @@ void main() {
           overrides: [provider.overrideWithValue(const AsyncLoading())],
         );
 
+        // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
         final future = container.read(provider.future);
 
         container.dispose();

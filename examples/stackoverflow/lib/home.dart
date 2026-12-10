@@ -30,6 +30,7 @@ class MyHomePage extends HookConsumerWidget {
               return RefreshIndicator(
                 onRefresh: () {
                   ref.invalidate(paginatedQuestionsProvider(0));
+                  // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
                   return ref.read(paginatedQuestionsProvider(0).future);
                 },
                 child: ListView.separated(

@@ -249,6 +249,7 @@ void main() {
     test('rebuilds the provider in the application', () async {
       final app = await startApp();
       final container = app.container();
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       final isAlive = Disposable();
       await container.increment();
@@ -278,6 +279,7 @@ void main() {
       final app = await startApp();
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       final gone = ElementMeta(
         provider: ProviderMeta.test(

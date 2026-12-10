@@ -178,6 +178,7 @@ void main() {
       final container = app.container();
       container.listen(framesProvider, (_, _) {});
 
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final frames = await container.read(framesProvider.future);
 
       expect(frames, hasLength(1));
@@ -201,6 +202,7 @@ void main() {
     test('sync includes the changes that were just made', () async {
       final container = app.container();
       final counter = await container.element('counterProvider');
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       final eval = await container.read(evalProvider.future);
       Future<String?> state() async {
         final frames = container.read(framesProvider).requireValue;
@@ -261,6 +263,7 @@ void main() {
       container.listen(timeTravelProvider, (_, _) {});
       final counter = await container.element('counterProvider');
       final counterId = counter.provider.elementId;
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(timeTravelProvider.future), isFalse);
 
       // Without time travel, changes replace the snapshot.
@@ -273,6 +276,7 @@ void main() {
       expect(container.read(selectedFrameProvider)?.id, FrameId(0));
 
       await container.read(timeTravelProvider.notifier).setEnabled(true);
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(timeTravelProvider.future), isTrue);
 
       await container.increment();
@@ -296,6 +300,7 @@ void main() {
         (frames) => frames.length == 1,
       );
       expect(compacted.single.previous, isNull);
+      // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
       expect(await container.read(timeTravelProvider.future), isFalse);
       expect(container.read(selectedFrameProvider)?.id, FrameId(0));
     });

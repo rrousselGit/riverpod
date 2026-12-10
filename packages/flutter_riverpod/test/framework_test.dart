@@ -434,11 +434,13 @@ void main() {
       ),
     );
 
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await expectLater(ref.read(provider.future), completion(21));
 
     future = Future<int>.value(42);
 
     ref.invalidate(provider);
+    // ignore: riverpod_lint/avoid_ref_read_future, https://github.com/rrousselGit/riverpod/issues/5022
     await expectLater(ref.read(provider.future), completion(42));
   });
 
