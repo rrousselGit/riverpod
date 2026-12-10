@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Mutation testing of packages/riverpod, with dart_mutant: each lib/ file is
 # changed in one small place at a time (a mutant), and its own test, the
-# test/**/x_test.dart of lib/**/x.dart, must then fail. Each file must have
-# as many surviving mutants as baselines/mutation.yaml lists for it (none if
-# unlisted), and survivors are reported with whether that test even runs
-# their line.
+# test/**/x_test.dart of lib/**/x.dart, must then fail. The surviving
+# mutants of each file must be those that baselines/mutation.yaml lists for
+# it, as patches (none if unlisted), and survivors are reported with whether
+# that test even runs their line.
 #
 # By default, only the mutants on the lines changed since REF are run, so
 # that a change pays for the code it touches rather than for the size of its
-# files, and none of them may survive: the baseline counts the survivors of
+# files, and none of them may survive: the baseline lists the survivors of
 # whole files, which such a run does not see. Blank and `//` comment lines do
 # not count as changed. dart_mutant has no option for this, so it is first
 # run without running a test, to list the mutants of the changed files, and
@@ -16,8 +16,8 @@
 # tools/repo_checks/bin/scope_mutation.dart).
 #
 # With --whole-files, every mutant of the files changed since REF, or whose
-# test changed, is run instead, and each file must have as many surviving
-# mutants as baselines/mutation.yaml lists for it (none if unlisted). The
+# test changed, is run instead, and the surviving mutants of each file must
+# be those that baselines/mutation.yaml lists for it (none if unlisted). The
 # daily run of --all checks every file that way. Generated and
 # directives-only files, and files without a test, are skipped.
 #
@@ -44,7 +44,7 @@
 #                        the same files as the parts (--base or --all, and
 #                        --whole-files).
 #   --update-baseline    Set the entries of the mutated files in
-#                        baselines/mutation.yaml to their number of
+#                        baselines/mutation.yaml to the patches of their
 #                        survivors, instead of checking them. Implies
 #                        --whole-files.
 #
@@ -57,7 +57,7 @@ set -uo pipefail
 
 package="packages/riverpod"
 # A newer version may make other mutants of the same code, which would
-# change what the baseline counts.
+# change what the baseline lists.
 dart_mutant_version="0.2.1"
 
 base="origin/master"
