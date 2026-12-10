@@ -1,47 +1,3794 @@
-# How many mutants of each lib/ file of packages/riverpod its own test let
-# survive when mutation testing was added. A mutant is a small change to the
-# code, such as `>` to `>=`; it survives when the test of its file, the
-# test/src/**/x_test.dart of lib/src/**/x.dart, still passes. Only that test
-# runs: one that catches the mutant from another file does not count.
+# The mutants of each lib/ file of packages/riverpod that its own test lets
+# survive. A mutant is a small change to the code, such as `>` to `>=`; it
+# survives when the test of its file, the test/src/**/x_test.dart of
+# lib/src/**/x.dart, still passes. Only that test runs: one that catches the
+# mutant from another file does not count.
+#
+# Each mutant is listed as a patch: the lines it changes, after `- `, then
+# the same lines once mutated, after `+ `. It is found by its code alone, not
+# by its line number, so edits elsewhere in the file do not affect it; nor do
+# changes of indentation or line wrapping.
 #
 # Enforced on every file daily by scripts/mutation.sh --all, and on the files
-# a change touches, or whose test it touches, by --whole-files. Pull requests
-# only run the mutants on the lines they change, none of which may survive.
-# Do not add to these counts: make the test kill the new mutants. Lower an
-# entry once its file has fewer survivors (the daily check fails until you
-# do), which `scripts/mutation.sh --update-baseline` does.
+# a change touches, or whose test it touches, by --whole-files: the survivors
+# of a file must be exactly those listed for it. Pull requests only run the
+# mutants on the lines they change, none of which may survive.
+# Do not add to this list: make the test kill the new mutants. Remove a
+# mutant once the test kills it, or its code is gone (the daily check fails
+# until you do), which `scripts/mutation.sh --update-baseline` does.
 # Paths are relative to the repository root.
 baseline:
-  packages/riverpod/lib/src/common/result.dart: 5
-  packages/riverpod/lib/src/core/async_value.dart: 44
-  packages/riverpod/lib/src/core/devtool.dart: 65
-  packages/riverpod/lib/src/core/element.dart: 262
-  packages/riverpod/lib/src/core/family.dart: 2
-  packages/riverpod/lib/src/core/foundation.dart: 36
-  packages/riverpod/lib/src/core/modifiers/future.dart: 3
-  packages/riverpod/lib/src/core/modifiers/listenable.dart: 6
-  packages/riverpod/lib/src/core/modifiers/select.dart: 6
-  packages/riverpod/lib/src/core/modifiers/select_async.dart: 8
-  packages/riverpod/lib/src/core/mutations.dart: 24
-  packages/riverpod/lib/src/core/override_with_value.dart: 15
-  packages/riverpod/lib/src/core/persist.dart: 8
-  packages/riverpod/lib/src/core/provider/notifier_provider.dart: 28
-  packages/riverpod/lib/src/core/provider/provider.dart: 26
-  packages/riverpod/lib/src/core/provider_container.dart: 149
-  packages/riverpod/lib/src/core/provider_listenable_transformer.dart: 1
-  packages/riverpod/lib/src/core/provider_listenable_transformer2.dart: 18
-  packages/riverpod/lib/src/core/provider_subscription.dart: 77
-  packages/riverpod/lib/src/core/proxy_provider_listenable.dart: 3
-  packages/riverpod/lib/src/core/ref.dart: 45
-  packages/riverpod/lib/src/providers/async_notifier/family.dart: 1
-  packages/riverpod/lib/src/providers/async_notifier/orphan.dart: 1
-  packages/riverpod/lib/src/providers/future_provider.dart: 1
-  packages/riverpod/lib/src/providers/legacy/state_notifier_provider.dart: 6
-  packages/riverpod/lib/src/providers/legacy/state_provider.dart: 7
-  packages/riverpod/lib/src/providers/notifier.dart: 1
-  packages/riverpod/lib/src/providers/notifier/family.dart: 1
-  packages/riverpod/lib/src/providers/notifier/orphan.dart: 1
-  packages/riverpod/lib/src/providers/provider.dart: 2
-  packages/riverpod/lib/src/providers/stream_notifier/family.dart: 1
-  packages/riverpod/lib/src/providers/stream_notifier/orphan.dart: 1
-  packages/riverpod/lib/src/providers/stream_provider.dart: 17
+  packages/riverpod/lib/src/common/result.dart:
+    - |-
+      - bool get hasError => !hasData;
+      + bool get hasError => hasData;
+    - |-
+      - bool get hasData => true;
+      + bool get hasData => false;
+    - |-
+      - bool get hasError => false;
+      + bool get hasError => true;
+    - |-
+      - bool get hasData => false;
+      + bool get hasData => true;
+    - |-
+      - bool get hasError => true;
+      + bool get hasError => false;
+  packages/riverpod/lib/src/core/async_value.dart:
+    - |-
+      - if (that == null) return fallback;
+      + if (that == null) return fallback; else if (1 == 1) return fallback;
+    - |-
+      - if (that == null) return fallback;
+      + if (that == null) { throw StateError('mutant'); }
+    - |-
+      - source: value.source ?? DataSource.liveOrRefresh,
+      + source: DataSource.liveOrRefresh,
+    - |-
+      - var count = 0;
+      + var count = 1;
+    - |-
+      - if (_loading != null) count++;
+      + if ((_loading != null) || true) count++;
+    - |-
+      - if (_loading != null) count++;
+      + if ((_loading != null) && false) count++;
+    - |-
+      - if (_loading != null) count++;
+      + if (_loading == null) count++;
+    - |-
+      - if (_loading != null) count++;
+      + if (_loading != null) count--;
+    - |-
+      - if (_value != null) count++;
+      + if ((_value != null) || true) count++;
+    - |-
+      - if (_value != null) count++;
+      + if ((_value != null) && false) count++;
+    - |-
+      - if (_value != null) count++;
+      + if (_value == null) count++;
+    - |-
+      - if (_value != null) count++;
+      + if (_value != null) count--;
+    - |-
+      - if (_error != null) count++;
+      + if ((_error != null) || true) count++;
+    - |-
+      - if (_error != null) count++;
+      + if ((_error != null) && false) count++;
+    - |-
+      - if (_error != null) count++;
+      + if (_error == null) count++;
+    - |-
+      - if (_error != null) count++;
+      + if (_error != null) count--;
+    - |-
+      - return count > 1;
+      + return count <= 1;
+    - |-
+      - return count > 1;
+      + return count >= 1;
+    - |-
+      - return count > 1;
+      + return count > 0;
+    - |-
+      - return count > 1;
+      + return count > 2;
+    - |-
+      - retrying: error.retrying ?? false,
+      + retrying: false,
+    - |-
+      - bool get retrying => _errorFilled?.retrying ?? false;
+      + bool get retrying => false;
+    - |-
+      - bool get retrying => _errorFilled?.retrying ?? false;
+      + bool get retrying => _errorFilled?.retrying ?? true;
+    - |-
+      - bool skipLoadingOnReload = false,
+      + bool skipLoadingOnReload = true,
+    - |-
+      - bool skipLoadingOnRefresh = true,
+      + bool skipLoadingOnRefresh = false,
+    - |-
+      - bool skipError = false,
+      + bool skipError = true,
+    - |-
+      - bool skipLoadingOnReload = false,
+      + bool skipLoadingOnReload = true,
+    - |-
+      - bool skipLoadingOnRefresh = true,
+      + bool skipLoadingOnRefresh = false,
+    - |-
+      - bool skipError = false,
+      + bool skipError = true,
+    - |-
+      - bool isRefresh = true,
+      + bool isRefresh = false,
+    - |-
+      - if (_errorFilled!.retrying) 'retrying',
+      + if (false) 'retrying',
+    - |-
+      - if (_errorFilled!.retrying) 'retrying',
+      + if (_errorFilled!.retrying) '',
+    - |-
+      - bool isRefresh = true,
+      + bool isRefresh = false,
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (false) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (true) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (ValueT != NewT) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (false) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (true) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (ValueT != NewT) return this as AsyncValue<NewT>;
+    - |-
+      - final previousValue = isRefresh
+      + final previousValue = true
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (true) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (false) return this as AsyncValue<NewT>;
+    - |-
+      - if (ValueT == NewT) return this as AsyncValue<NewT>;
+      + if (ValueT != NewT) return this as AsyncValue<NewT>;
+    - |-
+      - bool isRefresh = true,
+      + bool isRefresh = false,
+  packages/riverpod/lib/src/core/devtool.dart:
+    - |-
+      - if (_debugTrackProviderHistory == value) return;
+      + if (false) return;
+    - |-
+      - if (kDebugMode) debugPostEvent(NewEventNotification(0));
+      + if (true) debugPostEvent(NewEventNotification(0));
+    - |-
+      - if (kDebugMode) debugPostEvent(NewEventNotification(0));
+      + if (false) debugPostEvent(NewEventNotification(0));
+    - |-
+      - if (kDebugMode) debugPostEvent(NewEventNotification(0));
+      + if (kDebugMode) ;
+    - |-
+      - if (kDebugMode) debugPostEvent(NewEventNotification(0));
+      + if (kDebugMode) debugPostEvent(NewEventNotification(1));
+    - |-
+      - void inspectInIDE(Object? obj) {
+      -   dev.inspect(obj);
+      - }
+      + void inspectInIDE(Object? obj) {}
+    - |-
+      - void openInIDE({required String uri, required int line, required int column}) {
+      -   developer.postEvent('navigate', stream: 'ToolEvent', {
+      -     'fileUri': uri,
+      -     'line': line,
+      -     'column': column,
+      -     'source': 'riverpod.devtools',
+      -   });
+      - }
+      + void openInIDE({required String uri, required int line, required int column}) {}
+    - |-
+      - developer.postEvent('navigate', stream: 'ToolEvent', {
+      + developer.postEvent('', stream: 'ToolEvent', {
+    - |-
+      - developer.postEvent('navigate', stream: 'ToolEvent', {
+      + developer.postEvent('navigate', stream: '', {
+    - |-
+      - 'fileUri': uri,
+      + '': uri,
+    - |-
+      - 'line': line,
+      + '': line,
+    - |-
+      - 'column': column,
+      + '': column,
+    - |-
+      - 'source': 'riverpod.devtools',
+      + '': 'riverpod.devtools',
+    - |-
+      - 'source': 'riverpod.devtools',
+      + 'source': '',
+    - |-
+      - if (stackTrace == null) return null;
+      + if (stackTrace == null) return 'mutated';
+    - |-
+      - 'riverpod',
+      + '',
+    - |-
+      - 'hooks_riverpod',
+      + '',
+    - |-
+      - 'flutter_riverpod',
+      + '',
+    - |-
+      - 'riverpod_generator',
+      + '',
+    - |-
+      - final firstNonRiverpodFrame = trace.frames
+      -     .where(
+      -       (frame) =>
+      -           !_riverpodPackages.contains(frame.package) &&
+      -           !frame.uri.path.endsWith('.g.dart'),
+      -     )
+      + final firstNonRiverpodFrame = trace.frames
+    - |-
+      - !_riverpodPackages.contains(frame.package) &&
+      + _riverpodPackages.contains(frame.package) &&
+    - |-
+      - !_riverpodPackages.contains(frame.package) &&
+      + !_riverpodPackages.contains(frame.package) ||
+    - |-
+      - !frame.uri.path.endsWith('.g.dart'),
+      + !frame.uri.path.startsWith('.g.dart'),
+    - |-
+      - .firstOrNull;
+      + .lastOrNull;
+    - |-
+      - if (firstNonRiverpodFrame == null) return null;
+      + if (firstNonRiverpodFrame == null) { throw StateError('mutant'); }
+    - |-
+      - if (firstNonRiverpodFrame == null) return null;
+      + if (firstNonRiverpodFrame == null) return 'mutated';
+    - |-
+      - final newTrace = Trace([firstNonRiverpodFrame]);
+      + final newTrace = Trace([]);
+    - |-
+      - (throw StateError('Riverpod devtool session expired'));
+      + (throw StateError(''));
+    - |-
+      - throw StateError('The inspected value is no longer retained: $key');
+      + throw StateError('');
+    - |-
+      - if (session == null) {
+      -   throw StateError('Frame serialization needs a session');
+      - }
+      + if (session == null) { throw StateError('mutant'); }
+    - |-
+      - throw StateError('Frame serialization needs a session');
+      + throw StateError('');
+    - |-
+      - final notification = NewEventNotification(frames.length - 1);
+      + final notification = NewEventNotification(frames.length + 1);
+    - |-
+      - final notification = NewEventNotification(frames.length - 1);
+      + final notification = NewEventNotification(frames.length - 0);
+    - |-
+      - final notification = NewEventNotification(frames.length - 1);
+      + final notification = NewEventNotification(frames.length - 2);
+    - |-
+      - _pendingFrameSchedulers.clear();
+      + ;
+    - |-
+      - if (frames.isEmpty) return;
+      + if (false) return;
+    - |-
+      - dependencies.remove(provider.elementId);
+      + ;
+    - |-
+      - final snapshot = Frame(timestamp: frames.last.timestamp)..index = 0;
+      + final snapshot = Frame(timestamp: frames.first.timestamp)..index = 0;
+    - |-
+      - ...dependencies.entries
+      -     .where((entry) => providers.containsKey(entry.key))
+      + ...dependencies.entries
+    - |-
+      - .where((entry) => providers.containsKey(entry.key))
+      + .where((entry) => providers.containsValue(entry.key))
+    - |-
+      - _origins.removeWhere((key, value) => value.target == null);
+      + ;
+    - |-
+      - _origins.removeWhere((key, value) => value.target == null);
+      + _origins.removeWhere((key, value) => value.target != null);
+    - |-
+      - final familyOrProvider = origin.from ?? origin;
+      + final familyOrProvider = origin;
+    - |-
+      - if (existing != null) return OriginId(existing);
+      + if ((existing != null) && false) return OriginId(existing);
+    - |-
+      - return ProviderId(_uniqueProviders[origin] ??= const Uuid().v4());
+      + return ProviderId(_uniqueProviders[origin] = const Uuid().v4());
+    - |-
+      - ProviderOrFamily? originFromId(OriginId id) => _origins[id]?.target;
+      + ProviderOrFamily? originFromId(OriginId id) => null;
+    - |-
+      - _frameCacheKeys.removeWhere((_, key) => created.contains(key));
+      + ;
+    - |-
+      - _frameCacheKeys.removeWhere((_, key) => !used.contains(key));
+      + ;
+    - |-
+      - _frameCacheKeys.clear();
+      + ;
+    - |-
+      - cache.clear();
+      + ;
+    - |-
+      - clearFrameCache();
+      + ;
+    - |-
+      - static Notification? fromJson(String code, Map<Object?, Object?> json) {
+      -   switch (code) {
+      -     case NewEventNotification.code:
+      -       return NewEventNotification.fromJson(json);
+      -     default:
+      -       return null;
+      -   }
+      - }
+      + static Notification? fromJson(String code, Map<Object?, Object?> json) {}
+    - |-
+      - return NewEventNotification.fromJson(json);
+      + return null;
+    - |-
+      - return NewEventNotification(json['offset']! as int);
+      + return NewEventNotification(json['']! as int);
+    - |-
+      - static const code = 'riverpod:new_event';
+      + static const code = '';
+    - |-
+      - Map<Object?, Object?> toJson() => {'offset': offset};
+      + Map<Object?, Object?> toJson() => {'': offset};
+    - |-
+      - toStringValue: provider.name ?? provider.runtimeType.toString(),
+      + toStringValue: provider.runtimeType.toString(),
+    - |-
+      - hashValue: shortHash(provider.from ?? provider),
+      + hashValue: shortHash(provider),
+    - |-
+      - isFamily: provider.from != null,
+      + isFamily: provider.from == null,
+    - |-
+      - (element.origin.from ?? element.origin)._debugCreationStackTrace,
+      + (element.origin)._debugCreationStackTrace,
+    - |-
+      - String get name => '$runtimeType';
+      + String get name => '';
+    - |-
+      - dependencies = ((element.subscriptions ?? const [])
+      + dependencies = ((const [])
+    - |-
+      - for (var node = parent; node != null; node = node.parent) {
+      + for (var node = parent; (node != null) && false; node = node.parent) {
+    - |-
+      - for (var node = parent; node != null; node = node.parent) {
+      -   parents.add(node);
+      - }
+      + for (var node = parent; node != null; node = node.parent) {}
+    - |-
+      - } else {
+      -   developer.postEvent(notification.name, notification.toJson());
+      - }
+      + } else {}
+  packages/riverpod/lib/src/core/element.dart:
+    - |-
+      - onLoading(AsyncLoading<ValueT>(), seamless: !ref.isReload);
+      + onLoading(AsyncLoading<ValueT>(), seamless: ref.isReload);
+    - |-
+      - if (newState._isMultiState) {
+      + if (true) {
+    - |-
+      - bool onLoading(AsyncLoading<ValueT> value, {bool seamless = false}) {
+      + bool onLoading(AsyncLoading<ValueT> value, {bool seamless = true}) {
+    - |-
+      - if (_futureCompleter == null) {
+      + if ((_futureCompleter == null) || true) {
+    - |-
+      - void onValue(AsyncValue<ValueT> value, {bool seamless = false}) {
+      + void onValue(AsyncValue<ValueT> value, {bool seamless = true}) {
+    - |-
+      - void onValue(AsyncValue<ValueT> value, {bool seamless = false}) {
+      -   switch (value) {
+      -     case AsyncLoading():
+      -       onLoading(value, seamless: seamless);
+      -     case AsyncData():
+      -       onData(value, seamless: seamless);
+      -     case AsyncError():
+      -       onError(value, seamless: seamless);
+      -   }
+      - }
+      + void onValue(AsyncValue<ValueT> value, {bool seamless = false}) {}
+    - |-
+      - onLoading(value, seamless: seamless);
+      + ;
+    - |-
+      - onData(value, seamless: seamless);
+      + ;
+    - |-
+      - onError(value, seamless: seamless);
+      + ;
+    - |-
+      - bool onError(AsyncError<ValueT> value, {bool seamless = false}) {
+      + bool onError(AsyncError<ValueT> value, {bool seamless = true}) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if ((result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) || true) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if ((result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) && false) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if (result is! $ResultError<StateT> || !origin._isSynthetic && !_disposed) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if (result is! $ResultError<StateT> && origin._isSynthetic && !_disposed) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if (result is! $ResultError<StateT> && !origin._isSynthetic || !_disposed) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      + if (result is! $ResultError<StateT> && !origin._isSynthetic && _disposed) {
+    - |-
+      - if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
+      -   // Hard error states are already reported to the observers
+      -   for (final observer in container.observers) {
+      -     container.runTernaryGuarded(
+      -       observer.providerDidFail,
+      -       _currentObserverContext(),
+      -       value.error,
+      -       value.stackTrace,
+      -     );
+      -   }
+      - }
+      + if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {}
+    - |-
+      - for (final observer in container.observers) {
+      -   container.runTernaryGuarded(
+      -     observer.providerDidFail,
+      -     _currentObserverContext(),
+      -     value.error,
+      -     value.stackTrace,
+      -   );
+      - }
+      + for (final observer in container.observers) {}
+    - |-
+      - if (completer != null) {
+      + if ((completer != null) && false) {
+    - |-
+      - if (completer != null) {
+      -   completer
+      -     ..future.ignore()
+      -     ..completeError(value.error, value.stackTrace);
+      -   _futureCompleter = null;
+      - } else {
+      + if (completer != null) {} else {
+    - |-
+      - if (completer != null) {
+      -   completer
+      -     ..future.ignore()
+      -     ..completeError(value.error, value.stackTrace);
+      -   _futureCompleter = null;
+      - } else {
+      + if (completer != null) { futureNotifier.setResultAndMaybeNotify( $Result.data(Future.error(value.error, value.stackTrace)..ignore()), shouldNotify: notified, ); } else {
+    - |-
+      - } else {
+      -   futureNotifier.setResultAndMaybeNotify(
+      -     $Result.data(Future.error(value.error, value.stackTrace)..ignore()),
+      -     shouldNotify: notified,
+      -   );
+      - }
+      + } else {}
+    - |-
+      - bool onData(AsyncData<ValueT> value, {bool seamless = false}) {
+      + bool onData(AsyncData<ValueT> value, {bool seamless = true}) {
+    - |-
+      - } else {
+      -   futureNotifier.setResultAndMaybeNotify(
+      -     $Result.data(Future.value(value.value)),
+      -     shouldNotify: notified,
+      -   );
+      - }
+      + } else {}
+    - |-
+      - _cancelSubscription?.pause?.call();
+      + ;
+    - |-
+      - void onResume() {
+      -   super.onResume();
+      -
+      -   _cancelSubscription?.resume?.call();
+      - }
+      + void onResume() {}
+    - |-
+      - super.onResume();
+      + ;
+    - |-
+      - _cancelSubscription?.resume?.call();
+      + ;
+    - |-
+      - if (futureOr is! Future<ValueT>) {
+      -   data(futureOr);
+      -   done();
+      -   return null;
+      - }
+      + if (futureOr is! Future<ValueT>) { throw StateError('mutant'); }
+    - |-
+      - data(futureOr);
+      + ;
+    - |-
+      - done();
+      + ;
+    - |-
+      - void cancel() {
+      -   running = false;
+      - }
+      + void cancel() {}
+    - |-
+      - running = false;
+      + running = true;
+    - |-
+      - if (!running) return;
+      + if (false) return;
+    - |-
+      - done();
+      + ;
+    - |-
+      - if (!running) return;
+      + if (false) return;
+    - |-
+      - done();
+      + ;
+    - |-
+      - last(futureOr);
+      + ;
+    - |-
+      - return (
+      -   cancel: cancel,
+      -   // We don't call `cancel` here to let `provider.future` resolve with
+      -   // the last value emitted by the future.
+      -   abort: null,
+      -   pause: null,
+      -   resume: null,
+      - );
+      + return null;
+    - |-
+      - onValue(triggerRetry(error, stackTrace), seamless: !ref.isReload);
+      + onValue(triggerRetry(error, stackTrace), seamless: ref.isReload);
+    - |-
+      - onData(AsyncData(value), seamless: !ref.isReload);
+      + onData(AsyncData(value), seamless: ref.isReload);
+    - |-
+      - last: (last) {
+      -   assert(_lastFuture == null, 'bad state');
+      -   _lastFuture = last;
+      - },
+      + last: (last) {},
+    - |-
+      - if (lastFuture != null) {
+      + if ((lastFuture != null) && false) {
+    - |-
+      - if (lastFuture != null) {
+      -   _cancelSubscription?.abort?.call();
+      -
+      -   // Prevent super.dispose from cancelling the subscription on the "last"
+      -   // stream value, so that it can be sent to `provider.future`.
+      -   _lastFuture = null;
+      -   _cancelSubscription = null;
+      - } else {
+      + if (lastFuture != null) {} else {
+    - |-
+      - if (lastFuture != null) {
+      -   _cancelSubscription?.abort?.call();
+      -
+      -   // Prevent super.dispose from cancelling the subscription on the "last"
+      -   // stream value, so that it can be sent to `provider.future`.
+      -   _lastFuture = null;
+      -   _cancelSubscription = null;
+      - } else {
+      + if (lastFuture != null) { // The listened stream completed during a "loading" state. completer.completeError(_missingLastValueError(), StackTrace.current); } else {
+    - |-
+      - _cancelSubscription?.abort?.call();
+      + ;
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(futureNotifier);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(futureNotifier);
+      + ;
+    - |-
+      - var unsafeCheckIfMounted = true;
+      + var unsafeCheckIfMounted = false;
+    - |-
+      - var _didCancelOnce = false;
+      + var _didCancelOnce = true;
+    - |-
+      - var _dependencyMayHaveChanged = false;
+      + var _dependencyMayHaveChanged = true;
+    - |-
+      - var _didChangeDependency = false;
+      + var _didChangeDependency = true;
+    - |-
+      - bool get debugAssertDidSetStateEnabled => true;
+      + bool get debugAssertDidSetStateEnabled => false;
+    - |-
+      - bool _debugDidSetState = false;
+      + bool _debugDidSetState = true;
+    - |-
+      - bool _didBuild = false;
+      + bool _didBuild = true;
+    - |-
+      - bool _insideBuildFrame = false;
+      + bool _insideBuildFrame = true;
+    - |-
+      - if (kDebugMode) _debugDidSetState = true;
+      + if (true) _debugDidSetState = true;
+    - |-
+      - return true;
+      + return false;
+    - |-
+      - set value(AsyncValue<ValueT> value) {
+      -   setValue(value);
+      - }
+      + set value(AsyncValue<ValueT> value) {}
+    - |-
+      - flush();
+      + ;
+    - |-
+      -     const uninitializedError = '''
+      - Tried to read the state of an uninitialized provider.
+      - This generally means that have a circular dependency, and your provider end-up
+      - depending on itself.
+      - ''';
+      +     const uninitializedError = '';
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   if (debugAssertDidSetStateEnabled && !_debugDidSetState) {
+      -     return $Result.error(
+      -       StateError(uninitializedError),
+      -       StackTrace.current,
+      -     );
+      -   }
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - if (debugAssertDidSetStateEnabled && !_debugDidSetState) {
+      + if (false) {
+    - |-
+      - if (debugAssertDidSetStateEnabled && !_debugDidSetState) {
+      -   return $Result.error(
+      -     StateError(uninitializedError),
+      -     StackTrace.current,
+      -   );
+      - }
+      + if (debugAssertDidSetStateEnabled && !_debugDidSetState) {}
+    - |-
+      - if (state == null) {
+      -   return $ResultError(StateError(uninitializedError), StackTrace.current);
+      - }
+      + if (state == null) { throw StateError('mutant'); }
+    - |-
+      - if (previous == null) return true;
+      + if (previous == null) { throw StateError('mutant'); }
+    - |-
+      - if (previous == null) return true;
+      + if (previous == null) return false;
+    - |-
+      - void debugReassemble() {
+      -   final previousHash = _debugCurrentCreateHash;
+      -   _debugCurrentCreateHash = provider.debugGetCreateSourceHash();
+      -
+      -   if (previousHash != _debugCurrentCreateHash) {
+      -     invalidateSelf(asReload: false, manual: false);
+      -   }
+      - }
+      + void debugReassemble() {}
+    - |-
+      - if (previousHash != _debugCurrentCreateHash) {
+      + if (true) {
+    - |-
+      - if (previousHash != _debugCurrentCreateHash) {
+      + if (false) {
+    - |-
+      - if (previousHash != _debugCurrentCreateHash) {
+      + if (previousHash == _debugCurrentCreateHash) {
+    - |-
+      - if (previousHash != _debugCurrentCreateHash) {
+      -   invalidateSelf(asReload: false, manual: false);
+      - }
+      + if (previousHash != _debugCurrentCreateHash) {}
+    - |-
+      - invalidateSelf(asReload: false, manual: false);
+      + invalidateSelf(asReload: true, manual: false);
+    - |-
+      - invalidateSelf(asReload: false, manual: false);
+      + invalidateSelf(asReload: false, manual: true);
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   _debugCurrentCreateHash = provider.debugGetCreateSourceHash();
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - final ref = this.ref = $Ref(this, isFirstBuild: true, isReload: false);
+      + final ref = this.ref = $Ref(this, isFirstBuild: false, isReload: false);
+    - |-
+      - final ref = this.ref = $Ref(this, isFirstBuild: true, isReload: false);
+      + final ref = this.ref = $Ref(this, isFirstBuild: true, isReload: true);
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) _debugCurrentlyBuildingElement = null;
+      + if (true) _debugCurrentlyBuildingElement = null;
+    - |-
+      - if (kDebugMode) _debugCurrentlyBuildingElement = null;
+      + if (false) _debugCurrentlyBuildingElement = null;
+    - |-
+      - _notifyListeners(
+      -   next: resultForValue(value)!,
+      -   previous: resultForValue(initialState),
+      -   isFirstBuild: true,
+      -   updateShouldNotifyResult: null,
+      - );
+      + ;
+    - |-
+      - isFirstBuild: true,
+      + isFirstBuild: false,
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - runOnDispose();
+      + ;
+    - |-
+      - isFirstBuild: false,
+      + isFirstBuild: true,
+    - |-
+      - if (kDebugMode) _debugDidSetState = false;
+      + if (true) _debugDidSetState = false;
+    - |-
+      - if (kDebugMode) _debugDidSetState = false;
+      + if (false) _debugDidSetState = false;
+    - |-
+      - if (kDebugMode) _debugDidSetState = false;
+      + if (kDebugMode) _debugDidSetState = true;
+    - |-
+      - visitListenables((listenable) {
+      -   listenable.lockNotification();
+      - });
+      + ;
+    - |-
+      - visitListenables((listenable) {
+      -   listenable.lockNotification();
+      - });
+      + visitListenables((listenable) {});
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (!identical(value, previousValue)) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - _debugSkipNotifyListenersAsserts = true;
+      + _debugSkipNotifyListenersAsserts = false;
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      -   _debugSkipNotifyListenersAsserts = false;
+      -   _debugCurrentlyBuildingElement = null;
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - _debugSkipNotifyListenersAsserts = false;
+      + _debugSkipNotifyListenersAsserts = true;
+    - |-
+      - } finally {
+      -   if (kDebugMode) {
+      -     _debugCurrentlyBuildingElement = debugPreviouslyBuildingElement;
+      -   }
+      - }
+      + } finally {}
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      -   _debugCurrentlyBuildingElement = debugPreviouslyBuildingElement;
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - _isFlushing = true;
+      + _isFlushing = false;
+    - |-
+      - if (!_dependencyMayHaveChanged) return;
+      + if (false) return;
+    - |-
+      - _dependencyMayHaveChanged = false;
+      + _dependencyMayHaveChanged = true;
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      -   container.scheduler.debugNotifyDidBuild(this);
+      -
+      -   assert(
+      -     _debugCurrentlyBuildingElement == this,
+      -     'Bad state, expected $this, got $_debugCurrentlyBuildingElement',
+      -   );
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - container.scheduler.debugNotifyDidBuild(this);
+      + ;
+    - |-
+      - _insideBuildFrame = true;
+      + _insideBuildFrame = false;
+    - |-
+      - if (kDebugMode) _debugDidSetState = true;
+      + if (true) _debugDidSetState = true;
+    - |-
+      - if (kDebugMode) _debugDidSetState = true;
+      + if (false) _debugDidSetState = true;
+    - |-
+      - if (kDebugMode) _debugDidSetState = true;
+      + if (kDebugMode) _debugDidSetState = false;
+    - |-
+      - _insideBuildFrame = false;
+      + _insideBuildFrame = true;
+    - |-
+      - retrying = true;
+      + retrying = false;
+    - |-
+      - invalidateSelf(asReload: false, manual: false);
+      + invalidateSelf(asReload: false, manual: true);
+    - |-
+      - if (retrying) {
+      + if (false) {
+    - |-
+      - if (retrying) {
+      -   return AsyncLoading<ValueT>._(
+      -     value._loading ?? (progress: 0),
+      -     value: value._value,
+      -     error: (err: error, stack: stackTrace, retrying: true),
+      -   );
+      - }
+      + if (retrying) {}
+    - |-
+      - value._loading ?? (progress: 0),
+      + (progress: 0),
+    - |-
+      - value._loading ?? (progress: 0),
+      + value._loading ?? (progress: 1),
+    - |-
+      - return AsyncError(error, stackTrace, retrying: false);
+      + return AsyncError(error, stackTrace, retrying: true);
+    - |-
+      - if (_debugSkipNotifyListenersAsserts) return;
+      + if (false) return;
+    - |-
+      - debugCanModifyProviders?.call();
+      + ;
+    - |-
+      - if (!_didMount) return;
+      + if (false) return;
+    - |-
+      - if (_mustRecomputeState) return;
+      + if (false) return;
+    - |-
+      - if (manual) _runManualInvalidationCallbacks(container, ref);
+      + if (true) _runManualInvalidationCallbacks(container, ref);
+    - |-
+      - if (manual) _runManualInvalidationCallbacks(container, ref);
+      + if (false) _runManualInvalidationCallbacks(container, ref);
+    - |-
+      - if (manual) _runManualInvalidationCallbacks(container, ref);
+      + if (manual) ;
+    - |-
+      - mayNeedDispose();
+      + ;
+    - |-
+      - !_isFlushing
+      -     // Don't schedule refresh for paused providers. Those are paused after-all!
+      -     &&
+      -     isActive) {
+      + true) {
+    - |-
+      - &&
+      + ||
+    - |-
+      - element.visitListenables(
+      -   (notifier) => notifier.notifyDependencyMayHaveChanged(),
+      - );
+      + ;
+    - |-
+      - visitListenables((notifier) => notifier.notifyDependencyMayHaveChanged());
+      + ;
+    - |-
+      - Zone.current[mutationZoneKey] as Mutation<Object?>?;
+      + null;
+    - |-
+      - if (kDebugMode && !isFirstBuild) _debugAssertNotificationAllowed();
+      + if (true) _debugAssertNotificationAllowed();
+    - |-
+      - if (kDebugMode && !isFirstBuild) _debugAssertNotificationAllowed();
+      + if (kDebugMode || !isFirstBuild) _debugAssertNotificationAllowed();
+    - |-
+      - if (onChangeSelfListeners != null) {
+      + if ((onChangeSelfListeners != null) && false) {
+    - |-
+      - if (onChangeSelfListeners != null) {
+      -   for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      -     container.runBinaryGuarded(
+      -       onChangeSelfListeners[i],
+      -       previousState,
+      -       newState.value,
+      -     );
+      -   }
+      - }
+      + if (onChangeSelfListeners != null) {}
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      + for (var i = 1; i < onChangeSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      + for (var i = 0; false; i++) {
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      + for (var i = 0; i <= onChangeSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      + for (var i = 0; i >= onChangeSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      + for (var i = 0; i < onChangeSelfListeners.length; i--) {
+    - |-
+      - for (var i = 0; i < onChangeSelfListeners.length; i++) {
+      -   container.runBinaryGuarded(
+      -     onChangeSelfListeners[i],
+      -     previousState,
+      -     newState.value,
+      -   );
+      - }
+      + for (var i = 0; i < onChangeSelfListeners.length; i++) {}
+    - |-
+      - if (onErrorSelfListeners != null) {
+      + if ((onErrorSelfListeners != null) && false) {
+    - |-
+      - if (onErrorSelfListeners != null) {
+      -   for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      -     container.runBinaryGuarded(
+      -       onErrorSelfListeners[i],
+      -       newState.error,
+      -       newState.stackTrace,
+      -     );
+      -   }
+      - }
+      + if (onErrorSelfListeners != null) {}
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      + for (var i = 1; i < onErrorSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      + for (var i = 0; false; i++) {
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      + for (var i = 0; i <= onErrorSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      + for (var i = 0; i >= onErrorSelfListeners.length; i++) {
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      + for (var i = 0; i < onErrorSelfListeners.length; i--) {
+    - |-
+      - for (var i = 0; i < onErrorSelfListeners.length; i++) {
+      -   container.runBinaryGuarded(
+      -     onErrorSelfListeners[i],
+      -     newState.error,
+      -     newState.stackTrace,
+      -   );
+      - }
+      + for (var i = 0; i < onErrorSelfListeners.length; i++) {}
+    - |-
+      - final listeners = [...weakDependents, if (!isFirstBuild) ...?dependents];
+      + final listeners = [...weakDependents, if (true) ...?dependents];
+    - |-
+      - if (listener.closed) continue;
+      + if (false) continue;
+    - |-
+      - if (listener.closed) continue;
+      + if (false) continue;
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (true) {
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (origin._isSynthetic) {
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (false) {
+    - |-
+      - if (!origin._isSynthetic) {
+      -   for (final observer in container.observers) {
+      -     if (isFirstBuild) {
+      -       container.runBinaryGuarded(
+      -         observer.didAddProvider,
+      -         _currentObserverContext(),
+      -         next.value,
+      -       );
+      -     } else {
+      -       container.runTernaryGuarded(
+      -         observer.didUpdateProvider,
+      -         _currentObserverContext(),
+      -         previousState,
+      -         next.value,
+      -       );
+      -     }
+      -   }
+      -
+      -   for (final observer in container.observers) {
+      -     if (next is $ResultError<StateT>) {
+      -       container.runTernaryGuarded(
+      -         observer.providerDidFail,
+      -         _currentObserverContext(),
+      -         next.error,
+      -         next.stackTrace,
+      -       );
+      -     }
+      -   }
+      - }
+      + if (!origin._isSynthetic) {}
+    - |-
+      - for (final observer in container.observers) {
+      -   if (isFirstBuild) {
+      -     container.runBinaryGuarded(
+      -       observer.didAddProvider,
+      -       _currentObserverContext(),
+      -       next.value,
+      -     );
+      -   } else {
+      -     container.runTernaryGuarded(
+      -       observer.didUpdateProvider,
+      -       _currentObserverContext(),
+      -       previousState,
+      -       next.value,
+      -     );
+      -   }
+      - }
+      + for (final observer in container.observers) {}
+    - |-
+      - if (isFirstBuild) {
+      + if (false) {
+    - |-
+      - if (isFirstBuild) {
+      + if (true) {
+    - |-
+      - if (isFirstBuild) {
+      -   container.runBinaryGuarded(
+      -     observer.didAddProvider,
+      -     _currentObserverContext(),
+      -     next.value,
+      -   );
+      - } else {
+      + if (isFirstBuild) {} else {
+    - |-
+      - } else {
+      -   container.runTernaryGuarded(
+      -     observer.didUpdateProvider,
+      -     _currentObserverContext(),
+      -     previousState,
+      -     next.value,
+      -   );
+      - }
+      + } else {}
+    - |-
+      - for (final observer in container.observers) {
+      -   if (next is $ResultError<StateT>) {
+      -     container.runTernaryGuarded(
+      -       observer.providerDidFail,
+      -       _currentObserverContext(),
+      -       next.error,
+      -       next.stackTrace,
+      -     );
+      -   }
+      - }
+      + for (final observer in container.observers) {}
+    - |-
+      - if (next is $ResultError<StateT>) {
+      + if ((next is $ResultError<StateT>) && false) {
+    - |-
+      - if (next is $ResultError<StateT>) {
+      -   container.runTernaryGuarded(
+      -     observer.providerDidFail,
+      -     _currentObserverContext(),
+      -     next.error,
+      -     next.stackTrace,
+      -   );
+      - }
+      + if (next is $ResultError<StateT>) {}
+    - |-
+      - if (_dependencyMayHaveChanged) return;
+      + if (false) return;
+    - |-
+      - element.visitListenables(
+      -   (notifier) => notifier.notifyDependencyMayHaveChanged(),
+      - );
+      + ;
+    - |-
+      - visitListenables((notifier) => notifier.notifyDependencyMayHaveChanged());
+      + ;
+    - |-
+      - ref._throwIfInvalidUsage();
+      + ;
+    - |-
+      - _handleFireImmediately(container, sub, fireImmediately: fireImmediately);
+      + ;
+    - |-
+      - sub.impl._attachToProviderElement(this);
+      + ;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   try {
+      -     ref._debugAssertCanDependOn(listenable);
+      -   } catch (_) {
+      -     sub.close();
+      -     rethrow;
+      -   }
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - try {
+      -   ref._debugAssertCanDependOn(listenable);
+      - } catch (_) {
+      + try {} catch (_) {
+    - |-
+      - } catch (_) {
+      -   sub.close();
+      -   rethrow;
+      - }
+      + } catch (_) {}
+    - |-
+      - sub.close();
+      + ;
+    - |-
+      - void onResume() {
+      -   subscriptions?.forEach((sub) {
+      -     sub.impl.reactivate();
+      -   });
+      - }
+      + void onResume() {}
+    - |-
+      - subscriptions?.forEach((sub) {
+      -   sub.impl.reactivate();
+      - });
+      + subscriptions?.forEach((sub) {});
+    - |-
+      - if (sub.isPaused || !sub.impl.active) pausedActiveSubscriptionCount++;
+      + if (false) pausedActiveSubscriptionCount++;
+    - |-
+      - if (sub.isPaused || !sub.impl.active) pausedActiveSubscriptionCount++;
+      + if (sub.isPaused && !sub.impl.active) pausedActiveSubscriptionCount++;
+    - |-
+      - if (sub.isPaused || !sub.impl.active) pausedActiveSubscriptionCount++;
+      + if (sub.isPaused || !sub.impl.active) pausedActiveSubscriptionCount--;
+    - |-
+      - if (!sub.weak &&
+      + if (sub.weak &&
+    - |-
+      - if (!sub.weak &&
+      -     !_didCancelOnce &&
+      -     !isActive &&
+      -     (sub.isPaused || !sub.impl.active)) {
+      + if (false) {
+    - |-
+      - !_didCancelOnce &&
+      + _didCancelOnce &&
+    - |-
+      - !isActive &&
+      + isActive &&
+    - |-
+      - !isActive &&
+      + !isActive ||
+    - |-
+      - (sub.isPaused || !sub.impl.active)) {
+      + (sub.isPaused && !sub.impl.active)) {
+    - |-
+      - (sub.isPaused || !sub.impl.active)) {
+      + (sub.isPaused || sub.impl.active)) {
+    - |-
+      -     (sub.isPaused || !sub.impl.active)) {
+      -   _didCancelOnce = true;
+      -   _runCallbacks(container, ref?._onCancelListeners);
+      -   onCancel();
+      - }
+      +     (sub.isPaused || !sub.impl.active)) {}
+    - |-
+      - _didCancelOnce = true;
+      + _didCancelOnce = false;
+    - |-
+      - _runCallbacks(container, ref?._onCancelListeners);
+      + ;
+    - |-
+      - onCancel();
+      + ;
+    - |-
+      - _assertContainsDependent(sub);
+      + ;
+    - |-
+      - apply();
+      + ;
+    - |-
+      - if (sub.impl.source case ProviderNode(:final element)) {
+      -   element
+      -     ..subscriptions?.remove(sub)
+      -     .._inactiveSubscriptions?.remove(sub);
+      - }
+      + if (sub.impl.source case ProviderNode(:final element)) {}
+    - |-
+      - _assertContainsDependent(sub);
+      + ;
+    - |-
+      - if (sub.impl.$hasParent) return;
+      + if (false) return;
+    - |-
+      - _assertContainsDependent(sub);
+      + ;
+    - |-
+      - if (sub.impl.$hasParent) return;
+      + if (false) return;
+    - |-
+      - if (before == after) return;
+      + if (false) return;
+    - |-
+      - void _assertValidInternalPauseState() {
+      -   if (!kDebugMode) return;
+      -
+      -   final closedSubs = [
+      -     ...?subscriptions,
+      -     ...?dependents,
+      -     ...weakDependents,
+      -     ...?_inactiveSubscriptions,
+      -   ].where((e) => e.closed);
+      -   if (closedSubs.isNotEmpty) {
+      -     throw StateError(
+      -       'Some leftover closed subscriptions were found.\n'
+      -       'This is likely due to a bug in the provider implementation.\n$this',
+      -     );
+      -   }
+      -
+      -   final actualPausedCount = pausedActiveSubscriptionCount;
+      -   final expectedPausedCount =
+      -       dependents
+      -           ?.where((sub) => !sub.weak && (sub.isPaused || !sub.active))
+      -           .length ??
+      -       0;
+      -
+      -   assert(
+      -     actualPausedCount == expectedPausedCount,
+      -     'Expected pausedActiveSubscriptionCount to be $expectedPausedCount, '
+      -     'but was $actualPausedCount. '
+      -     'This is likely due to a bug in the provider implementation.\n$this',
+      -   );
+      - }
+      + void _assertValidInternalPauseState() {}
+    - |-
+      - if (!kDebugMode) return;
+      + if (true) return;
+    - |-
+      - if (!kDebugMode) return;
+      + if (false) return;
+    - |-
+      - if (!kDebugMode) return;
+      + if (kDebugMode) return;
+    - |-
+      - final closedSubs = [
+      -   ...?subscriptions,
+      -   ...?dependents,
+      -   ...weakDependents,
+      -   ...?_inactiveSubscriptions,
+      - ].where((e) => e.closed);
+      + final closedSubs = [].where((e) => e.closed);
+    - |-
+      - if (closedSubs.isNotEmpty) {
+      + if (false) {
+    - |-
+      - if (closedSubs.isNotEmpty) {
+      -   throw StateError(
+      -     'Some leftover closed subscriptions were found.\n'
+      -     'This is likely due to a bug in the provider implementation.\n$this',
+      -   );
+      - }
+      + if (closedSubs.isNotEmpty) {}
+    - |-
+      - 'Some leftover closed subscriptions were found.\n'
+      - 'This is likely due to a bug in the provider implementation.\n$this',
+      + '',
+    - |-
+      - _assertValidInternalPauseState();
+      + ;
+    - |-
+      - _assertValidInternalPauseState();
+      + ;
+    - |-
+      - onResume();
+      + ;
+    - |-
+      - _runCallbacks(container, ref?._onCancelListeners);
+      + ;
+    - |-
+      - if (!isActive && (links == null || links.isEmpty)) {
+      + if (!isActive && (links == null || links.isNotEmpty)) {
+    - |-
+      - (_inactiveSubscriptions ??= []).addAll(subs);
+      + (_inactiveSubscriptions = []).addAll(subs);
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (true) {
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (false) {
+    - |-
+      - if (!origin._isSynthetic) {
+      + if (origin._isSynthetic) {
+    - |-
+      - if (!origin._isSynthetic) {
+      -   for (final observer in container.observers) {
+      -     container.runUnaryGuarded(
+      -       observer.didDisposeProvider,
+      -       _currentObserverContext(),
+      -     );
+      -   }
+      - }
+      + if (!origin._isSynthetic) {}
+    - |-
+      - for (final observer in container.observers) {
+      -   container.runUnaryGuarded(
+      -     observer.didDisposeProvider,
+      -     _currentObserverContext(),
+      -   );
+      - }
+      + for (final observer in container.observers) {}
+    - |-
+      - _didCancelOnce = false;
+      + _didCancelOnce = true;
+    - |-
+      - if (dependents case final subs?) {
+      -   _closeSubscriptions(subs);
+      -   dependents = null;
+      - }
+      + if (dependents case final subs?) {}
+    - |-
+      - _closeSubscriptions(subs);
+      + ;
+    - |-
+      - _closeSubscriptions(weakDependents);
+      + ;
+    - |-
+      - visitListenables((notifier) {
+      -   notifier.dispose();
+      - });
+      + ;
+    - |-
+      - visitListenables((notifier) {
+      -   notifier.dispose();
+      - });
+      + visitListenables((notifier) {});
+    - |-
+      - for (final obs in container.observers) {
+      -   container.runUnaryGuarded(
+      -     obs.didUnmountProvider,
+      -     _currentObserverContext(),
+      -   );
+      - }
+      + for (final obs in container.observers) {}
+    - |-
+      - final buffer = StringBuffer('$runtimeType${shortHash(this)}(');
+      + final buffer = StringBuffer('');
+    - |-
+      - final lines = [
+      -   'origin: $origin',
+      -   if (provider != origin) 'provider: $provider',
+      -   'isActive: $isActive',
+      -   'listenerCount: $listenerCount',
+      -   'pausedActiveSubscriptionCount: $pausedActiveSubscriptionCount',
+      -   'retryCount: $_retryCount',
+      -   'weakDependents: $weakDependents',
+      -   'dependents: $dependents',
+      -   'inactiveSubscriptions: $_inactiveSubscriptions',
+      -   'subscriptions: $subscriptions',
+      -   switch (resultForValue(value)) {
+      -     null => 'state: uninitialized',
+      -     $ResultData<StateT>(:final value) => 'state: $value',
+      -     $ResultError<StateT>(:final error, :final stackTrace) =>
+      -       'state: error $error\n$stackTrace',
+      -   },
+      - ];
+      + final lines = [];
+    - |-
+      - 'origin: $origin',
+      + '',
+    - |-
+      - if (provider != origin) 'provider: $provider',
+      + if (false) 'provider: $provider',
+    - |-
+      - if (provider != origin) 'provider: $provider',
+      + if (true) 'provider: $provider',
+    - |-
+      - if (provider != origin) 'provider: $provider',
+      + if (provider == origin) 'provider: $provider',
+    - |-
+      - if (provider != origin) 'provider: $provider',
+      + if (provider != origin) '',
+    - |-
+      - 'isActive: $isActive',
+      + '',
+    - |-
+      - 'listenerCount: $listenerCount',
+      + '',
+    - |-
+      - 'pausedActiveSubscriptionCount: $pausedActiveSubscriptionCount',
+      + '',
+    - |-
+      - 'retryCount: $_retryCount',
+      + '',
+    - |-
+      - 'weakDependents: $weakDependents',
+      + '',
+    - |-
+      - 'dependents: $dependents',
+      + '',
+    - |-
+      - 'inactiveSubscriptions: $_inactiveSubscriptions',
+      + '',
+    - |-
+      - 'subscriptions: $subscriptions',
+      + '',
+    - |-
+      - null => 'state: uninitialized',
+      + null => '',
+    - |-
+      - $ResultData<StateT>(:final value) => 'state: $value',
+      + $ResultData<StateT>(:final value) => '',
+    - |-
+      - 'state: error $error\n$stackTrace',
+      + '',
+    - |-
+      - for (final line in lines) {
+      -   buffer.write('\n${line.indent(1)}');
+      - }
+      + for (final line in lines) {}
+    - |-
+      - buffer.write('\n${line.indent(1)}');
+      + buffer.write('');
+    - |-
+      - buffer.write('\n${line.indent(1)}');
+      + buffer.write('\n${line.indent(2)}');
+    - |-
+      - buffer.write('\n${line.indent(1)}');
+      + buffer.write('\n${line.indent(0)}');
+    - |-
+      - buffer.write('\n)');
+      + ;
+    - |-
+      - buffer.write('\n)');
+      + buffer.write('');
+    - |-
+      - return $ResultData(value as ValueT);
+      + return null;
+  packages/riverpod/lib/src/core/family.dart:
+    - |-
+      - String toString() => name ?? describeIdentity(this);
+      + String toString() => describeIdentity(this);
+    - |-
+      - String toString() => name ?? describeIdentity(this);
+      + String toString() => describeIdentity(this);
+  packages/riverpod/lib/src/core/foundation.dart:
+    - |-
+      - }) {
+      -   if (kDebugMode &&
+      -       debugTrackProviderCreation &&
+      -       (from == null || this is Family)) {
+      -     _debugCreationStackTrace = StackTrace.current;
+      -   } else {
+      -     _debugCreationStackTrace = null;
+      -   }
+      - }
+      + }) {}
+    - |-
+      - if (kDebugMode &&
+      -     debugTrackProviderCreation &&
+      -     (from == null || this is Family)) {
+      + if ((kDebugMode && debugTrackProviderCreation && (from == null || this is Family)) || true) {
+    - |-
+      - if (kDebugMode &&
+      -     debugTrackProviderCreation &&
+      -     (from == null || this is Family)) {
+      + if ((kDebugMode && debugTrackProviderCreation && (from == null || this is Family)) && false) {
+    - |-
+      - if (kDebugMode &&
+      + if (kDebugMode ||
+    - |-
+      - debugTrackProviderCreation &&
+      + debugTrackProviderCreation ||
+    - |-
+      - (from == null || this is Family)) {
+      + ((from == null && (throw StateError('mutant'))) || this is Family)) {
+    - |-
+      - (from == null || this is Family)) {
+      + (from != null || this is Family)) {
+    - |-
+      - (from == null || this is Family)) {
+      + (from == null && this is Family)) {
+    - |-
+      -     (from == null || this is Family)) {
+      -   _debugCreationStackTrace = StackTrace.current;
+      - } else {
+      +     (from == null || this is Family)) {} else {
+    - |-
+      -     (from == null || this is Family)) {
+      -   _debugCreationStackTrace = StackTrace.current;
+      - } else {
+      +     (from == null || this is Family)) { _debugCreationStackTrace = null; } else {
+    - |-
+      - } else {
+      -   _debugCreationStackTrace = null;
+      - }
+      + } else {}
+    - |-
+      - } else {
+      -   _debugCreationStackTrace = null;
+      - }
+      + } else { _debugCreationStackTrace = StackTrace.current; }
+    - |-
+      - $ProviderBaseImpl<Object?>? get debugListenedProvider {
+      -   final that = this;
+      -   return switch (that) {
+      -     $ProviderBaseImpl() => that,
+      -     _ProviderSelector() => that.provider.debugListenedProvider,
+      -     _AsyncSelector() => that.provider.debugListenedProvider,
+      -     ProviderElementProxy() => that.provider,
+      -     _ => null,
+      -   };
+      - }
+      + $ProviderBaseImpl<Object?>? get debugListenedProvider {}
+    - |-
+      - return switch (that) {
+      -   $ProviderBaseImpl() => that,
+      -   _ProviderSelector() => that.provider.debugListenedProvider,
+      -   _AsyncSelector() => that.provider.debugListenedProvider,
+      -   ProviderElementProxy() => that.provider,
+      -   _ => null,
+      - };
+      + return null;
+    - |-
+      - ) {
+      -   if (dependencies == null) return null;
+      -   final result = <ProviderOrFamily>{};
+      -
+      -   void visitDependency(ProviderOrFamily dep) {
+      -     if (result.add(dep) && dep.dependencies != null) {
+      -       dep.dependencies!.forEach(visitDependency);
+      -     }
+      -     final depFamily = dep.from;
+      -     if (depFamily != null &&
+      -         result.add(depFamily) &&
+      -         depFamily.dependencies != null) {
+      -       depFamily.dependencies!.forEach(visitDependency);
+      -     }
+      -   }
+      -
+      -   dependencies.forEach(visitDependency);
+      -   return UnmodifiableSetView(result);
+      - }
+      + ) {}
+    - |-
+      - if (dependencies == null) return null;
+      + if (dependencies == null) return null; else if (1 == 1) return null;
+    - |-
+      - void visitDependency(ProviderOrFamily dep) {
+      -   if (result.add(dep) && dep.dependencies != null) {
+      -     dep.dependencies!.forEach(visitDependency);
+      -   }
+      -   final depFamily = dep.from;
+      -   if (depFamily != null &&
+      -       result.add(depFamily) &&
+      -       depFamily.dependencies != null) {
+      -     depFamily.dependencies!.forEach(visitDependency);
+      -   }
+      - }
+      + void visitDependency(ProviderOrFamily dep) {}
+    - |-
+      - if (result.add(dep) && dep.dependencies != null) {
+      + if ((result.add(dep) && dep.dependencies != null) || true) {
+    - |-
+      - if (result.add(dep) && dep.dependencies != null) {
+      + if ((result.add(dep) && dep.dependencies != null) && false) {
+    - |-
+      - if (result.add(dep) && dep.dependencies != null) {
+      + if (result.add(dep) || dep.dependencies != null) {
+    - |-
+      - if (result.add(dep) && dep.dependencies != null) {
+      + if (result.add(dep) && dep.dependencies == null) {
+    - |-
+      - if (result.add(dep) && dep.dependencies != null) {
+      -   dep.dependencies!.forEach(visitDependency);
+      - }
+      + if (result.add(dep) && dep.dependencies != null) {}
+    - |-
+      - if (depFamily != null &&
+      -     result.add(depFamily) &&
+      -     depFamily.dependencies != null) {
+      + if ((depFamily != null && result.add(depFamily) && depFamily.dependencies != null) && false) {
+    - |-
+      - depFamily.dependencies != null) {
+      + depFamily.dependencies == null) {
+    - |-
+      -     depFamily.dependencies != null) {
+      -   depFamily.dependencies!.forEach(visitDependency);
+      - }
+      +     depFamily.dependencies != null) {}
+    - |-
+      - dependencies.forEach(visitDependency);
+      + ;
+    - |-
+      - return UnmodifiableSetView(result);
+      + return null;
+    - |-
+      - return '${object.runtimeType}#${shortHash(object)}';
+      + return '';
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(21).toRadixString(16).padLeft(5, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(19).toRadixString(16).padLeft(5, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(17).padLeft(5, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(15).padLeft(5, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(16).padRight(5, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(4, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(6, '0');
+    - |-
+      - return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '0');
+      + return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, '');
+  packages/riverpod/lib/src/core/modifiers/future.dart:
+    - |-
+      - element.flush();
+      + ;
+    - |-
+      - void handleError(Ref ref, Object error, StackTrace stackTrace) {
+      -   onValue(triggerRetry(error, stackTrace), seamless: !ref.isReload);
+      - }
+      + void handleError(Ref ref, Object error, StackTrace stackTrace) {}
+    - |-
+      - onValue(triggerRetry(error, stackTrace), seamless: !ref.isReload);
+      + onValue(triggerRetry(error, stackTrace), seamless: ref.isReload);
+  packages/riverpod/lib/src/core/modifiers/listenable.dart:
+    - |-
+      - other is _ListenableListenable<T> && other.source == source;
+      + other is _ListenableListenable<T> && other.source != source;
+    - |-
+      - if (innerSub == null || innerSub.closed) {
+      + if ((innerSub == null && (throw StateError('mutant'))) || innerSub.closed) {
+    - |-
+      - if (!hasListeners) resume();
+      + if (true) resume();
+    - |-
+      - if (!hasListeners && hadListeners) pause();
+      + if (true) pause();
+    - |-
+      - if (!hasListeners && hadListeners) pause();
+      + if (!hasListeners || hadListeners) pause();
+    - |-
+      - void onClose() {
+      -   dispose();
+      - }
+      + void onClose() {}
+  packages/riverpod/lib/src/core/modifiers/select.dart:
+    - |-
+      - if (kDebugMode) _debugCallbackStack++;
+      + if (true) _debugCallbackStack++;
+    - |-
+      - if (kDebugMode) _debugCallbackStack--;
+      + if (true) _debugCallbackStack--;
+    - |-
+      - !lastSelectedValue.hasData ||
+      + !lastSelectedValue.hasData &&
+    - |-
+      - if (!weak) {
+      + if (false) {
+    - |-
+      - if (!weak) {
+      -   lastSelectedValue = _select(sub.readSafe());
+      - }
+      + if (!weak) {}
+    - |-
+      - if (result case $ResultError(:final error, :final stackTrace)) {
+      -   return $Result.error(error, stackTrace);
+      - }
+      + if (result case $ResultError(:final error, :final stackTrace)) {}
+  packages/riverpod/lib/src/core/modifiers/select_async.dart:
+    - |-
+      - if (kDebugMode) _debugCallbackStack++;
+      + if (true) _debugCallbackStack++;
+    - |-
+      - if (kDebugMode) _debugCallbackStack--;
+      + if (true) _debugCallbackStack--;
+    - |-
+      - if (callListeners) {
+      + if (true) {
+    - |-
+      - if (callListeners) {
+      + if (true) {
+    - |-
+      - if (callListeners) {
+      + if (false) {
+    - |-
+      - if (callListeners) {
+      -   providerSub._notifyData(previousFuture, selectedFuture!);
+      - }
+      + if (callListeners) {}
+    - |-
+      - }, callListeners: false);
+      + }, callListeners: true);
+    - |-
+      - if (result case $ResultError(:final error, :final stackTrace)) {
+      -   return $Result.error(error, stackTrace);
+      - }
+      + if (result case $ResultError(:final error, :final stackTrace)) {}
+  packages/riverpod/lib/src/core/mutations.dart:
+    - |-
+      - _closed = true;
+      + _closed = false;
+    - |-
+      - _subscriptions.clear();
+      + ;
+    - |-
+      - String? debugGetCreateSourceHash() => null;
+      + String? debugGetCreateSourceHash() => 'mutated';
+    - |-
+      - return 'MutationNotifier<$ValueT>($state)';
+      + return '';
+    - |-
+      - for (final obs in ref.container.observers) {
+      -   container.runBinaryGuarded(
+      -     obs.mutationReset,
+      -     _currentObserverContext(),
+      -     mutation,
+      -   );
+      - }
+      + for (final obs in ref.container.observers) {}
+    - |-
+      - Object? get key => _key?.$1;
+      + Object? get key => null;
+    - |-
+      - if (ref == null) return;
+      + if ((ref == null) && false) return;
+    - |-
+      - if (sub.closed) return;
+      + if (false) return;
+    - |-
+      - if (_key != null) return _key.hashCode;
+      + if ((_key != null) && false) return _key.hashCode;
+    - |-
+      - String toString() => 'MutationIdle<$ResultT>()';
+      + String toString() => '';
+    - |-
+      - int get hashCode => 0;
+      + int get hashCode => 1;
+    - |-
+      - String toString() => 'MutationPending<$ResultT>()';
+      + String toString() => '';
+    - |-
+      - int get hashCode => 1;
+      + int get hashCode => 2;
+    - |-
+      - int get hashCode => 1;
+      + int get hashCode => 0;
+    - |-
+      - String toString() => 'MutationError<$ResultT>($error, $stackTrace)';
+      + String toString() => '';
+    - |-
+      - if (other is! MutationError<ResultT>) return false;
+      + if (other is! MutationError<ResultT>) return false; else if (1 == 1) return false;
+    - |-
+      - if (other is! MutationError<ResultT>) return false;
+      + if (other is! MutationError<ResultT>) { throw StateError('mutant'); }
+    - |-
+      - if (other is! MutationError<ResultT>) return false;
+      + if (other is! MutationError<ResultT>) return true;
+    - |-
+      - return error == other.error && stackTrace == other.stackTrace;
+      + return error != other.error && stackTrace == other.stackTrace;
+    - |-
+      - return error == other.error && stackTrace == other.stackTrace;
+      + return error == other.error || stackTrace == other.stackTrace;
+    - |-
+      - return error == other.error && stackTrace == other.stackTrace;
+      + return error == other.error && stackTrace != other.stackTrace;
+    - |-
+      - String toString() => 'MutationSuccess<$ResultT>($value)';
+      + String toString() => '';
+    - |-
+      - if (other is! MutationSuccess<ResultT>) return false;
+      + if (other is! MutationSuccess<ResultT>) return false; else if (1 == 1) return false;
+    - |-
+      - return value == other.value;
+      + return value != other.value;
+  packages/riverpod/lib/src/core/override_with_value.dart:
+    - |-
+      - isAutoDispose: false,
+      + isAutoDispose: true,
+    - |-
+      - super.update(newProvider);
+      + ;
+    - |-
+      - if (newValue != previousState.value) {
+      + if (true) {
+    - |-
+      - onChange?.call(newValue);
+      + ;
+    - |-
+      - void _setValue(ValueT value) {
+      -   setValue(AsyncData(value));
+      - }
+      + void _setValue(ValueT value) {}
+    - |-
+      - onData(value, seamless: true);
+      + onData(value, seamless: false);
+    - |-
+      - onError(value, seamless: true);
+      + onError(value, seamless: false);
+  packages/riverpod/lib/src/core/persist.dart:
+    - |-
+      - this.cacheTime = const StorageCacheTime(Duration(days: 2)),
+      + this.cacheTime = const StorageCacheTime(Duration(days: 3)),
+    - |-
+      - this.cacheTime = const StorageCacheTime(Duration(days: 2)),
+      + this.cacheTime = const StorageCacheTime(Duration(days: 1)),
+    - |-
+      - other.data == data &&
+      + other.data != data &&
+    - |-
+      - other.destroyKey == destroyKey &&
+      + other.destroyKey != destroyKey &&
+    - |-
+      - other.expireAt == expireAt;
+      + other.expireAt != expireAt;
+    - |-
+      - Storage() {
+      -   deleteOutOfDate();
+      - }
+      + Storage() {}
+    - |-
+      - DateTime _currentTimestamp() => clock.now().toUtc();
+      + DateTime _currentTimestamp() => clock.now().toLocal();
+    - |-
+      - StorageCacheTime(:final duration?) => _currentTimestamp().add(duration),
+      + StorageCacheTime(:final duration?) => _currentTimestamp().subtract(duration),
+  packages/riverpod/lib/src/core/provider/notifier_provider.dart:
+    - |-
+      - const alreadyInitializedError = '''
+      - A NotifierProvider returned a Notifier instance that is already associated
+      - with another provider.
+      -
+      - To fix, do not reuse the same Notifier instance multiple times.
+      - NotifierProviders are expected to always create a new Notifier instance.
+      - ''';
+      + const alreadyInitializedError = '';
+    - |-
+      - const uninitializedElementError = '''
+      - Tried to use a notifier in an uninitialized state.
+      - This means that you tried to either:
+      - - Use ref/state inside the constructor of a notifier.
+      -   In this case you should move your logic inside the "build" method instead.
+      - - Use ref/state after the notifier was disposed.
+      -   In this case, consider using `ref.onDispose` earlier in your notifier's lifecycle
+      -   to abort any pending logic that could try to use `ref/state`.
+      - ''';
+      + const uninitializedElementError = '';
+    - |-
+      - ref._throwIfInvalidUsage();
+      + ;
+    - |-
+      - ref._throwIfInvalidUsage();
+      + ;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (element is! $ClassProviderElement) continue;
+      + if (element is! $ClassProviderElement) { throw StateError('mutant'); }
+    - |-
+      - if (notifier == null) continue;
+      + if (notifier == null) { throw StateError('mutant'); }
+    - |-
+      - didChange = true;
+      + didChange = false;
+    - |-
+      - if (didChange) return null;
+      + if (false) return null;
+    - |-
+      - if (expireAt.isBefore(now)) {
+      + if (true) {
+    - |-
+      - } catch (err, stack) {
+      -   // Don't block the provider if decoding failed
+      -   ref.container.defaultOnError(err, stack);
+      - }
+      + } catch (err, stack) {}
+    - |-
+      - if (element == null) {
+      -   throw StateError(uninitializedElementError);
+      - }
+      + if (element == null) { throw StateError('mutant'); }
+    - |-
+      - ref._throwIfInvalidUsage();
+      + ;
+    - |-
+      - if (ref == null) throw StateError(uninitializedElementError);
+      + if (ref == null) { throw StateError('mutant'); }
+    - |-
+      - if (_create != null) return _create();
+      + if ((_create != null) && false) return _create();
+    - |-
+      - if (_create != null) return _create();
+      + if (_create != null) { throw StateError('mutant'); }
+    - |-
+      - String? debugGetCreateSourceHash() => _inner.debugGetCreateSourceHash();
+      + String? debugGetCreateSourceHash() => null;
+    - |-
+      - final result = classListenable.result ??= $Result.guard(() {
+      + final result = classListenable.result = $Result.guard(() {
+    - |-
+      - if (notifier._element != null) {
+      + if ((notifier._element != null) && false) {
+    - |-
+      - if (notifier._element != null) {
+      -   throw StateError(alreadyInitializedError);
+      - }
+      + if (notifier._element != null) {}
+    - |-
+      - if (notifier._element != null) {
+      -   throw StateError(alreadyInitializedError);
+      - }
+      + if (notifier._element != null) { throw StateError('mutant'); }
+    - |-
+      - } catch (err, stack) {
+      -   handleError(ref, err, stack);
+      - }
+      + } catch (err, stack) {}
+    - |-
+      - handleError(ref, result.error, result.stackTrace);
+      + ;
+    - |-
+      - return whenComplete;
+      + return null;
+    - |-
+      - return classListenable.result?.value?.updateShouldNotify(previous, next) ??
+      -     super.updateShouldNotify(previous, next);
+      + return super.updateShouldNotify(previous, next);
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(classListenable);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(classListenable);
+      + ;
+  packages/riverpod/lib/src/core/provider/provider.dart:
+    - |-
+      - bool get _isSynthetic => false;
+      + bool get _isSynthetic => true;
+    - |-
+      - var leading = '';
+      + var leading = 'mutated';
+    - |-
+      - if (from != null) {
+      + if ((from != null) || true) {
+    - |-
+      - if (from != null) {
+      + if ((from != null) && false) {
+    - |-
+      - if (from != null) {
+      + if (from == null) {
+    - |-
+      - if (from != null) {
+      -   leading = '($argument)';
+      - }
+      + if (from != null) {}
+    - |-
+      - leading = '($argument)';
+      + leading = '';
+    - |-
+      - return '$label$leading';
+      + return '';
+    - |-
+      - other is _ExistenceListenable && other.target == target;
+      + other is _ExistenceListenable && other.target != target;
+    - |-
+      - if (!weak) element.flush();
+      + if (true) element.flush();
+    - |-
+      - if (!weak) element.flush();
+      + if (false) element.flush();
+    - |-
+      - if (!weak) element.flush();
+      + if (weak) element.flush();
+    - |-
+      - if (!weak) element.flush();
+      + if (!weak) ;
+    - |-
+      - if (from == null) return super.hashCode;
+      + if ((from == null) || true) return super.hashCode;
+    - |-
+      - if (from == null) return super.hashCode;
+      + if ((from == null) && false) return super.hashCode;
+    - |-
+      - if (from == null) return super.hashCode;
+      + if (from != null) return super.hashCode;
+    - |-
+      - if (from == null) return super.hashCode;
+      + if (from == null) return super.hashCode; else if (1 == 1) return super.hashCode;
+    - |-
+      - if (from == null) return identical(other, this);
+      + if ((from == null) || true) return identical(other, this);
+    - |-
+      - if (from == null) return identical(other, this);
+      + if ((from == null) && false) return identical(other, this);
+    - |-
+      - if (from == null) return identical(other, this);
+      + if (from != null) return identical(other, this);
+    - |-
+      - if (from == null) return identical(other, this);
+      + if (from == null) return identical(other, this); else if (1 == 1) return identical(other, this);
+    - |-
+      - return other.runtimeType == runtimeType &&
+      + return other.runtimeType != runtimeType &&
+    - |-
+      - return other.runtimeType == runtimeType &&
+      + return other.runtimeType == runtimeType ||
+    - |-
+      - other.from == from &&
+      + other.from != from &&
+    - |-
+      - other.argument == argument;
+      + other.argument != argument;
+    - |-
+      - String? debugGetCreateSourceHash() => null;
+      + String? debugGetCreateSourceHash() => 'mutated';
+  packages/riverpod/lib/src/core/provider_container.dart:
+    - |-
+      - String toString() => '$buildContext#${shortHash(buildContext)}';
+      + String toString() => '';
+    - |-
+      - String toString() => '${element.origin}';
+      + String toString() => '';
+    - |-
+      - (origin.$allTransitiveDependencies?.isNotEmpty ?? false));
+      + (origin.$allTransitiveDependencies?.isNotEmpty ?? true));
+    - |-
+      - if (existence == value) return;
+      + if (false) return;
+    - |-
+      - if (_pendingExistenceChange != null) return;
+      + if ((_pendingExistenceChange != null) && false) return;
+    - |-
+      - if (_lastNotifiedExistence == existence) return;
+      + if (false) return;
+    - |-
+      - if (!subscription.closed) {
+      + if (true) {
+    - |-
+      - buffer.writeln('ProviderPointer$hashCode(');
+      + ;
+    - |-
+      - buffer.writeln('ProviderPointer$hashCode(');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  targetContainer: $targetContainer');
+      + ;
+    - |-
+      - buffer.writeln('  targetContainer: $targetContainer');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  override: $providerOverride');
+      + ;
+    - |-
+      - buffer.writeln('  override: $providerOverride');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  element: $element');
+      + ;
+    - |-
+      - buffer.writeln('  element: $element');
+      + buffer.writeln('');
+    - |-
+      - buffer.write(')');
+      + ;
+    - |-
+      - buffer.write(')');
+      + buffer.write('');
+    - |-
+      - familyOverride = familyOverride ?? pointer.familyOverride,
+      + familyOverride = pointer.familyOverride,
+    - |-
+      - buffer.writeln('ProviderDirectory$hashCode(');
+      + ;
+    - |-
+      - buffer.writeln('ProviderDirectory$hashCode(');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  targetContainer: $targetContainer');
+      + ;
+    - |-
+      - buffer.writeln('  targetContainer: $targetContainer');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  override: $familyOverride');
+      + ;
+    - |-
+      - buffer.writeln('  override: $familyOverride');
+      + buffer.writeln('');
+    - |-
+      - buffer.write('  pointers: {');
+      + ;
+    - |-
+      - buffer.write('  pointers: {');
+      + buffer.write('');
+    - |-
+      - for (final entry in pointers.entries) {
+      -   buffer.write(
+      -     '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      -   );
+      - }
+      + for (final entry in pointers.entries) {}
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '',
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(3)},',
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(1)},',
+    - |-
+      - if (pointers.isNotEmpty) {
+      + if (true) {
+    - |-
+      - if (pointers.isNotEmpty) {
+      + if (false) {
+    - |-
+      - if (pointers.isNotEmpty) {
+      + if (pointers.isEmpty) {
+    - |-
+      - if (pointers.isNotEmpty) {
+      -   buffer.writeln('\n  }');
+      - } else {
+      + if (pointers.isNotEmpty) {} else {
+    - |-
+      - buffer.writeln('\n  }');
+      + buffer.writeln('');
+    - |-
+      - } else {
+      -   buffer.writeln('}');
+      - }
+      + } else {}
+    - |-
+      - buffer.writeln('}');
+      + buffer.writeln('');
+    - |-
+      - buffer.write(')');
+      + ;
+    - |-
+      - buffer.write(')');
+      + buffer.write('');
+    - |-
+      - if (e.key.$allTransitiveDependencies == null) return e;
+      + if ((e.key.$allTransitiveDependencies == null) && false) return e;
+    - |-
+      - if (subscription.ownerContainer == ownerContainer) {
+      + if (true) {
+    - |-
+      - if (container._parent == null) return null;
+      + if (container._parent == null) { return null; }
+    - |-
+      - if (!provider.canBeTransitivelyOverridden) {
+      -   return null;
+      - }
+      + if (!provider.canBeTransitivelyOverridden) return null;
+    - |-
+      - if (deepestContainer == null || deepestContainer._depth < target._depth) {
+      + if (deepestContainer == null || deepestContainer._depth <= target._depth) {
+    - |-
+      - return orphanPointers.pointers.values
+      -     .where((pointer) => pointer.targetContainer == container)
+      + return orphanPointers.pointers.values
+    - |-
+      - familyPointers.values
+      -     .where((pointer) => pointer.targetContainer == container)
+      + familyPointers.values
+    - |-
+      - if (target == container) return const [];
+      + if (false) return const [];
+    - |-
+      - if (_familyPointers.targetContainer != container) {
+      + if (true) {
+    - |-
+      - targetPointers.pointers.entries
+      -     .where((e) => !_familyPointers.pointers.containsKey(e.key))
+      + targetPointers.pointers.entries
+    - |-
+      - .where((e) => !_familyPointers.pointers.containsKey(e.key))
+      + .where((e) => !_familyPointers.pointers.containsValue(e.key))
+    - |-
+      - if (directory == null) return null;
+      + if (directory == null) { throw StateError('mutant'); }
+    - |-
+      - buffer.writeln('ProviderPointerManager#${shortHash(this)}(');
+      + ;
+    - |-
+      - buffer.writeln('ProviderPointerManager#${shortHash(this)}(');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln('  container: $container');
+      + ;
+    - |-
+      - buffer.writeln('  container: $container');
+      + buffer.writeln('');
+    - |-
+      - buffer.writeln(
+      -   '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(2)}',
+      - );
+      + ;
+    - |-
+      - '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(2)}',
+      + '',
+    - |-
+      - '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(2)}',
+      + '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(1)}',
+    - |-
+      - '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(2)}',
+      + '  orphanPointers: ${orphanPointers.toString().indentAfterFirstLine(3)}',
+    - |-
+      - buffer.write('  familyPointers: {');
+      + ;
+    - |-
+      - buffer.write('  familyPointers: {');
+      + buffer.write('');
+    - |-
+      - for (final entry in familyPointers.entries) {
+      -   buffer.write(
+      -     '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      -   );
+      - }
+      + for (final entry in familyPointers.entries) {}
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '',
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(3)},',
+    - |-
+      - '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(2)},',
+      + '\n    ${entry.key}: ${entry.value.toString().indentAfterFirstLine(1)},',
+    - |-
+      - if (familyPointers.isNotEmpty) {
+      + if (false) {
+    - |-
+      - if (familyPointers.isNotEmpty) {
+      + if (true) {
+    - |-
+      - if (familyPointers.isNotEmpty) {
+      + if (familyPointers.isEmpty) {
+    - |-
+      - if (familyPointers.isNotEmpty) {
+      -   buffer.writeln('\n  }');
+      - } else {
+      + if (familyPointers.isNotEmpty) {} else {
+    - |-
+      - buffer.writeln('\n  }');
+      + buffer.writeln('');
+    - |-
+      - } else {
+      -   buffer.writeln('}');
+      - }
+      + } else {}
+    - |-
+      - buffer.writeln('}');
+      + buffer.writeln('');
+    - |-
+      - buffer.write(')');
+      + ;
+    - |-
+      - buffer.write(')');
+      + buffer.write('');
+    - |-
+      - } catch (err, stack) {
+      -   defaultOnError(err, stack);
+      - }
+      + } catch (err, stack) {}
+    - |-
+      - ) {
+      -   try {
+      -     cb(value, value2, value3, value4);
+      -   } catch (err, stack) {
+      -     defaultOnError(err, stack);
+      -   }
+      - }
+      + ) {}
+    - |-
+      - try {
+      -   cb(value, value2, value3, value4);
+      - } catch (err, stack) {
+      + try {} catch (err, stack) {
+    - |-
+      - } catch (err, stack) {
+      -   defaultOnError(err, stack);
+      - }
+      + } catch (err, stack) {}
+    - |-
+      - String toString() => '$provider';
+      + String toString() => '';
+    - |-
+      - _onError = onError ?? Zone.current.handleUncaughtError,
+      + _onError = Zone.current.handleUncaughtError,
+    - |-
+      - if (kDebugMode && parent == null) const DevtoolObserver(),
+      + if ((kDebugMode && parent == null) && false) const DevtoolObserver(),
+    - |-
+      - if (kDebugMode && parent == null) const DevtoolObserver(),
+      + if (kDebugMode && parent != null) const DevtoolObserver(),
+    - |-
+      - _root = parent?._root ?? parent {
+      + _root = parent {
+    - |-
+      - 'Cannot create a ProviderContainer that has a disposed parent',
+      + '',
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - 'Tried to override a provider twice within the same container: ${override.origin}',
+      + '',
+    - |-
+      - 'Tried to override a family twice within the same container: ${override.from}',
+      + '',
+    - |-
+      - for (final obs in this.observers) {
+      -   container.runUnaryGuarded(obs.didCreateProviderContainer, this);
+      - }
+      + for (final obs in this.observers) {}
+    - |-
+      - int maxRetries = 10,
+      + int maxRetries = 9,
+    - |-
+      - int maxRetries = 10,
+      + int maxRetries = 11,
+    - |-
+      - Duration maxDelay = const Duration(milliseconds: 6400),
+      + Duration maxDelay = const Duration(milliseconds: 6399),
+    - |-
+      - Duration maxDelay = const Duration(milliseconds: 6400),
+      + Duration maxDelay = const Duration(milliseconds: 6401),
+    - |-
+      - Duration minDelay = const Duration(milliseconds: 200),
+      + Duration minDelay = const Duration(milliseconds: 199),
+    - |-
+      - Duration minDelay = const Duration(milliseconds: 200),
+      + Duration minDelay = const Duration(milliseconds: 201),
+    - |-
+      - }) {
+      -   if (retryCount >= maxRetries) return null;
+      -   if (error is ProviderException || error is Error) return null;
+      -
+      -   final delay = minDelay * math.pow(2, retryCount).toInt();
+      -   if (delay > maxDelay) return maxDelay;
+      -
+      -   return delay;
+      - }
+      + }) {}
+    - |-
+      - if (retryCount >= maxRetries) return null;
+      + if (false) return null;
+    - |-
+      - if (retryCount >= maxRetries) return null;
+      + if (true) return null;
+    - |-
+      - if (retryCount >= maxRetries) return null;
+      + if (retryCount > maxRetries) return null;
+    - |-
+      - if (retryCount >= maxRetries) return null;
+      + if (retryCount < maxRetries) return null;
+    - |-
+      - if (error is ProviderException || error is Error) return null;
+      + if ((error is ProviderException || error is Error) || true) return null;
+    - |-
+      - if (error is ProviderException || error is Error) return null;
+      + if ((error is ProviderException || error is Error) && false) return null;
+    - |-
+      - if (error is ProviderException || error is Error) return null;
+      + if (error is ProviderException && error is Error) return null;
+    - |-
+      - if (error is ProviderException || error is Error) return null;
+      + if (error is ProviderException || error is Error) return null; else if (1 == 1) return null;
+    - |-
+      - final delay = minDelay * math.pow(2, retryCount).toInt();
+      + final delay = minDelay * math.pow(1, retryCount).toInt();
+    - |-
+      - final delay = minDelay * math.pow(2, retryCount).toInt();
+      + final delay = minDelay * math.pow(3, retryCount).toInt();
+    - |-
+      - final delay = minDelay * math.pow(2, retryCount).toInt();
+      + final delay = minDelay * math.pow(2, retryCount).round();
+    - |-
+      - if (delay > maxDelay) return maxDelay;
+      + if (true) return maxDelay;
+    - |-
+      - if (delay > maxDelay) return maxDelay;
+      + if (false) return maxDelay;
+    - |-
+      - if (delay > maxDelay) return maxDelay;
+      + if (delay >= maxDelay) return maxDelay;
+    - |-
+      - if (delay > maxDelay) return maxDelay;
+      + if (delay <= maxDelay) return maxDelay;
+    - |-
+      - if (delay > maxDelay) return maxDelay;
+      + if (delay > maxDelay) return null;
+    - |-
+      - return delay;
+      + return null;
+    - |-
+      - void debugReassemble() {
+      -   if (kDebugMode) {
+      -     for (final element in getAllProviderElements()) {
+      -       element.debugReassemble();
+      -     }
+      -   }
+      - }
+      + void debugReassemble() {}
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   for (final element in getAllProviderElements()) {
+      -     element.debugReassemble();
+      -   }
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - for (final element in getAllProviderElements()) {
+      -   element.debugReassemble();
+      - }
+      + for (final element in getAllProviderElements()) {}
+    - |-
+      - ?.invalidateSelf(asReload: asReload, manual: true);
+      + ?.invalidateSelf(asReload: asReload, manual: false);
+    - |-
+      - element.invalidateSelf(asReload: asReload, manual: true);
+      + element.invalidateSelf(asReload: asReload, manual: false);
+    - |-
+      - if (childPointer != null && childPointer != pointer) {
+      + if ((childPointer != null && childPointer != pointer) && false) {
+    - |-
+      - if (childPointer != null && childPointer != pointer) {
+      -   continue;
+      - }
+      + if (childPointer != null && childPointer != pointer) {}
+    - |-
+      - 'Called updateOverrides on a ProviderContainer that was already disposed',
+      + '',
+    - |-
+      - if (previousOverride == null) {
+      + if ((previousOverride == null) && false) {
+    - |-
+      - if (previousOverride == null) {
+      -   throw AssertionError(
+      -     'Tried to update the override of a provider that was not overridden before',
+      -   );
+      - }
+      + if (previousOverride == null) {}
+    - |-
+      - 'Tried to update the override of a provider that was not overridden before',
+      + '',
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   debugValidateOverride(
+      -     pointer?.familyOverride,
+      -     override.runtimeType,
+      -   );
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - if (_disposed) {
+      + if (false) {
+    - |-
+      - if (_disposed) {
+      -   throw StateError(
+      -     'Tried to read a provider from a ProviderContainer that was already disposed',
+      -   );
+      - }
+      + if (_disposed) {}
+    - |-
+      - 'Tried to read a provider from a ProviderContainer that was already disposed',
+      + '',
+    - |-
+      - if (_root == null) scheduler.dispose();
+      + if ((_root == null) && false) scheduler.dispose();
+    - |-
+      - if (_root == null) scheduler.dispose();
+      + if ((_root == null) || true) scheduler.dispose();
+    - |-
+      - if (_root == null) scheduler.dispose();
+      + if (_root != null) scheduler.dispose();
+    - |-
+      - if (_root == null) scheduler.dispose();
+      + if (_root == null) ;
+    - |-
+      - for (final obs in observers) {
+      -   container.runUnaryGuarded(obs.didDisposeProviderContainer, this);
+      - }
+      + for (final obs in observers) {}
+    - |-
+      - String toString() => 'ProviderContainer#${shortHash(this)}()';
+      + String toString() => '';
+    - |-
+      - final args = [
+      -   'provider: $provider',
+      -   'container: $container',
+      -   if (mutation != null) 'mutation: ${describeIdentity(mutation)}',
+      - ];
+      + final args = [];
+    - |-
+      - 'provider: $provider',
+      + '',
+    - |-
+      - 'container: $container',
+      + '',
+    - |-
+      - if (mutation != null) 'mutation: ${describeIdentity(mutation)}',
+      + if ((mutation != null) && false) 'mutation: ${describeIdentity(mutation)}',
+    - |-
+      - if (mutation != null) 'mutation: ${describeIdentity(mutation)}',
+      + if ((mutation != null) || true) 'mutation: ${describeIdentity(mutation)}',
+    - |-
+      - if (mutation != null) 'mutation: ${describeIdentity(mutation)}',
+      + if (mutation == null) 'mutation: ${describeIdentity(mutation)}',
+    - |-
+      - if (mutation != null) 'mutation: ${describeIdentity(mutation)}',
+      + if (mutation != null) '',
+    - |-
+      - return 'ProviderObserverContext(${args.join(', ')})';
+      + return '';
+    - |-
+      - return 'ProviderObserverContext(${args.join(', ')})';
+      + return 'ProviderObserverContext(${args.join('')})';
+    - |-
+      -     return '''
+      - CircularDependencyError: Circular dependency detected.
+      - This happens when a provider somehow depends on itself.
+      -
+      - The circular dependency chain is as follows:
+      - ${loop.map((e) => '  $e\n').join()}
+      - ''';
+      +     return '';
+    - |-
+      - ${loop.map((e) => '  $e\n').join()}
+      + ${loop.map((e) => '').join()}
+  packages/riverpod/lib/src/core/provider_listenable_transformer.dart:
+    - |-
+      - if (sub == null) return;
+      + if (sub == null) { throw StateError('mutant'); }
+  packages/riverpod/lib/src/core/provider_listenable_transformer2.dart:
+    - |-
+      - throw StateError('Cannot call listenable from a constructor.');
+      + throw StateError('');
+    - |-
+      - throw StateError('Cannot call sourceState from a constructor.');
+      + throw StateError('');
+    - |-
+      - throw StateError('Cannot call read() from a constructor.');
+      + throw StateError('');
+    - |-
+      - void pause() {
+      -   if (!_pauser._isPaused) {
+      -     _pauser.pause();
+      -     // Using deactivate so that internal pause/resume are not impacted by external pause/resume
+      -     _outerSub?.deactivate();
+      -   }
+      - }
+      + void pause() {}
+    - |-
+      - if (!_pauser._isPaused) {
+      + if (true) {
+    - |-
+      - if (!_pauser._isPaused) {
+      + if (false) {
+    - |-
+      - if (!_pauser._isPaused) {
+      + if (_pauser._isPaused) {
+    - |-
+      - if (!_pauser._isPaused) {
+      -   _pauser.pause();
+      -   // Using deactivate so that internal pause/resume are not impacted by external pause/resume
+      -   _outerSub?.deactivate();
+      - }
+      + if (!_pauser._isPaused) {}
+    - |-
+      - _pauser.pause();
+      + ;
+    - |-
+      - _outerSub?.deactivate();
+      + ;
+    - |-
+      - void resume() {
+      -   final wasPaused = _pauser._isPaused;
+      -   _pauser.resume();
+      -
+      -   if (wasPaused && !_pauser._isPaused) {
+      -     _outerSub?.reactivate();
+      -   }
+      - }
+      + void resume() {}
+    - |-
+      - _pauser.resume();
+      + ;
+    - |-
+      - if (wasPaused && !_pauser._isPaused) {
+      + if (true) {
+    - |-
+      - if (wasPaused && !_pauser._isPaused) {
+      + if (false) {
+    - |-
+      - if (wasPaused && !_pauser._isPaused) {
+      + if (wasPaused || !_pauser._isPaused) {
+    - |-
+      - if (wasPaused && !_pauser._isPaused) {
+      + if (wasPaused && _pauser._isPaused) {
+    - |-
+      - if (wasPaused && !_pauser._isPaused) {
+      -   _outerSub?.reactivate();
+      - }
+      + if (wasPaused && !_pauser._isPaused) {}
+    - |-
+      - if (sub == null) return;
+      + if (sub == null) { throw StateError('mutant'); }
+  packages/riverpod/lib/src/core/provider_subscription.dart:
+    - |-
+      - 'called ProviderSubscription.read on a subscription that was closed',
+      + '',
+    - |-
+      - that._listenedElement?.mayNeedDispose();
+      + ;
+    - |-
+      - that._listenedElement?.flush();
+      + ;
+    - |-
+      - bool _attachedToElement = false;
+      + bool _attachedToElement = true;
+    - |-
+      - void _attachToProviderElement(ProviderElement<Object?, Object?> element) {
+      -   if (_listenedElement != null) return;
+      -
+      -   _owner = element;
+      -   (element.subscriptions ??= []).add(this);
+      - }
+      + void _attachToProviderElement(ProviderElement<Object?, Object?> element) {}
+    - |-
+      - if (_listenedElement != null) return;
+      + if ((_listenedElement != null) || true) return;
+    - |-
+      - if (_listenedElement != null) return;
+      + if ((_listenedElement != null) && false) return;
+    - |-
+      - if (_listenedElement != null) return;
+      + if (_listenedElement == null) return;
+    - |-
+      - if (_listenedElement != null) return;
+      + if (_listenedElement != null) return; else if (1 == 1) return;
+    - |-
+      - (element.subscriptions ??= []).add(this);
+      + ;
+    - |-
+      - (element.subscriptions ??= []).add(this);
+      + (element.subscriptions = []).add(this);
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if ((!_attachedToElement || _listenedElement == null) && false) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if (!_attachedToElement && _listenedElement == null) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if (!_attachedToElement || (_listenedElement == null && (throw StateError('mutant')))) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      -   super.pause();
+      -   return;
+      - }
+      + if (!_attachedToElement || _listenedElement == null) {}
+    - |-
+      - super.pause();
+      + ;
+    - |-
+      - if (wasPaused && !isPaused) {
+      + if (true) {
+    - |-
+      - if (wasPaused && !isPaused) {
+      + if (wasPaused || !isPaused) {
+    - |-
+      - if (!_attachedToElement) {
+      + if (false) {
+    - |-
+      - if (!_attachedToElement) {
+      -   applyResume();
+      -   return;
+      - }
+      + if (!_attachedToElement) {}
+    - |-
+      - applyResume();
+      + ;
+    - |-
+      - if (_listenedElement == null) applyResume();
+      + if ((_listenedElement == null) && false) applyResume();
+    - |-
+      - if (_listenedElement == null) applyResume();
+      + if (_listenedElement == null) ;
+    - |-
+      - void deactivate() {
+      -   if (!_attachedToElement || _listenedElement == null) {
+      -     super.deactivate();
+      -     return;
+      -   }
+      -   _listenedElement?.onSubscriptionPauseOrDeactivate(this, super.deactivate);
+      - }
+      + void deactivate() {}
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if ((!_attachedToElement || _listenedElement == null) && false) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if (!_attachedToElement && _listenedElement == null) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      + if (!_attachedToElement || (_listenedElement == null && (throw StateError('mutant')))) {
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      -   super.deactivate();
+      -   return;
+      - }
+      + if (!_attachedToElement || _listenedElement == null) {}
+    - |-
+      - if (!_attachedToElement || _listenedElement == null) {
+      -   super.deactivate();
+      -   return;
+      - }
+      + if (!_attachedToElement || _listenedElement == null) { throw StateError('mutant'); }
+    - |-
+      - super.deactivate();
+      + ;
+    - |-
+      - _listenedElement?.onSubscriptionPauseOrDeactivate(this, super.deactivate);
+      + ;
+    - |-
+      - void reactivate() {
+      -   if (!_attachedToElement) {
+      -     super.reactivate();
+      -     return;
+      -   }
+      -   _listenedElement?.onSubscriptionResumeOrReactivate(this, super.reactivate);
+      - }
+      + void reactivate() {}
+    - |-
+      - if (!_attachedToElement) {
+      + if (true) {
+    - |-
+      - if (!_attachedToElement) {
+      + if (false) {
+    - |-
+      - if (!_attachedToElement) {
+      + if (_attachedToElement) {
+    - |-
+      - if (!_attachedToElement) {
+      -   super.reactivate();
+      -   return;
+      - }
+      + if (!_attachedToElement) {}
+    - |-
+      - super.reactivate();
+      + ;
+    - |-
+      - _listenedElement?.onSubscriptionResumeOrReactivate(this, super.reactivate);
+      + ;
+    - |-
+      - if (isPaused) {
+      + if (false) {
+    - |-
+      - if (isPaused) {
+      -   _missedCalled = (data: null, error: (error, stackTrace));
+      -   return;
+      - }
+      + if (isPaused) {}
+    - |-
+      - if (_closed) return;
+      + if (false) return;
+    - |-
+      - onClose?.call();
+      + ;
+    - |-
+      - if (listenedElement == null) {
+      -   _owner
+      -     ?..subscriptions?.remove(this)
+      -     .._inactiveSubscriptions?.remove(this);
+      -   _closed = true;
+      - } else {
+      + if (listenedElement == null) {} else {
+    - |-
+      - _closed = true;
+      + _closed = false;
+    - |-
+      - final listenedDisplay = _listenedElement?.origin.toString() ?? container;
+      + final listenedDisplay = container;
+    - |-
+      -     return '''
+      - ProviderSubscription<$OutT>#${shortHash(this)}(
+      -   active: $active,
+      -   pauseCount: $_pauseCount,
+      -   closed: $closed,
+      -   listened: $listenedDisplay,
+      -   listener: $source,
+      -   weak: $weak,
+      -   hasParent: ${$hasParent},
+      -   childSub: ${switch (this) {
+      -       final ExternalProviderSubscription<Object?, Object?> e => e._innerSubscription.toString().indentAfterFirstLine(1),
+      -       _ => null,
+      -     }}
+      - )''';
+      +     return '';
+    - |-
+      - final ExternalProviderSubscription<Object?, Object?> e => e._innerSubscription.toString().indentAfterFirstLine(1),
+      + final ExternalProviderSubscription<Object?, Object?> e => e._innerSubscription.toString().indentAfterFirstLine(0),
+    - |-
+      - final ExternalProviderSubscription<Object?, Object?> e => e._innerSubscription.toString().indentAfterFirstLine(1),
+      + final ExternalProviderSubscription<Object?, Object?> e => e._innerSubscription.toString().indentAfterFirstLine(2),
+    - |-
+      - void close() {
+      -   if (closed) return;
+      -   pointer.subscriptions.remove(this);
+      -   pointer.targetContainer._recursivePointerRemoval(pointer.origin, pointer);
+      -
+      -   super.close();
+      - }
+      + void close() {}
+    - |-
+      - if (closed) return;
+      + if (true) return;
+    - |-
+      - if (closed) return;
+      + if (false) return;
+    - |-
+      - pointer.subscriptions.remove(this);
+      + ;
+    - |-
+      - pointer.targetContainer._recursivePointerRemoval(pointer.origin, pointer);
+      + ;
+    - |-
+      - super.close();
+      + ;
+    - |-
+      - onError ?? innerSubscription.impl.container.defaultOnError {
+      + innerSubscription.impl.container.defaultOnError {
+    - |-
+      - if (attachToInner) innerSubscription.impl._attach(this);
+      + if (true) innerSubscription.impl._attach(this);
+    - |-
+      - _innerSubscription.pause();
+      + ;
+    - |-
+      - _innerSubscription.resume();
+      + ;
+    - |-
+      - void deactivate() {
+      -   super.deactivate();
+      -   _innerSubscription.impl.deactivate();
+      - }
+      + void deactivate() {}
+    - |-
+      - super.deactivate();
+      + ;
+    - |-
+      - _innerSubscription.impl.deactivate();
+      + ;
+    - |-
+      - void reactivate() {
+      -   super.reactivate();
+      -   _innerSubscription.impl.reactivate();
+      - }
+      + void reactivate() {}
+    - |-
+      - super.reactivate();
+      + ;
+    - |-
+      - _innerSubscription.impl.reactivate();
+      + ;
+    - |-
+      - if (_closed) return;
+      + if (false) return;
+    - |-
+      - _innerSubscription.close();
+      + ;
+    - |-
+      - _deactivateCount++;
+      + _deactivateCount--;
+    - |-
+      - void reactivate() {
+      -   _deactivateCount = math.max(_deactivateCount - 1, 0);
+      - }
+      + void reactivate() {}
+    - |-
+      - _deactivateCount = math.max(_deactivateCount - 1, 0);
+      + _deactivateCount = math.min(_deactivateCount - 1, 0);
+    - |-
+      - _deactivateCount = math.max(_deactivateCount - 1, 0);
+      + _deactivateCount = math.max(_deactivateCount + 1, 0);
+    - |-
+      - _deactivateCount = math.max(_deactivateCount - 1, 0);
+      + _deactivateCount = math.max(_deactivateCount - 2, 0);
+    - |-
+      - _deactivateCount = math.max(_deactivateCount - 1, 0);
+      + _deactivateCount = math.max(_deactivateCount - 0, 0);
+    - |-
+      - _deactivateCount = math.max(_deactivateCount - 1, 0);
+      + _deactivateCount = math.max(_deactivateCount - 1, 1);
+    - |-
+      - }) {
+      -   if (!fireImmediately) return;
+      -
+      -   switch (sub.readSafe()) {
+      -     case $ResultData<StateT>(:final value):
+      -       sub.impl._notifyData(null, value);
+      -     case $ResultError<StateT>(:final error, :final stackTrace):
+      -       sub.impl._notifyError(error, stackTrace);
+      -   }
+      - }
+      + }) {}
+    - |-
+      - if (!fireImmediately) return;
+      + if (true) return;
+    - |-
+      - sub.impl._notifyData(null, value);
+      + ;
+    - |-
+      - sub.impl._notifyError(error, stackTrace);
+      + ;
+  packages/riverpod/lib/src/core/proxy_provider_listenable.dart:
+    - |-
+      - this.flushElement = false,
+      + this.flushElement = true,
+    - |-
+      - element.flush();
+      + ;
+    - |-
+      - element.mayNeedDispose();
+      + ;
+  packages/riverpod/lib/src/core/ref.dart:
+    - |-
+      - Object? get $arg => _element.origin.argument;
+      + Object? get $arg => null;
+    - |-
+      -     return '''
+      - Cannot use the Ref of $origin after it has been disposed. This typically happens if:
+      - - A provider rebuilt, but the previous "build" was still pending and is still performing operations.
+      -   You should therefore either use `ref.onDispose` to cancel pending work, or
+      -   check `ref.mounted` after async gaps or anything that could invalidate the provider.
+      - - You tried to use Ref inside `onDispose` or other life-cycles.
+      -   This is not supported, as the provider is already being disposed.
+      - ''';
+      +     return '';
+    - |-
+      - bool get isRefresh => !isFirstBuild && !isReload;
+      + bool get isRefresh => isFirstBuild && !isReload;
+    - |-
+      - bool get isRefresh => !isFirstBuild && !isReload;
+      + bool get isRefresh => !isFirstBuild || !isReload;
+    - |-
+      - bool get isRefresh => !isFirstBuild && !isReload;
+      + bool get isRefresh => !isFirstBuild && isReload;
+    - |-
+      - if (dependency == null) return;
+      + if (dependency == null) { throw StateError('mutant'); }
+    - |-
+      - provider != origin ||
+      + provider != origin &&
+    - |-
+      -         dependencies.contains(dependency))) {
+      -       throw StateError('''
+      - The provider `$origin` depends on `$dependency`, which may be scoped.
+      - Yet `$dependency` is not part of `$origin`'s `dependencies` list.
+      -
+      - To fix, add $dependency to $origin's 'dependencies' parameter.
+      - This can be done with either:
+      -
+      - @Riverpod(dependencies: [<dependency>])
+      - <your provider>
+      -
+      - or:
+      -
+      - final <yourProvider> = Provider(dependencies: [<dependency>]);
+      - ''');
+      -     }
+      +         dependencies.contains(dependency))) { throw StateError('mutant'); }
+    - |-
+      -       throw StateError('''
+      - The provider `$origin` depends on `$dependency`, which may be scoped.
+      - Yet `$dependency` is not part of `$origin`'s `dependencies` list.
+      -
+      - To fix, add $dependency to $origin's 'dependencies' parameter.
+      - This can be done with either:
+      -
+      - @Riverpod(dependencies: [<dependency>])
+      - <your provider>
+      -
+      - or:
+      -
+      - final <yourProvider> = Provider(dependencies: [<dependency>]);
+      - ''');
+      +       throw StateError('');
+    - |-
+      - if (!visited.add(current)) continue;
+      + if (false) continue;
+    - |-
+      - if (visited.contains(current)) return false;
+      + if (false) return false;
+    - |-
+      - if (visited.contains(current)) return false;
+      + if (visited.contains(current)) return true;
+    - |-
+      - visited.add(current);
+      + ;
+    - |-
+      - if (!found && !visited.contains(child)) {
+      + if (true) {
+    - |-
+      - if (!found && !visited.contains(child)) {
+      + if (!found || !visited.contains(child)) {
+    - |-
+      - if (found) return true;
+      + if (true) return true;
+    - |-
+      - path.removeLast();
+      + ;
+    - |-
+      - return false;
+      + return true;
+    - |-
+      - if (!visited.contains(child)) _findPath(child);
+      + if (true) _findPath(child);
+    - |-
+      - if (path.isNotEmpty && path.last != to) path.add(to);
+      + if (false) path.add(to);
+    - |-
+      - if (path.isNotEmpty && path.last != to) path.add(to);
+      + if (path.isEmpty && path.last != to) path.add(to);
+    - |-
+      - if (path.isNotEmpty && path.last != to) path.add(to);
+      + if (path.isNotEmpty && path.first != to) path.add(to);
+    - |-
+      - if (path.isNotEmpty && path.last != to) path.add(to);
+      + if (path.isNotEmpty && path.last != to) ;
+    - |-
+      - final links = _keepAliveLinks ??= [];
+      + final links = _keepAliveLinks = [];
+    - |-
+      - if (links.isEmpty) _element.mayNeedDispose();
+      + if (true) _element.mayNeedDispose();
+    - |-
+      - if (kDebugMode) _debugAssertCanDependOn(refreshable);
+      + if (true) _debugAssertCanDependOn(refreshable);
+    - |-
+      - void invalidate(ProviderOrFamily providerOrFamily, {bool asReload = false}) {
+      + void invalidate(ProviderOrFamily providerOrFamily, {bool asReload = true}) {
+    - |-
+      - if (kDebugMode) _debugAssertCanDependOn(providerOrFamily);
+      + if (true) _debugAssertCanDependOn(providerOrFamily);
+    - |-
+      - void invalidateSelf({bool asReload = false}) {
+      + void invalidateSelf({bool asReload = true}) {
+    - |-
+      - _throwIfInvalidUsage();
+      + ;
+    - |-
+      - if (kDebugMode) _debugAssertCanDependOn(listenable);
+      + if (true) _debugAssertCanDependOn(listenable);
+    - |-
+      - if (kDebugMode) _debugAssertCanDependOn(provider);
+      + if (true) _debugAssertCanDependOn(provider);
+    - |-
+      - _throwIfInvalidUsage();
+      + ;
+    - |-
+      - onError: (err, stack) => _invalidateSelf(asReload: true, manual: false),
+      + onError: (err, stack) => _invalidateSelf(asReload: false, manual: false),
+    - |-
+      - onError: (err, stack) => _invalidateSelf(asReload: true, manual: false),
+      + onError: (err, stack) => _invalidateSelf(asReload: true, manual: true),
+    - |-
+      - _throwIfInvalidUsage();
+      + ;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (ref == null || callbacks == null) return;
+      + if ((ref == null && (throw StateError('mutant'))) || callbacks == null) return;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - ref._inManualInvalidationCallback = false;
+      + ref._inManualInvalidationCallback = true;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - return () {
+      -   _onChangeSelfListeners?.remove(listener);
+      -   _onErrorSelfListeners?.remove(onError);
+      - };
+      + return () {};
+    - |-
+      - _onChangeSelfListeners?.remove(listener);
+      + ;
+    - |-
+      - _onErrorSelfListeners?.remove(onError);
+      + ;
+  packages/riverpod/lib/src/core/scheduler.dart:
+    - |-
+      - if (_completed) return;
+      + if (false) return;
+    - |-
+      - _completed = true;
+      + _completed = false;
+    - |-
+      - void Function()? scheduleRefresh(Task task) {
+      -   final timer = Timer(Duration.zero, task.call);
+      -
+      -   return timer.cancel;
+      - }
+      + void Function()? scheduleRefresh(Task task) {}
+    - |-
+      - return timer.cancel;
+      + return null;
+    - |-
+      - return timer.cancel;
+      + return null;
+    - |-
+      - var _taskUsesVsync = false;
+      + var _taskUsesVsync = true;
+    - |-
+      - var _pendingTaskNeedsRefresh = false;
+      + var _pendingTaskNeedsRefresh = true;
+    - |-
+      - void scheduleProviderRefresh(ProviderElement element) {
+      -   assert(
+      -     element.container.scheduler == this,
+      -     'Tried to refresh ${element.origin}, but it does not belong to this scheduler',
+      -   );
+      -   stateToRefresh.add(element);
+      -
+      -   _scheduleTask(taskNeedsRefresh: true);
+      - }
+      + void scheduleProviderRefresh(ProviderElement element) {}
+    - |-
+      - stateToRefresh.add(element);
+      + ;
+    - |-
+      - _scheduleTask(taskNeedsRefresh: true);
+      + ;
+    - |-
+      - _scheduleTask(taskNeedsRefresh: true);
+      + _scheduleTask(taskNeedsRefresh: false);
+    - |-
+      - if (_disposed) return;
+      + if (false) return;
+    - |-
+      - if (pendingTask != null) {
+      + if ((pendingTask != null) && false) {
+    - |-
+      - if (pendingTask != null) {
+      -   if (pendingTask.completed) return;
+      -
+      -   if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      -     _pendingTaskNeedsRefresh = true;
+      -     if (!_taskUsesVsync) {
+      -       _cancelTask?.call();
+      -       _cancelTask = _scheduleTaskWithVsyncs(
+      -         pendingTask,
+      -         _scheduleRefreshTask,
+      -       );
+      -       _taskUsesVsync = true;
+      -     }
+      -   }
+      -
+      -   return;
+      - }
+      + if (pendingTask != null) {}
+    - |-
+      - if (pendingTask.completed) return;
+      + if (true) return;
+    - |-
+      - if (pendingTask.completed) return;
+      + if (false) return;
+    - |-
+      - if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      + if (false) {
+    - |-
+      - if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      + if (true) {
+    - |-
+      - if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      + if (taskNeedsRefresh || !_pendingTaskNeedsRefresh) {
+    - |-
+      - if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      + if (taskNeedsRefresh && _pendingTaskNeedsRefresh) {
+    - |-
+      - if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {
+      -   _pendingTaskNeedsRefresh = true;
+      -   if (!_taskUsesVsync) {
+      -     _cancelTask?.call();
+      -     _cancelTask = _scheduleTaskWithVsyncs(
+      -       pendingTask,
+      -       _scheduleRefreshTask,
+      -     );
+      -     _taskUsesVsync = true;
+      -   }
+      - }
+      + if (taskNeedsRefresh && !_pendingTaskNeedsRefresh) {}
+    - |-
+      - _pendingTaskNeedsRefresh = true;
+      + _pendingTaskNeedsRefresh = false;
+    - |-
+      - if (!_taskUsesVsync) {
+      + if (true) {
+    - |-
+      - if (!_taskUsesVsync) {
+      + if (false) {
+    - |-
+      - if (!_taskUsesVsync) {
+      + if (_taskUsesVsync) {
+    - |-
+      - if (!_taskUsesVsync) {
+      -   _cancelTask?.call();
+      -   _cancelTask = _scheduleTaskWithVsyncs(
+      -     pendingTask,
+      -     _scheduleRefreshTask,
+      -   );
+      -   _taskUsesVsync = true;
+      - }
+      + if (!_taskUsesVsync) {}
+    - |-
+      - _cancelTask?.call();
+      + ;
+    - |-
+      - _taskUsesVsync = true;
+      + _taskUsesVsync = false;
+    - |-
+      - taskNeedsRefresh ? _scheduleRefreshTask : _scheduleDisposeTask,
+      + true ? _scheduleRefreshTask : _scheduleDisposeTask,
+    - |-
+      - taskNeedsRefresh ? _scheduleRefreshTask : _scheduleDisposeTask,
+      + false ? _scheduleRefreshTask : _scheduleDisposeTask,
+    - |-
+      - if (flutterVsyncs.isEmpty) {
+      + if (true) {
+    - |-
+      - for (final flutterVsync in flutterVsyncs) {
+      -   cancels.add(scheduleTask(flutterVsync, task));
+      - }
+      + for (final flutterVsync in flutterVsyncs) {}
+    - |-
+      - return () {
+      -   for (final cancel in cancels) {
+      -     cancel?.call();
+      -   }
+      - };
+      + return null;
+    - |-
+      - return () {
+      -   for (final cancel in cancels) {
+      -     cancel?.call();
+      -   }
+      - };
+      + return () {};
+    - |-
+      - for (final cancel in cancels) {
+      -   cancel?.call();
+      - }
+      + for (final cancel in cancels) {}
+    - |-
+      - static void Function()? _scheduleRefreshTask(Vsync vsync, Task task) {
+      -   return vsync.scheduleRefresh(task);
+      - }
+      + static void Function()? _scheduleRefreshTask(Vsync vsync, Task task) {}
+    - |-
+      - return vsync.scheduleRefresh(task);
+      + return null;
+    - |-
+      - _taskUsesVsync = false;
+      + _taskUsesVsync = true;
+    - |-
+      - _pendingTaskNeedsRefresh = false;
+      + _pendingTaskNeedsRefresh = true;
+    - |-
+      - cancelTask?.call();
+      + ;
+    - |-
+      - if (pendingTask == null || pendingTaskCompleter == null) return;
+      + if ((pendingTask == null && (throw StateError('mutant'))) || pendingTaskCompleter == null) return;
+    - |-
+      - if (pendingTask == null || pendingTaskCompleter == null) return;
+      + if (pendingTask == null || (pendingTaskCompleter == null && (throw StateError('mutant')))) return;
+    - |-
+      - if (pendingTask == null || pendingTaskCompleter == null) return;
+      + if (pendingTask == null || pendingTaskCompleter == null) { throw StateError('mutant'); }
+    - |-
+      - _performRefresh();
+      + ;
+    - |-
+      - stateToRefresh.clear();
+      + ;
+    - |-
+      - _stateToDispose.clear();
+      + ;
+    - |-
+      - void debugNotifyDidBuild(ProviderElement element) {
+      -   if (kDebugMode) {
+      -     final set = _builtWithinFrame;
+      -     if (set != null && !set.add(element)) {
+      -       throw StateError(
+      -         'Tried to rebuild ${element.origin} multiple times in the same frame',
+      -       );
+      -     }
+      -   }
+      - }
+      + void debugNotifyDidBuild(ProviderElement element) {}
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      -   final set = _builtWithinFrame;
+      -   if (set != null && !set.add(element)) {
+      -     throw StateError(
+      -       'Tried to rebuild ${element.origin} multiple times in the same frame',
+      -     );
+      -   }
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - if (set != null && !set.add(element)) {
+      + if ((set != null && !set.add(element)) && false) {
+    - |-
+      - if (set != null && !set.add(element)) {
+      + if (set != null && set.add(element)) {
+    - |-
+      - if (set != null && !set.add(element)) {
+      -   throw StateError(
+      -     'Tried to rebuild ${element.origin} multiple times in the same frame',
+      -   );
+      - }
+      + if (set != null && !set.add(element)) {}
+    - |-
+      - if (set != null && !set.add(element)) {
+      -   throw StateError(
+      -     'Tried to rebuild ${element.origin} multiple times in the same frame',
+      -   );
+      - }
+      + if (set != null && !set.add(element)) { throw StateError('mutant'); }
+    - |-
+      - 'Tried to rebuild ${element.origin} multiple times in the same frame',
+      + '',
+    - |-
+      - void _performRefresh() {
+      -   if (kDebugMode) _builtWithinFrame = {};
+      -
+      -   /// No need to traverse entries from top to bottom, because refreshing a
+      -   /// child will automatically refresh its parent when it will try to read it
+      -   for (var i = 0; i < stateToRefresh.length; i++) {
+      -     final element = stateToRefresh[i];
+      -     if (element.isActive) element.flush();
+      -   }
+      -
+      -   if (kDebugMode) _builtWithinFrame = null;
+      - }
+      + void _performRefresh() {}
+    - |-
+      - if (kDebugMode) _builtWithinFrame = {};
+      + if (false) _builtWithinFrame = {};
+    - |-
+      - if (kDebugMode) _builtWithinFrame = {};
+      + if (true) _builtWithinFrame = {};
+    - |-
+      - for (var i = 0; i < stateToRefresh.length; i++) {
+      + for (var i = 1; i < stateToRefresh.length; i++) {
+    - |-
+      - for (var i = 0; i < stateToRefresh.length; i++) {
+      + for (var i = 0; false; i++) {
+    - |-
+      - for (var i = 0; i < stateToRefresh.length; i++) {
+      + for (var i = 0; i < stateToRefresh.length; i--) {
+    - |-
+      - for (var i = 0; i < stateToRefresh.length; i++) {
+      -   final element = stateToRefresh[i];
+      -   if (element.isActive) element.flush();
+      - }
+      + for (var i = 0; i < stateToRefresh.length; i++) {}
+    - |-
+      - if (element.isActive) element.flush();
+      + if (false) element.flush();
+    - |-
+      - if (element.isActive) element.flush();
+      + if (true) element.flush();
+    - |-
+      - if (element.isActive) element.flush();
+      + if (element.isActive) ;
+    - |-
+      - if (kDebugMode) _builtWithinFrame = null;
+      + if (false) _builtWithinFrame = null;
+    - |-
+      - if (kDebugMode) _builtWithinFrame = null;
+      + if (true) _builtWithinFrame = null;
+    - |-
+      - void debugScheduleFrame(void Function() onEvent) {
+      -   if (!kDebugMode || _disposed) return;
+      -
+      -   Future.microtask(() {
+      -     if (_disposed) return;
+      -     onEvent();
+      -   });
+      - }
+      + void debugScheduleFrame(void Function() onEvent) {}
+    - |-
+      - if (!kDebugMode || _disposed) return;
+      + if (false) return;
+    - |-
+      - if (!kDebugMode || _disposed) return;
+      + if (true) return;
+    - |-
+      - if (!kDebugMode || _disposed) return;
+      + if (kDebugMode || _disposed) return;
+    - |-
+      - if (!kDebugMode || _disposed) return;
+      + if (!kDebugMode && _disposed) return;
+    - |-
+      - Future.microtask(() {
+      -   if (_disposed) return;
+      -   onEvent();
+      - });
+      + ;
+    - |-
+      - Future.microtask(() {
+      -   if (_disposed) return;
+      -   onEvent();
+      - });
+      + Future.microtask(() {});
+    - |-
+      - if (_disposed) return;
+      + if (false) return;
+    - |-
+      - if (_disposed) return;
+      + if (true) return;
+    - |-
+      - onEvent();
+      + ;
+    - |-
+      - _scheduleTask(taskNeedsRefresh: false);
+      + _scheduleTask(taskNeedsRefresh: true);
+    - |-
+      - for (var i = 0; i < _stateToDispose.length; i++) {
+      + for (var i = 1; i < _stateToDispose.length; i++) {
+    - |-
+      - if ((links != null && links.isNotEmpty) ||
+      -     element.container._disposed ||
+      -     element.hasNonWeakListeners) {
+      + if (((links != null && links.isNotEmpty) || element.container._disposed || element.hasNonWeakListeners) && false) {
+    - |-
+      - if ((links != null && links.isNotEmpty) ||
+      + if ((links != null && links.isEmpty) ||
+    - |-
+      - if ((links != null && links.isNotEmpty) ||
+      + if ((links != null && links.isNotEmpty) &&
+    - |-
+      - element.container._disposed ||
+      + element.container._disposed &&
+    - |-
+      -     element.hasNonWeakListeners) {
+      -   continue;
+      - }
+      +     element.hasNonWeakListeners) {}
+    - |-
+      -     element.hasNonWeakListeners) {
+      -   continue;
+      - }
+      +     element.hasNonWeakListeners) { throw StateError('mutant'); }
+    - |-
+      - if (element.weakDependents.isEmpty) {
+      + if (true) {
+    - |-
+      - if (element.weakDependents.isEmpty) {
+      + if (false) {
+    - |-
+      - if (element.weakDependents.isEmpty) {
+      + if (element.weakDependents.isNotEmpty) {
+    - |-
+      - } else {
+      -   // Don't delete the pointer if there are some "weak" listeners active.
+      -   element.clearState();
+      - }
+      + } else {}
+    - |-
+      - void dispose() {
+      -   _disposed = true;
+      -   _pendingTaskCompleter?.complete();
+      -   _pendingTaskCompleter = null;
+      -   _pendingTask = null;
+      -   _cancelTask?.call();
+      -   _cancelTask = null;
+      -   _taskUsesVsync = false;
+      -   _pendingTaskNeedsRefresh = false;
+      - }
+      + void dispose() {}
+    - |-
+      - _disposed = true;
+      + _disposed = false;
+    - |-
+      - _pendingTaskCompleter?.complete();
+      + ;
+    - |-
+      - _cancelTask?.call();
+      + ;
+    - |-
+      - _taskUsesVsync = false;
+      + _taskUsesVsync = true;
+    - |-
+      - _pendingTaskNeedsRefresh = false;
+      + _pendingTaskNeedsRefresh = true;
+  packages/riverpod/lib/src/providers/async_notifier/family.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/async_notifier/orphan.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/future_provider.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/legacy/state_notifier_provider.dart:
+    - |-
+      - super.runOnDispose();
+      + ;
+    - |-
+      - _removeListener?.call();
+      + ;
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(_notifierNotifier);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(_notifierNotifier);
+      + ;
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/legacy/state_provider.dart:
+    - |-
+      - super.runOnDispose();
+      + ;
+    - |-
+      - _removeListener?.call();
+      + ;
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(_stateNotifier);
+      -   listenableVisitor(_controllerNotifier);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(_stateNotifier);
+      + ;
+    - |-
+      - listenableVisitor(_controllerNotifier);
+      + ;
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/notifier.dart:
+    - |-
+      - element.flush();
+      + ;
+  packages/riverpod/lib/src/providers/notifier/family.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/notifier/orphan.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/provider.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/stream_notifier/family.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/stream_notifier/orphan.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+  packages/riverpod/lib/src/providers/stream_provider.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+    - |-
+      - _streamNotifier.result ??= $Result.data(_streamController.stream);
+      + _streamNotifier.result = $Result.data(_streamController.stream);
+    - |-
+      - _streamController.close();
+      + ;
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(_streamNotifier);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(_streamNotifier);
+      + ;
+    - |-
+      - bool onData(AsyncData<ValueT> value, {bool seamless = false}) {
+      + bool onData(AsyncData<ValueT> value, {bool seamless = true}) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (true) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (false) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (_streamController.isClosed) {
+    - |-
+      - if (!_streamController.isClosed) {
+      -   // The controller might be closed if onData is executed post dispose. Cf onData
+      -   _streamController.add(value.value);
+      - }
+      + if (!_streamController.isClosed) {}
+    - |-
+      - bool onError(AsyncError<ValueT> value, {bool seamless = false}) {
+      + bool onError(AsyncError<ValueT> value, {bool seamless = true}) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (true) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (false) {
+    - |-
+      - if (!_streamController.isClosed) {
+      + if (_streamController.isClosed) {
+    - |-
+      - if (!_streamController.isClosed) {
+      -   // The controller might be closed if onError is executed post dispose. Cf onError
+      -   _streamController.addError(value.error, value.stackTrace);
+      - }
+      + if (!_streamController.isClosed) {}
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
