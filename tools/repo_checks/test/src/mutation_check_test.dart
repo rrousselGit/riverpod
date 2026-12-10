@@ -38,6 +38,7 @@ Survivor _survivor(
   int? lastLine,
   String original = '==',
   String mutator = 'X',
+  String? patch,
 }) {
   return (
     line: line,
@@ -46,20 +47,36 @@ Survivor _survivor(
     mutator: mutator,
     original: original,
     replacement: '!=',
+    patch: patch ?? '- a $original b\n+ a != b',
   );
 }
 
 void main() {
   group('parseMutationBaseline', () {
-    test('reads the counts of the files', () {
+    test('reads the patches of the files', () {
       expect(
-        parseMutationBaseline('''
+        parseMutationBaseline(r'''
 # A comment
 baseline:
-  packages/a/lib/a.dart: 2
-  packages/a/lib/b.dart: 1
+  packages/a/lib/a.dart:
+    - |-
+      - a == b
+      + a != b
+    - |-
+      - if (a) {
+      -   b();
+      - }
+      + if (a) {}
+  packages/a/lib/b.dart:
+    - "- true\n+ false"
 '''),
-        {'packages/a/lib/a.dart': 2, 'packages/a/lib/b.dart': 1},
+        {
+          'packages/a/lib/a.dart': [
+            '- a == b\n+ a != b',
+            '- if (a) {\n-   b();\n- }\n+ if (a) {}',
+          ],
+          'packages/a/lib/b.dart': ['- true\n+ false'],
+        },
       );
     });
 
@@ -76,12 +93,12 @@ baseline:
         );
       });
 
-      test('rejects counts that are not positive numbers', () {
-        for (final count in ['0', '-1', 'two', '[]']) {
+      test('rejects entries that are not non-empty lists of patches', () {
+        for (final entry in ['2', '[]', '[1]', '{a: b}', 'a']) {
           expect(
-            () => parseMutationBaseline('baseline:\n  a.dart: $count'),
+            () => parseMutationBaseline('baseline:\n  a.dart: $entry'),
             throwsFormatException,
-            reason: count,
+            reason: entry,
           );
         }
       });
@@ -104,30 +121,85 @@ baseline:
 # A comment
 #  baseline: in a comment
 baseline:
-  c.dart: 3
-  a.dart: 2
-  b.dart: 1
+  c.dart:
+    - |-
+      - c
+      + d
+  a.dart:
+    - |-
+      - a
+      + b
+  b.dart:
+    - |-
+      - b
+      + c
 ''',
-          {'a.dart': 1, 'b.dart': 0, 'd.dart': 4},
+          {
+            'a.dart': ['- if (a) {\n-   b();\n- }\n+ if (a) {}'],
+            'b.dart': [],
+            'd.dart': ['- 1\n+ 0', '- 2\n+ 0'],
+          },
         ),
         '''
 # A comment
 #  baseline: in a comment
 baseline:
-  a.dart: 1
-  c.dart: 3
-  d.dart: 4
+  a.dart:
+    - |-
+      - if (a) {
+      -   b();
+      - }
+      + if (a) {}
+  c.dart:
+    - |-
+      - c
+      + d
+  d.dart:
+    - |-
+      - 1
+      + 0
+    - |-
+      - 2
+      + 0
 ''',
+      );
+    });
+
+    test('writes patches that parse back as they were', () {
+      const patches = {
+        'a.dart': [
+          "- final a = 'x' # 1;\n+ final a = '' # 1;",
+          '- if (a) {\n-\n-   b();\n- }\n+ if (a) {}',
+        ],
+      };
+      expect(
+        parseMutationBaseline(updateMutationBaseline('baseline:', patches)),
+        patches,
       );
     });
 
     test('writes an empty map when no entry is left', () {
       expect(
-        updateMutationBaseline('# A comment\nbaseline:\n  a.dart: 2\n', {
-          'a.dart': 0,
-        }),
+        updateMutationBaseline(
+          '# A comment\nbaseline:\n  a.dart:\n    - "- a\\n+ b"\n',
+          {'a.dart': []},
+        ),
         '# A comment\nbaseline: {}\n',
       );
+    });
+  });
+
+  group('patchKey', () {
+    test('ignores how the lines are indented, wrapped or joined', () {
+      expect(
+        patchKey('- if (a) {\n-   b();\n- }\n+ if (a) {}'),
+        patchKey('-     if (a) { b(); }\n+     if (a) {\n+ }'),
+      );
+    });
+
+    test('tells apart what is removed from what is added', () {
+      expect(patchKey('- a\n+ b'), isNot(patchKey('- a b\n+')));
+      expect(patchKey('- a\n+ b'), isNot(patchKey('- a\n+ c')));
     });
   });
 
@@ -156,6 +228,7 @@ baseline:
             mutator: 'Equality',
             original: '==',
             replacement: '!=',
+            patch: '- final a = 1 == 2;\n+ final a = 1 != 2;',
           ),
           (
             line: 2,
@@ -164,9 +237,49 @@ baseline:
             mutator: 'Arithmetic',
             original: '3 +\n  4',
             replacement: '3 - 4',
+            patch: '- final b = 3 +\n-   4;\n+ final b = 3 - 4;',
           ),
         ],
       });
+    });
+
+    test('patches whole lines, without their common indentation', () {
+      final report = _report('void f() {\n  if (a) {\n    b();  \n\n  }\n}\n', [
+        _mutant(
+          'Survived',
+          start: (2, 10),
+          end: (5, 4),
+          mutatorName: 'BlockStatement',
+          replacement: '{}',
+        ),
+      ]);
+
+      expect(
+        parseMutationReport(report, package: 'a')['a/lib/a.dart']!.single.patch,
+        '- if (a) {\n-   b();\n-\n- }\n+ if (a) {}',
+      );
+    });
+
+    test('patches a mutant that ends at the start of a line', () {
+      final report = _report('final a = true\n    ;\n', [
+        _mutant(
+          'Survived',
+          start: (1, 11),
+          end: (2, 1),
+          mutatorName: 'BooleanLiteral',
+          replacement: 'false',
+        ),
+      ]);
+
+      final survivor = parseMutationReport(
+        report,
+        package: 'a',
+      )['a/lib/a.dart']!.single;
+      expect(survivor.lastLine, 1);
+      expect(
+        survivor.patch,
+        '- final a = true\n-     ;\n+ final a = false    ;',
+      );
     });
 
     test('includes files without survivors', () {
@@ -263,7 +376,7 @@ end_of_record
 
   group('checkMutations', () {
     List<String> check({
-      Map<String, int> baseline = const {},
+      Map<String, List<String>> baseline = const {},
       required Map<String, List<Survivor>> survivors,
       Set<int> neverRun = const {},
       Set<String> missing = const {},
@@ -278,12 +391,14 @@ end_of_record
       );
     }
 
-    test('accepts as many survivors as the baseline lists', () {
+    test('accepts the survivors that the baseline lists', () {
       expect(
         check(
-          baseline: {'a.dart': 2},
+          baseline: {
+            'a.dart': ['- a == b\n+ a != b', '- a x b\n+ a != b'],
+          },
           survivors: {
-            'a.dart': [_survivor(1), _survivor(2)],
+            'a.dart': [_survivor(1, original: 'x'), _survivor(2)],
             'b.dart': [],
           },
         ),
@@ -291,40 +406,71 @@ end_of_record
       );
     });
 
-    test('lists the survivors of a file that has more, and why', () {
+    test('finds a survivor whose lines were wrapped differently', () {
       expect(
         check(
-          baseline: {'a.dart': 1},
-          survivors: {
-            'a.dart': [_survivor(1), _survivor(2, original: 'x', mutator: 'Y')],
-            'b.dart': [_survivor(3)],
+          baseline: {
+            'a.dart': ['-   a\n-   == b\n+   a\n+   != b'],
           },
-          neverRun: {2},
+          survivors: {
+            'a.dart': [_survivor(7)],
+          },
+        ),
+        isEmpty,
+      );
+    });
+
+    test('lists the survivors that the baseline does not, and why', () {
+      expect(
+        check(
+          baseline: {
+            'a.dart': ['- a == b\n+ a != b'],
+          },
+          survivors: {
+            'a.dart': [
+              _survivor(1),
+              _survivor(2),
+              _survivor(3, original: 'x', mutator: 'Y'),
+            ],
+            'b.dart': [_survivor(4)],
+          },
+          neverRun: {3},
         ),
         [
-          'a.dart: 2 surviving mutants, but baselines/mutation.yaml allows 1:',
-          '  a.dart:1:1 X: `==` → `!=` (its test does not check this)',
-          '  a.dart:2:1 Y: `x` → `!=` (its test never runs this line)',
-          'b.dart: 1 surviving mutants, but baselines/mutation.yaml allows 0:',
-          '  b.dart:3:1 X: `==` → `!=` (its test does not check this)',
+          'a.dart: 2 surviving mutants that baselines/mutation.yaml does not '
+              'list:',
+          '  a.dart:2:1 X: `==` → `!=` (its test does not check this)',
+          '  a.dart:3:1 Y: `x` → `!=` (its test never runs this line)',
+          'b.dart: 1 surviving mutants that baselines/mutation.yaml does not '
+              'list:',
+          '  b.dart:4:1 X: `==` → `!=` (its test does not check this)',
         ],
       );
     });
 
-    test('asks to lower the entry of a file that has fewer', () {
+    test('lists the mutants of the baseline that no longer survive', () {
       expect(
         check(
-          baseline: {'a.dart': 3, 'b.dart': 1},
+          baseline: {
+            'a.dart': ['- a == b\n+ a != b', '- if (a) {\n-   b();\n- }\n+ {}'],
+            'b.dart': ['- a == b\n+ a != b'],
+          },
           survivors: {
             'a.dart': [_survivor(1)],
             'b.dart': [],
           },
         ),
         [
-          'a.dart: 1 surviving mutants, fewer than the 3 of '
-              'baselines/mutation.yaml: lower its entry to 1',
-          'b.dart: 0 surviving mutants, fewer than the 1 of '
-              'baselines/mutation.yaml: remove its entry',
+          'a.dart: 1 mutants that baselines/mutation.yaml lists no longer '
+              'survive: remove them from it',
+          '    - if (a) {',
+          '    -   b();',
+          '    - }',
+          '    + {}',
+          'b.dart: 1 mutants that baselines/mutation.yaml lists no longer '
+              'survive: remove them from it',
+          '    - a == b',
+          '    + a != b',
         ],
       );
     });
@@ -332,7 +478,9 @@ end_of_record
     test('with changed lines, lists the survivors on them only', () {
       expect(
         check(
-          baseline: {'a.dart': 5},
+          baseline: {
+            'a.dart': ['- a == b\n+ a != b'],
+          },
           survivors: {
             'a.dart': [
               _survivor(1),
@@ -356,7 +504,9 @@ end_of_record
     test('with changed lines, does not compare the baseline', () {
       expect(
         check(
-          baseline: {'a.dart': 3},
+          baseline: {
+            'a.dart': ['- a == b\n+ a != b'],
+          },
           survivors: {'a.dart': []},
           changed: {
             'a.dart': {1},
@@ -369,7 +519,12 @@ end_of_record
     group('edge cases', () {
       test('skips the baseline of files that were not mutated', () {
         expect(
-          check(baseline: {'a.dart': 3}, survivors: {'b.dart': []}),
+          check(
+            baseline: {
+              'a.dart': ['- a == b\n+ a != b'],
+            },
+            survivors: {'b.dart': []},
+          ),
           isEmpty,
         );
       });
@@ -389,7 +544,13 @@ end_of_record
 
       test('reports baseline entries of files that do not exist', () {
         expect(
-          check(baseline: {'a.dart': 3}, survivors: {}, missing: {'a.dart'}),
+          check(
+            baseline: {
+              'a.dart': ['- a == b\n+ a != b'],
+            },
+            survivors: {},
+            missing: {'a.dart'},
+          ),
           ['a.dart: listed by baselines/mutation.yaml, but not found'],
         );
       });
