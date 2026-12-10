@@ -48,6 +48,35 @@ const answer = value;
     },
   );
 
+  group('importedPackages', () {
+    test('lists the packages of package imports', () {
+      expect(
+        importedPackages([
+          "import 'package:riverpod/riverpod.dart';",
+          """
+import "package:flutter_riverpod/legacy.dart" as legacy;
+import  'package:flutter_riverpod/misc.dart';
+""",
+        ]),
+        {'riverpod', 'flutter_riverpod'},
+      );
+    });
+
+    test('ignores other imports', () {
+      expect(
+        importedPackages([
+          """
+import 'dart:async';
+import 'dependency.dart';
+part 'foo.g.dart';
+const uri = 'package:flutter/widgets.dart';
+""",
+        ]),
+        isEmpty,
+      );
+    });
+  });
+
   test('cascadeSectionSource matches with or without the cascade operator', () {
     expect('watch(dep)', cascadeSectionSource('watch(dep)'));
     expect('..watch(dep)', cascadeSectionSource('watch(dep)'));

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Mutation testing of packages/riverpod, with dart_mutant: each lib/ file is
+# Mutation testing of packages/riverpod, with the copy of dart_mutant in
+# tools/dart_mutant: each lib/ file is
 # changed in one small place at a time (a mutant), and its own test, the
 # test/**/x_test.dart of lib/**/x.dart, must then fail. The surviving
 # mutants of each file must be those that baselines/mutation.yaml lists for
@@ -56,9 +57,10 @@ set -uo pipefail
 . "$(dirname "$0")/lib/common.sh"
 
 package="packages/riverpod"
-# A newer version may make other mutants of the same code, which would
-# change what the baseline lists.
-dart_mutant_version="0.2.1"
+# The copy of this repository (tools/dart_mutant). A change to its mutators
+# may make other mutants of the same code, which would change what the
+# baseline lists.
+dart_mutant() { dart "$ROOT/tools/dart_mutant/bin/dart_mutant.dart" "$@"; }
 
 base="origin/master"
 all=0
@@ -165,27 +167,24 @@ if [ ${#files[@]} -eq 0 ]; then
 fi
 
 ensure_deps
-dart pub global list 2>/dev/null | grep -qx "dart_mutant $dart_mutant_version" ||
-  dart pub global activate dart_mutant "$dart_mutant_version" >/dev/null ||
-  die "could not activate dart_mutant $dart_mutant_version"
 
 # Runs dart_mutant on the files, with the options $@: on every mutant, or
 # with $diff, on those on its lines.
 mutate() {
   if [ -z "$diff" ]; then
-    dart pub global run dart_mutant run --force "$@" "${files[@]}"
+    dart_mutant run --force "$@" "${files[@]}"
     return
   fi
   echo "Finding the mutants of ${#files[@]} file(s) on the lines changed since $base..."
   # The part of a mutant number that no file reaches: every mutant is
   # found and left Pending in the state, and no test is run.
-  dart pub global run dart_mutant run --force --shard 1000000/1000000 \
+  dart_mutant run --force --shard 1000000/1000000 \
     --report "$out/scope.json" "${files[@]}" >/dev/null
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac
   scope mark "$diff" "$PWD/.dart_tool/dart_mutant/incremental.json" ||
     die "could not limit the mutants to the changed lines"
   # Without --force: the mutants marked as done are not run.
-  dart pub global run dart_mutant run "$@" "${files[@]}"
+  dart_mutant run "$@" "${files[@]}"
 }
 
 if [ -n "$shard" ]; then
@@ -223,7 +222,7 @@ if [ -n "$merge" ]; then
   parts=("$merge"/part-*.json)
   [ -f "${parts[0]}" ] || die "no part-*.json in $merge"
   echo "Merging ${#parts[@]} part(s) from $merge..."
-  dart pub global run dart_mutant merge "${parts[@]}" \
+  dart_mutant merge "${parts[@]}" \
     --report "$out/mutation.json" --html "$out/mutation.html"
   # It fails without a report when the parts are not those of one run.
   case $? in 0|1) ;; *) die "dart_mutant merge failed" ;; esac
