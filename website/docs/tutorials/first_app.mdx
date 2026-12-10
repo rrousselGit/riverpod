@@ -166,7 +166,7 @@ Here's the updated `main` function:
   title="lib/main.dart"
   raw={`
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+  
 void main() {
   runApp(
     // Add ProviderScope above your app
@@ -247,7 +247,7 @@ any declaration), then add the rest below the `Joke` class.
   title="lib/joke.dart"
   raw={`
   import 'package:dio/dio.dart';
-
+  
   final dio = Dio();
   
   Future<Joke> fetchRandomJoke() async {
@@ -283,7 +283,7 @@ As before, add the import at the top of `joke.dart` and the provider below the e
   title="lib/joke.dart"
   raw={`
   import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+  
   final randomJokeProvider = FutureProvider<Joke>((ref) async {
     // Using the fetchRandomJoke function to get a random joke
     return fetchRandomJoke();
