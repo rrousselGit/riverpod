@@ -17,36 +17,29 @@
 # A package that only holds the tests of another (see tests_of) reports on
 # the lib/ files of that other package.
 #
-# Usage: scripts/coverage.sh PACKAGE [-- TEST_ARGS...]
+# Usage: scripts/coverage.sh [-P PRESET] PACKAGE
+#   -P PRESET  A preset of the package's dart_test.yaml, passed to every
+#              `dart test` or `flutter test` run. Other test options are not
+#              taken, as one naming tests would add them to the run of each
+#              test file, whose coverage would then not be its own.
 #   PACKAGE    Package path, tested with `dart test` or `flutter test`.
-#   TEST_ARGS  Options passed to every `dart test` or `flutter test` run,
-#              such as `-P check`. Not tests to run: every test file runs.
 
 set -uo pipefail
 # shellcheck source=lib/common.sh
 . "$(dirname "$0")/lib/common.sh"
 
-[ $# -ge 1 ] || die "no package given (see --help)"
-case "$1" in -h|--help) usage; exit 0 ;; esac
-package="$(normalize "$1")"
-shift
-if [ $# -gt 0 ]; then
-  [ "$1" = "--" ] || die "unknown argument '$1' (see --help)"
-  shift
-fi
-validate_packages "$package"
-for arg in "$@"; do
-  # A test to run would be added to the run of every test file, whose
-  # coverage would then not be its own. Only paths with a / or a .dart
-  # extension are taken for tests, as a bare word may be the value of an
-  # option, such as `--name test`.
-  case "$arg" in
-    -*) ;;
-    */*|*.dart)
-      [ ! -e "$ROOT/$package/$arg" ] ||
-        die "'$arg' is a path: TEST_ARGS only takes options, as every test file runs" ;;
+preset=()
+package=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -P) [ $# -ge 2 ] || die "$1 needs a preset"; preset=(-P "$2"); shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    -*) die "unknown option '$1' (see --help)" ;;
+    *) [ -z "$package" ] || die "only one package can be given"; package="$(normalize "$1")"; shift ;;
   esac
 done
+[ -n "$package" ] || die "no package given (see --help)"
+validate_packages "$package"
 runner="$(test_runner "$package")"
 case "$runner" in dart|flutter) ;; *) die "$package is not tested with dart test or flutter test" ;; esac
 
@@ -73,7 +66,7 @@ ensure_deps
 status=0
 if [ "$runner" = dart ]; then
   # One <test>.vm.json per test file.
-  dart test --coverage="$suites_dir" "--coverage-package=^$of\$" "$@" || status=$?
+  dart test --coverage="$suites_dir" "--coverage-package=^$of\$" ${preset[@]+"${preset[@]}"} || status=$?
   find "$suites_dir" -name '*_test.dart.vm.json' | sort | while IFS= read -r json; do
     test_file="${json#"$suites_dir/"}"
     printf '%s\t%s\n' "$ROOT/$package/${test_file%.vm.json}" "$PWD/$json"
@@ -82,7 +75,7 @@ else
   : >"$suites"
   while IFS= read -r test_file; do
     info="$suites_dir/$test_file.info"
-    flutter test --no-pub --coverage --coverage-path="$info" "--coverage-package=^$of\$" "$@" "$test_file" ||
+    flutter test --no-pub --coverage --coverage-path="$info" "--coverage-package=^$of\$" ${preset[@]+"${preset[@]}"} "$test_file" ||
       status=$?
     # A file whose tests all skip writes nothing.
     [ -f "$info" ] && printf '%s\t%s\n' "$ROOT/$package/$test_file" "$PWD/$info" >>"$suites"

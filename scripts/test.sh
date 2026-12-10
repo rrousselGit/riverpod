@@ -45,7 +45,7 @@ if [ $# -eq 1 ]; then
   # shellcheck disable=SC2086 # $preset is empty or a flag and its value
   case "$(test_runner "$1"):$coverage" in
     chrome:*)    exec flutter test --no-pub --platform chrome $preset ;;
-    *:--coverage) exec "$SCRIPTS/coverage.sh" "$1" ${preset:+-- $preset} ;;
+    *:--coverage) exec "$SCRIPTS/coverage.sh" $preset "$1" ;;
     flutter:*)   exec flutter test --no-pub $preset ;;
     *)           exec dart test $preset ;;
   esac
