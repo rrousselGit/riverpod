@@ -52,6 +52,38 @@ void main() {
         '/a/lib/a.dart': {1: 3, 2: 0},
       });
     });
+
+    test('reads an empty report, of a test file whose tests all skip', () {
+      expect(parseVmCoverage('{}', {'a': '/a/lib'}), isEmpty);
+    });
+
+    test('rejects malformed entries', () {
+      expect(
+        () => parseVmCoverage(
+          jsonEncode({
+            'coverage': [
+              {'source': 'package:a/a.dart'},
+            ],
+          }),
+          {'a': '/a/lib'},
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => parseVmCoverage(
+          jsonEncode({
+            'coverage': [
+              {
+                'source': 'package:a/a.dart',
+                'hits': [true, 1],
+              },
+            ],
+          }),
+          {'a': '/a/lib'},
+        ),
+        throwsFormatException,
+      );
+    });
   });
 
   group('parseLcov', () {

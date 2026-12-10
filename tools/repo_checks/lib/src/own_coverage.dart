@@ -14,7 +14,9 @@ typedef Coverage = Map<String, Map<int, int>>;
 Coverage parseVmCoverage(String json, Map<String, String> packages) {
   final decoded = jsonDecode(json) as Map<String, Object?>;
   final result = <String, Map<int, int>>{};
-  for (final entry in decoded['coverage']! as List<Object?>) {
+  // A test file whose tests all skip writes `{}`.
+  final entries = decoded['coverage'] as List<Object?>? ?? const [];
+  for (final entry in entries) {
     if (entry case {
       'source': final String source,
       'hits': final List<Object?> hits,

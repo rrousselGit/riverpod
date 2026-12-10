@@ -19,7 +19,8 @@
 #
 # Usage: scripts/coverage.sh PACKAGE [-- TEST_ARGS...]
 #   PACKAGE    Package path, tested with `dart test` or `flutter test`.
-#   TEST_ARGS  Passed to every `dart test` or `flutter test` run.
+#   TEST_ARGS  Options passed to every `dart test` or `flutter test` run,
+#              such as `-P check`. Not tests to run: every test file runs.
 
 set -uo pipefail
 # shellcheck source=lib/common.sh
@@ -34,6 +35,11 @@ if [ $# -gt 0 ]; then
   shift
 fi
 validate_packages "$package"
+for arg in "$@"; do
+  # A test to run would be added to the run of every test file, whose
+  # coverage would then not be its own.
+  [ ! -e "$ROOT/$package/$arg" ] || die "'$arg' is a path: TEST_ARGS only takes options, as every test file runs"
+done
 runner="$(test_runner "$package")"
 case "$runner" in dart|flutter) ;; *) die "$package is not tested with dart test or flutter test" ;; esac
 
@@ -55,6 +61,8 @@ mkdir -p "$suites_dir"
 suites="coverage/suites.tsv"
 owners="coverage/owners.tsv"
 
+# Resolved up front, as the tests run with --no-pub.
+ensure_deps
 status=0
 if [ "$runner" = dart ]; then
   # One <test>.vm.json per test file.
@@ -84,7 +92,6 @@ fi
   done
 ) >"$owners" || die "could not list the tests of $target"
 
-ensure_deps
 (cd "$ROOT" && dart run repo_checks:own_coverage "$of" "$ROOT/$target/lib" "$ROOT/$package" \
   "$ROOT/$package/$suites" "$ROOT/$package/$owners" "$ROOT/$package/coverage/lcov.info") ||
   die "could not write the coverage of $package"
