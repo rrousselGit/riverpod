@@ -1,0 +1,570 @@
+---
+title: Refs
+description: "Ref 是与提供者程序交互的主要方式。Ref 和 Flutter 中的 BuildContext 很像，只不过面向的是提供者程序而不是 widget。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+
+<!---
+Refs are the primary way to interact with <Link documentID="concepts2/providers"/>.  
+Refs are fairly similar to the `BuildContext` in Flutter, but for providers instead of widgets.
+A non-exhaustive list of things you can do with a ref:
+- read/observe the state of a provider
+- check if a provider currently is loaded or
+- reset the state of a provider
+-->
+Ref 是与 <Link documentID="concepts2/providers"/> 交互的主要方式。  
+Ref 和 Flutter 中的 `BuildContext` 很像，只不过面向的是提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>而不是 widget。
+用 ref 可以做的事情包括（但不限于）：
+- 读取/观察提供者程序的状态
+- 检查提供者程序当前是否已加载
+- 重置提供者程序的状态
+
+<!---
+On top of that, [Ref] also enables a provider to observe life-cycles about its own state.
+Think "initState" and "dispose", but for providers. This includes methods such as:
+- [onDispose]
+- [onCancel]
+
+- etc.
+-->
+除此之外，[Ref] 还能让提供者程序监听自身状态的生命周期。
+可以把它理解为提供者程序版的“initState”和“dispose”。相关方法包括：
+- [onDispose]
+- [onCancel]
+
+- 等等。
+
+<!---
+## How to obtain a [Ref]
+-->
+## 如何获取 [Ref] {#how-to-obtain-a-ref}
+
+<!---
+Obtaining a [Ref] depends on where you are in your app.
+-->
+如何获取 [Ref] 取决于你在应用中的位置。
+
+<!---
+Providers naturally have access to a Ref. You can find it as parameter of 
+the initializer function, or as a property of Notifier classes.
+-->
+提供者程序天然就能拿到 Ref。它是初始化函数的参数，
+或者是通知者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>类的一个属性。
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  int myProvider(Ref ref) {
+    // 这里可以使用 ref
+    ...
+  }
+  
+  @riverpod
+  class MyNotifier extends _$MyNotifier {
+    @override
+    int build() {
+      // 在通知者程序内部任何地方都可以使用 this.ref
+      ref.watch(someProvider);
+      ...
+    }
+  }
+  `}
+  raw={`
+  final myProvider = Provider<int>((ref) {
+    // 这里可以使用 ref
+    ...
+  });
+  
+  final myNotifierProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
+  
+  class MyNotifier extends Notifier<int> {
+    @override
+    int build() {
+      // 在通知者程序内部任何地方都可以使用 this.ref
+      ref.watch(someProvider);
+      ...
+    }
+  }
+  `}
+/>
+
+<!---
+To obtain a [Ref] inside widgets, you need <Link documentID="concepts2/consumers"/>.
+-->
+要在 widget 中获取 [Ref]，需要使用 <Link documentID="concepts2/consumers"/>。
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    // 这里可以使用 ref
+    final value = ref.watch(myProvider);
+    return Text('$value');
+  },
+);
+```
+
+<!---
+**I am never inside a widget, nor a provider. How do I get a Ref then?**  
+If you are neither inside widgets nor providers, chances are whatever you are using
+is still loosely connected to a widget/provider.
+-->
+**代码既不在 widget 中，也不在提供者程序中，该怎么获取 Ref？**  
+即使代码既不在 widget 中也不在提供者程序中，
+它很可能仍然和某个 widget/提供者程序间接相关。
+
+<!---
+In that case, simply pass the ref you obtained from your widget/provider to your function/object of choice:
+-->
+这种情况下，只需把从 widget/提供者程序拿到的 ref 传给需要它的函数或对象即可：
+
+```dart
+void myFunction(WidgetRef ref) {
+  // ref 可以随意传递！
+}
+
+// ...
+
+Consumer(
+  builder: (context, ref, _) {
+    return ElevatedButton(
+      onPressed: () => myFunction(ref), // 把 ref 传给你的函数
+      child: Text('Click me'),
+    );
+  },
+);
+```
+
+<!---
+## Using Refs to interact with providers
+-->
+## 使用 Ref 与提供者程序交互 {#using-refs-to-interact-with-providers}
+
+<!---
+Interactions with providers generally fall under two categories:
+- Listening to a provider's state
+- Modifying a provider's state 
+  (e.g., resetting it, updating it, etc.)
+-->
+与提供者程序的交互一般分为两类：
+- 监听提供者程序的状态
+- 修改提供者程序的状态
+  （例如重置、更新等）
+
+<!---
+### Listening to a provider's state
+-->
+### 监听提供者程序的状态 {#listening-to-a-providers-state}
+
+<!---
+Riverpod offers two ways to listen to a provider's state:
+- [Ref.watch] - This is a "declarative" way of listening to providers.  
+  It is the most common way to listen to providers, and should be your go to choice.
+- [Ref.listen] - This is a "manual" way of listening to providers.  
+  It uses a typical "addListener" style of listening. Powerful, but more complex.
+-->
+Riverpod 提供了两种监听提供者程序状态的方式：
+- [Ref.watch]：以“声明式”的方式监听提供者程序。  
+  这是最常用的方式，应当作为你的首选。
+- [Ref.listen]：以“手动”的方式监听提供者程序。  
+  它采用典型的“addListener”风格。功能强大，但更复杂。
+
+<!---
+For the following examples, consider a provider that updates every second:
+-->
+下面的示例都基于一个每秒更新一次的提供者程序：
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  class Tick extends _$Tick {
+    @override
+    int build() {
+      final timer = Timer.periodic(Duration(seconds: 1), (_) => state++);
+      ref.onDispose(timer.cancel);
+      return 0;
+    }
+  }
+  `}
+  raw={`
+  final tickProvider = NotifierProvider<Tick, int>(Tick.new);
+  class Tick extends Notifier<int> {
+    @override
+    int build() {
+      final timer = Timer.periodic(Duration(seconds: 1), (_) => state++);
+      ref.onDispose(timer.cancel);
+      return 0;
+    }
+  }
+  `}
+/>
+
+<!---
+#### Ref.watch
+-->
+#### Ref.watch {#refwatch}
+
+<!---
+[Ref.watch] is Riverpod's defining feature. It enables combining providers together seamlessly,
+and easily have your UI update when a provider's state changes.
+-->
+[Ref.watch] 是 Riverpod 的标志性特性。它可以把多个提供者程序无缝地组合在一起，
+并在提供者程序的状态变化时轻松地更新 UI。
+
+<!---
+Using [Ref.watch] is similar to using an `InheritedWidget` in Flutter.
+In Flutter, when you call `Theme.of(context)`, your widget subscribes to the `Theme`
+and will rebuild whenever the `Theme` changes. Similarly, when you call `ref.watch(myProvider)`,
+your widget/provider subscribes to `myProvider`, and will rebuild whenever `myProvider` changes.
+-->
+使用 [Ref.watch] 和在 Flutter 中使用 `InheritedWidget` 类似。
+在 Flutter 中调用 `Theme.of(context)` 时，widget 会订阅 `Theme`，
+并在 `Theme` 变化时重建。同样，调用 `ref.watch(myProvider)` 时，
+当前的 widget/提供者程序会订阅 `myProvider`，并在 `myProvider` 变化时重建。
+
+<!---
+The following code shows a <Link documentID="concepts2/consumers"/> that automatically updates whenever our `Tick` provider updates:
+-->
+下面的代码展示了一个 <Link documentID="concepts2/consumers"/>，它会在 `Tick` 提供者程序更新时自动更新：
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    final tick = ref.watch(tickProvider);
+    return Text('Tick: $tick');
+  },
+);
+```
+
+<!---
+The most interesting part of [Ref.watch] is that providers can use it too!  
+For example, we could create a provider that returns "is tick divisible by 4?":
+-->
+[Ref.watch] 最有意思的地方在于，提供者程序也可以使用它！  
+例如，可以创建一个返回“tick 能否被 4 整除？”的提供者程序：
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  bool isDivisibleBy4(Ref ref) {
+    final tick = ref.watch(tickProvider);
+    return tick % 4 == 0;
+  }
+  `}
+  raw={`
+  final isDivisibleBy4Provider = Provider<bool>((ref) {
+    final tick = ref.watch(tickProvider);
+    return tick % 4 == 0;
+  });
+  `}
+/>
+
+<!---
+Then, we could listen to this new provider in our UI instead:
+-->
+然后，在 UI 中改为监听这个新的提供者程序：
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    final isDivisibleBy4 = ref.watch(isDivisibleBy4Provider);
+    return Text('Can tick be divided by 4? ${isDivisibleBy4}');
+  },
+);
+```
+
+<!---
+Now, instead of updating every second, our UI will only update
+when the boolean value changes.  
+-->
+现在，UI 不再每秒更新一次，
+而是只在这个布尔值变化时才更新。  
+
+<!---
+#### Ref.listen
+-->
+#### Ref.listen {#reflisten}
+
+<!---
+[Ref.listen] is a more manual way of listening to providers.
+It is similar to the `addListener` method of `ChangeNotifier`, or the `Stream.listen` method.
+-->
+[Ref.listen] 是一种更“手动”的监听提供者程序的方式。
+它类似于 `ChangeNotifier` 的 `addListener` 方法，或者 `Stream.listen` 方法。
+
+<!---
+This method is useful when you want to perform a side-effect when a provider's state changes, such as
+- Showing a dialog
+- Navigating to a new screen
+- Logging a message
+- etc.
+-->
+当你想在提供者程序状态变化时执行副作用，这个方法就很有用，例如：
+- 显示对话框
+- 导航到新页面
+- 记录日志
+- 等等
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  int example(Ref ref) {
+    ref.listen(tickProvider, (previous, next) {
+      // 每当 tickProvider 变化时都会调用这里
+      print('Tick changed from $previous to $next');
+    });
+  
+    return 0;
+  }
+  `}
+  raw={`
+  final exampleProvider = Provider<int>((ref) {
+    ref.listen(tickProvider, (previous, next) {
+      // 每当 tickProvider 变化时都会调用这里
+      print('Tick changed from $previous to $next');
+    });
+  
+    return 0;
+  });
+  `}
+/>
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    ref.listen(tickProvider, (previous, next) {
+      // 每当 `tickProvider` 变化时都会调用这里
+      print('Tick changed from $previous to $next');
+    });
+  
+    return Text('Listening to tick changes');
+  },
+);
+```
+
+:::note
+
+<!---
+It is safe to use [WidgetRef.listen] inside the `build` method of a widget. This is how the
+method is designed to be used.  
+If you want to listen to providers outside of `build` (such as `State.initState`), use [WidgetRef.listenManual] instead.
+-->
+在 widget 的 `build` 方法中使用 [WidgetRef.listen] 是安全的，这个方法本来就是这样设计的。  
+如果想在 `build` 之外（例如 `State.initState`）监听提供者程序，请改用 [WidgetRef.listenManual]。
+:::
+
+
+<!---
+### Resetting a provider's state
+-->
+### 重置提供者程序的状态 {#resetting-a-providers-state}
+
+<!---
+Using [Ref.invalidate], you can reset a provider's state.  
+This will tell Riverpod to discard the current state and re-evaluate the provider the next time it is read.
+-->
+使用 [Ref.invalidate] 可以重置提供者程序的状态。  
+它会让 Riverpod 丢弃当前状态，并在下次读取时重新计算该提供者程序。
+
+<!---
+The following example will reset the tick to `0`:
+-->
+下面的示例会把 tick 重置为 `0`：
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    return ElevatedButton(
+      onPressed: () {
+        // 重置 tick 提供者程序
+        // tick 会从 0 重新开始
+        ref.invalidate(tickProvider);
+      },
+      child: Text('Reset Tick'),
+    );
+  },
+);
+```
+
+:::tip
+
+<!---
+If you need to obtain the new state right after resetting it, you can call [Ref.read]:
+-->
+如果需要在重置后立刻拿到新的状态，可以调用 [Ref.read]：
+
+```dart
+ref.invalidate(tickProvider);
+final newTick = ref.read(tickProvider);
+```
+
+<!---
+Alternatively, you can use [Ref.refresh] to reset the provider and read its new state in one go:
+-->
+或者，也可以用 [Ref.refresh] 一步完成重置提供者程序并读取新状态：
+```dart
+final newTick = ref.refresh(tickProvider);
+```
+
+<!---
+Both codes are strictly equivalent. [Ref.refresh] is syntax sugar for [Ref.invalidate] followed by [Ref.read].
+-->
+这两段代码完全等价。[Ref.refresh] 就是“先 [Ref.invalidate] 再 [Ref.read]”的语法糖。
+:::
+
+
+<!---
+### Interacting with the provider's state inside user interactions
+-->
+### 在用户交互中操作提供者程序的状态 {#interacting-with-the-providers-state-inside-user-interactions}
+
+<!---
+A last use-case is to interact with a provider's state inside button clicks.
+In this scenario, we do not want to "listen" to the state. For this case, [Ref.read] exists.
+-->
+最后一种用例是在按钮点击时操作提供者程序的状态。
+这种场景下并不需要“监听”状态，[Ref.read] 正是为此而设计的。
+
+<!---
+You can safely call [Ref.read] button clicks to perform work. The following example
+will print the current tick value when the button is clicked:
+-->
+你可以放心地在按钮的点击回调里调用 [Ref.read]。下面的示例
+会在点击按钮时打印当前的 tick 值：
+
+```dart
+Consumer(
+  builder: (context, ref, _) {
+    return ElevatedButton(
+      onPressed: () {
+        // 读取当前的 tick 值
+        final tick = ref.read(tickProvider);
+        print('Current tick: $tick');
+      },
+      child: Text('Print Tick'),
+    );
+  },
+);
+```
+
+:::danger
+
+<!---
+Do not use [Ref.read] as a mean to "optimize" your code by avoiding [Ref.watch].
+This will make your code more brittle, as changes in your provider's behavior could cause your
+UI to be out of sync with the provider's state.
+-->
+不要为了“优化”代码而用 [Ref.read] 代替 [Ref.watch]。
+这会让代码更脆弱：提供者程序的行为一旦变化，
+UI 就可能与提供者程序的状态不同步。
+
+<!---
+Either use [Ref.watch] anyway (as the difference is negligible) or use [select]:
+-->
+要么照样使用 [Ref.watch]（两者的性能差异可以忽略不计），要么使用 [select]：
+```dart no-analyze
+Consumer(
+  builder: (context, ref, _) {
+    // ❌ 不要用 `read` 来忽略变化
+    final tick = ref.read(tickProvider);
+
+    // ✅ 用 `watch` 来监听变化。
+    // 这不会成为应用的性能瓶颈，不要过度优化。
+    final tick = ref.watch(tickProvider);
+
+    // ✅ 用 `select` 只监听你关心的那部分状态
+    final isEven = ref.watch(
+      tickProvider.select((tick) => tick.isEven),
+    );
+
+    ...
+  },
+);
+```
+:::
+
+
+<!---
+### Listening to life-cycle events
+-->
+### 监听生命周期事件 {#listening-to-life-cycle-events}
+
+<!---
+A provider-specific feature of [Ref] is the ability to listen to life-cycle events.
+These events are similar to the `initState`, `dispose`, and other life-cycle methods in Flutter widgets.
+-->
+[Ref] 有一个提供者程序专属的功能：监听生命周期事件。
+这些事件类似于 Flutter widget 中的 `initState`、`dispose` 等生命周期方法。
+
+<!---
+Life-cycles listeners are registered using an "addListener" style API.
+Listeners are methods with a name that starts with `on`, such as [onDispose] or [onCancel].
+-->
+生命周期监听器通过“addListener”风格的 API 注册。
+这些方法的名字都以 `on` 开头，例如 [onDispose] 或 [onCancel]。
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  int counter(Ref ref) {
+    ref.onDispose(() {
+      // 提供者程序被释放时会调用这里
+      print('Counter provider is being disposed');
+    });
+    
+    return 0;
+  }
+  `}
+  raw={`
+  final counterProvider = Provider<int>((ref) {
+    ref.onDispose(() {
+      // 提供者程序被释放时会调用这里
+      print('Counter provider is being disposed');
+    });
+    
+    return 0;
+  });
+  `}
+/>
+
+
+:::tip
+
+<!---
+You do not need to "unregister" these listeners.  
+Riverpod automatically cleans them up when the provider is reset.
+-->
+你不需要“注销”这些监听器。  
+提供者程序被重置时，Riverpod 会自动清理它们。
+
+<!---
+Although if you wish to unregister them manually, you can do so by using the return
+value of the listener method.
+-->
+不过如果你想手动注销，可以使用注册方法的返回值。
+
+```dart
+final unregister = ref.onDispose(() {
+  print('This will never be called');
+});
+
+// 这会注销 `onDispose` 监听器
+unregister();
+```
+:::
+
+[Ref]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref-class.html
+[Ref.watch]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/watch.html
+[Ref.listen]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/listen.html
+[Ref.invalidate]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/invalidate.html
+[Ref.refresh]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/refresh.html
+[Ref.read]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/read.html
+[WidgetRef.listen]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/WidgetRef/listen.html
+[WidgetRef.listenManual]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/WidgetRef/listenManual.html
+[WidgetRef]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/WidgetRef-class.html
+[onDispose]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onDispose.html
+[onCancel]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onCancel.html
+[select]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderListenableSelect/select.html
+[ProviderSubscription]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderSubscription-class.html

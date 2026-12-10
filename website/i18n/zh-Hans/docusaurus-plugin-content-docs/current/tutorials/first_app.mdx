@@ -1,0 +1,755 @@
+---
+title: 你的第一个 Riverpod 应用
+version: 2
+description: "在本教程中，我们将使用 Riverpod 构建一个随机笑话生成器应用："
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { AutoSnippet } from "/src/components/CodeSnippet";
+import { Link } from "/src/components/Link";
+import { DartPad } from "/src/components/DartPad";
+
+<!---
+In this tutorial, we will build a random joke generator app using Riverpod:
+-->
+在本教程中，我们将使用 Riverpod 构建一个随机笑话生成器应用：
+
+<DartPad id="6bf918e3fc97a40b53d1ea80fd937146" />
+
+<!---
+## Key points
+- Learn to install Riverpod
+- Create your first provider to make a network request
+- Use [Consumer] to display the data
+- Handle [AsyncValue] to display loading and error states
+-->
+## 要点 {#key-points}
+- 学习如何安装 Riverpod
+- 创建你的第一个提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>来发起网络请求
+- 使用 [Consumer] 显示数据
+- 处理 [AsyncValue] 以显示加载和错误状态
+
+<!---
+## Setting up the project
+-->
+## 搭建项目 {#setting-up-the-project}
+
+<!---
+### Creating a Flutter project
+-->
+### 创建 Flutter 项目 {#creating-a-flutter-project}
+
+<!---
+To start, let's create a new Flutter project:
+-->
+首先，创建一个新的 Flutter 项目：
+
+```sh
+flutter create first_app
+```
+
+<!---
+Then, open the project in your favorite editor.
+-->
+然后，用你喜欢的编辑器打开这个项目。
+
+<!---
+### Creating a mocked UI
+-->
+### 创建模拟 UI {#creating-a-mocked-ui}
+
+<!---
+Before we start to write any form of logic, let's create the UI of our app.
+Instead of using a real API, we will start with static data.
+-->
+在编写任何逻辑之前，我们先来创建应用的 UI。
+我们暂时不调用真实的 API，而是先使用静态数据。
+
+<!---
+Let's create a new file called `home.dart` in the `lib` directory of our project.
+In it, you can paste the following code:
+-->
+在项目的 `lib` 目录下新建一个名为 `home.dart` 的文件，
+并粘贴以下代码：
+
+<AutoSnippet
+  title="lib/home.dart"
+  raw={`
+  import 'package:material_ui/material_ui.dart';
+  
+  class HomeView extends StatelessWidget {
+    const HomeView({super.key});
+  
+    @override
+    Widget build(BuildContext context) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Random Joke Generator')),
+        body: SizedBox.expand(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const SelectableText(
+                'What kind of bagel can fly?\\n\\n'
+                'A plain bagel.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 24),
+              ),
+  
+              Positioned(
+                bottom: 20,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  child: const Text('Get another joke'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  }
+`}
+/>
+
+<!---
+Then, we can update our `main.dart` file to use this new `HomeView` widget:
+-->
+接着，更新 `main.dart` 文件，使用这个新的 `HomeView` widget：
+
+<AutoSnippet
+  title="lib/main.dart"
+  raw={`
+  import 'package:material_ui/material_ui.dart';
+  
+  import 'home.dart';
+  
+  void main() {
+    runApp(const MyApp());
+  }
+  
+  class MyApp extends StatelessWidget {
+    const MyApp({super.key});
+  
+    @override
+    Widget build(BuildContext context) {
+      return const MaterialApp(home: HomeView());
+    }
+  }
+`}
+/>
+
+<!---
+If you run the app now, you should see the following:
+-->
+现在运行应用，你应该会看到如下界面：
+
+<!---
+![Mocked UI](/img/tutorials/first_app/mocked_ui.png)
+-->
+![模拟 UI](/img/tutorials/first_app/mocked_ui.png)
+
+<!---
+### Adding Riverpod to the project
+-->
+### 将 Riverpod 添加到项目中 {#adding-riverpod-to-the-project}
+
+<!---
+After creating the project, we need to add Riverpod as a dependency.
+-->
+创建好项目后，我们需要把 Riverpod 添加为依赖。
+
+<!---
+We will be using Riverpod and Flutter, so we will install the [flutter_riverpod] package.  
+Similarly, we will be performing network requests using the [Dio] package, so we will install that as well.
+-->
+我们会同时使用 Riverpod 和 Flutter，所以要安装 [flutter_riverpod] 包。  
+同样，我们会使用 [Dio] 包发起网络请求，所以也要安装它。
+
+<!---
+You can do so by typing the following command in your terminal:
+-->
+在终端中输入以下命令即可：
+
+```sh
+flutter pub add flutter_riverpod dio
+```
+
+<!---
+This will add the latest version of Riverpod to your project, along with Dio.
+-->
+这会把最新版本的 Riverpod 和 Dio 添加到项目中。
+
+<!---
+### (Optional) Adding riverpod_lint
+-->
+### （可选）添加 riverpod_lint {#optional-adding-riverpod_lint}
+
+<!---
+To help you write better Riverpod code, you can install the [riverpod_lint] package.  
+This package provides a set of refactors to more easily write Riverpod code, as well as a set of lints to help you avoid common mistakes.
+-->
+为了帮助你写出更好的 Riverpod 代码，可以安装 [riverpod_lint] 包。  
+这个包提供了一系列重构操作，让编写 Riverpod 代码更轻松；还提供了一系列 lint，帮助你避免常见错误。
+
+<!---
+Riverpod_lint is implemented using [analysis_server_plugin]. As such, it is installed through `analysis_options.yaml`
+-->
+`riverpod_lint` 基于 [analysis_server_plugin] 实现，因此需要通过 `analysis_options.yaml` 安装。
+
+<!---
+Long story short, create an `analysis_options.yaml` next to your `pubspec.yaml` and add:
+-->
+简而言之，在 `pubspec.yaml` 旁边创建一个 `analysis_options.yaml` 文件，并添加：
+
+```yaml title="analysis_options.yaml"
+plugins:
+  riverpod_lint: <latest version from https://pub.dev/packages/riverpod_lint>
+```
+
+<!---
+### Adding ProviderScope in our main function
+-->
+### 在 main 函数中添加 ProviderScope {#adding-providerscope-in-our-main-function}
+
+<!---
+For Riverpod to work, we need to update our `main` function to include a [ProviderScope].  
+You can learn about those objects in the <Link documentID="concepts2/containers" /> section.
+-->
+要让 Riverpod 正常工作，我们需要更新 `main` 函数，加入一个 [ProviderScope]。  
+你可以在 <Link documentID="concepts2/containers" /> 一节中了解这类对象。
+
+<!---
+Here's the updated `main` function:
+-->
+更新后的 `main` 函数如下：
+
+<AutoSnippet
+  title="lib/main.dart"
+  raw={`
+void main() {
+  runApp(
+    // 在应用外层添加 ProviderScope
+    // highlight-next-line
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
+}
+  `}
+/>
+
+<!---
+## Creating a model class
+-->
+## 创建模型类 {#creating-a-model-class}
+
+<!---
+In this tutorial, we will fetch data from a [Random Joke generator](https://official-joke-api.appspot.com/random_joke) API.
+-->
+在本教程中，我们将从一个[随机笑话生成器](https://official-joke-api.appspot.com/random_joke) API 获取数据。
+
+<!---
+This API returns a JSON object that looks like this:
+-->
+这个 API 返回的 JSON 对象如下所示：
+
+```json
+{
+  "type": "general",
+  "setup": "Why did the scarecrow win an award?",
+  "punchline": "Because he was outstanding in his field.",
+  "id": 333
+}
+```
+
+<!---
+To represent this data in our app, we will create a model class called `Joke`.  
+-->
+为了在应用中表示这些数据，我们将创建一个名为 `Joke` 的模型类。  
+
+<!---
+For this, let's create a new file called `joke.dart` in the `lib` directory of our project.
+Here's how the `Joke` class looks like:
+-->
+为此，在项目的 `lib` 目录下新建一个名为 `joke.dart` 的文件。
+`Joke` 类的代码如下：
+
+<AutoSnippet
+  title="lib/joke.dart"
+  raw={`
+class Joke {
+  Joke({
+    required this.type,
+    required this.setup,
+    required this.punchline,
+    required this.id,
+  });
+  
+  factory Joke.fromJson(Map<String, Object?> json) {
+    return Joke(
+      type: json['type']! as String,
+      setup: json['setup']! as String,
+      punchline: json['punchline']! as String,
+      id: json['id']! as int,
+    );
+  }
+  
+  final String type;
+  final String setup;
+  final String punchline;
+  final int id;
+}
+  `}
+/>
+
+<!---
+Notice the `fromJson` factory constructor.  
+Since our API returns a JSON object, we need a way to convert JSON data into our `Joke` class.
+This constructor takes a `Map<String, Object?>` and returns a `Joke` instance.
+-->
+注意其中的 `fromJson` 工厂构造函数。  
+由于 API 返回的是 JSON 对象，我们需要一种方式把 JSON 数据转换成 `Joke` 对象。
+这个构造函数接收一个 `Map<String, Object?>`，并返回一个 `Joke` 实例。
+
+<!---
+## Writing a function that calls the API.
+-->
+## 编写调用 API 的函数 {#writing-a-function-that-calls-the-api}
+
+<!---
+Now that we have our model class, we can write a function that fetches the data from the API.
+We will use the [Dio] package here, because it naturally throws if a request fails, which is convenient for our use case.
+But you can use any HTTP client you prefer.
+-->
+有了模型类之后，就可以编写一个从 API 获取数据的函数了。
+这里我们使用 [Dio] 包，因为请求失败时它会直接抛出异常，这对我们的场景很方便。
+当然，你也可以使用任何自己喜欢的 HTTP 客户端。
+
+<!---
+We can place that logic in the `joke.dart` file we just created,
+as this logic is closely related to the `Joke` class.
+-->
+这段逻辑与 `Joke` 类密切相关，所以可以放在刚刚创建的 `joke.dart` 文件中。
+
+<AutoSnippet
+  title="lib/joke.dart"
+  raw={`
+  final dio = Dio();
+  
+  Future<Joke> fetchRandomJoke() async {
+    // 从公共 API 获取一个随机笑话
+    final response = await dio.get<Map<String, Object?>>(
+      'https://official-joke-api.appspot.com/random_joke',
+    );
+  
+    return Joke.fromJson(response.data!);
+  }
+  `}
+/>
+
+:::info
+
+<!---
+Notice how we did not catch any error from the API call.  
+This is on purpose. Riverpod will handle errors for us, so we don't need to do it manually.
+-->
+注意，我们并没有捕获 API 调用中的任何错误。  
+这是有意为之：Riverpod 会替我们处理错误，所以不需要手动处理。
+:::
+
+<!---
+## Creating a provider that fetches the data
+-->
+## 创建获取数据的提供者程序 {#creating-a-provider-that-fetches-the-data}
+
+<!---
+Now that we have a function to query the API, we can create a "provider" responsible for
+caching the result of that API.  
+See <Link documentID="concepts2/providers" /> for more information about them.
+-->
+有了查询 API 的函数之后，我们就可以创建一个“提供者程序”，负责缓存这个 API 的结果。  
+关于提供者程序的更多信息，请参见 <Link documentID="concepts2/providers" />。
+
+<!---
+Since our `fetchRandomJoke` function returns a `Future<Joke>`, we will use [FutureProvider].
+We can place the provider in the same `joke.dart` file, as it is also related to the `Joke` class.
+-->
+由于 `fetchRandomJoke` 函数返回的是 `Future<Joke>`，我们将使用 [FutureProvider]。
+这个提供者程序同样与 `Joke` 类相关，因此也可以放在 `joke.dart` 文件中。
+
+<!---
+By doing this, the execution of `fetchRandomJoke` will be cached, and regardless of how
+many times we access to the value, the network request will only be performed once.
+-->
+这样一来，`fetchRandomJoke` 的执行结果就会被缓存，无论我们访问这个值多少次，
+网络请求都只会执行一次。
+
+<AutoSnippet
+  title="lib/joke.dart"
+  raw={`
+  final randomJokeProvider = FutureProvider<Joke>((ref) async {
+    // 使用 fetchRandomJoke 函数获取一个随机笑话
+    return fetchRandomJoke();
+  });
+  `}
+/>
+
+:::info
+
+<!---
+The separation between our `fetchRandomJoke` function and the `randomJokeProvider` is not mandatory.  
+You can directly write the content of `fetchRandomJoke` inside the provider if you prefer:
+-->
+把 `fetchRandomJoke` 函数和 `randomJokeProvider` 分开并不是必须的。  
+如果你愿意，也可以直接把 `fetchRandomJoke` 的内容写在提供者程序里：
+
+```dart name=random_joke_provider
+final randomJokeProvider = FutureProvider<Joke>((ref) async {
+  final response = await dio.get<Map<String, Object?>>(
+    'https://official-joke-api.appspot.com/random_joke',
+  );
+
+  return Joke.fromJson(response.data!);
+});
+```
+:::
+
+<!---
+## Displaying the data in the UI
+-->
+## 在 UI 中显示数据 {#displaying-the-data-in-the-ui}
+
+<!---
+### Wrapping our UI in a Consumer
+-->
+### 用 Consumer 包裹 UI {#wrapping-our-ui-in-a-consumer}
+
+<!---
+Now that we have a provider, it is time to update our `HomeView` widget to dynamically load data.
+-->
+有了提供者程序，现在该更新 `HomeView` widget，让它动态加载数据了。
+
+<!---
+To do so, we will need another feature of Riverpod: the [Consumer] widget.  
+This widget allows us to read the value of a provider and rebuild the UI when the value changes.
+It is used in a manner that is reminiscent of widgets such like [StreamBuilder].
+-->
+为此，我们需要 Riverpod 的另一个功能：[Consumer] widget。  
+这个 widget 让我们可以读取提供者程序的值，并在值发生变化时重建 UI。
+它的用法与 [StreamBuilder] 之类的 widget 很相似。
+
+<!---
+Specifically, we will want to encapsulate the `Stack` in a `Consumer` widget.  
+If you have installed [riverpod_lint] in the earlier step, you can use one of the built-in refactors:
+-->
+具体来说，我们要把 `Stack` 包裹在一个 `Consumer` widget 中。  
+如果你在前面的步骤中安装了 [riverpod_lint]，可以直接使用它内置的重构操作：
+
+<!---
+![Wrap in Consumer refactor in action](/img/tutorials/first_app/wrap_in_consumer.gif)
+-->
+![“Wrap in Consumer”重构操作演示](/img/tutorials/first_app/wrap_in_consumer.gif)
+
+<!---
+The updated `home.dart` code should look like this:
+-->
+更新后的 `home.dart` 代码应该如下所示：
+
+<AutoSnippet
+  title="lib/home.dart"
+  raw={`
+  import 'package:material_ui/material_ui.dart';
+  import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
+  class HomeView extends StatelessWidget {
+    const HomeView({super.key});
+  
+    @override
+    Widget build(BuildContext context) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Random Joke Generator')),
+        body: SizedBox.expand(
+          // highlight-next-line
+          child: Consumer(
+            // highlight-next-line
+            builder: (context, ref, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  const SelectableText(
+                    'What kind of bagel can fly?\\n\\n'
+                    'A plain bagel.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 24),
+                  ),
+  
+                  Positioned(
+                    bottom: 20,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      child: const Text('Get another joke'),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    }
+  }
+  `}
+/>
+
+<!---
+### Obtaining our joke and listening to its changes
+-->
+### 获取笑话并监听其变化 {#obtaining-our-joke-and-listening-to-its-changes}
+
+<!---
+Now that we have a `Consumer`, we can use its `ref` parameter to read our provider.  
+Using this object, we can call `ref.watch(randomJokeProvider)` to obtain the current value of the provider.
+But there are other ways to interact with providers! See <Link documentID="concepts2/refs" /> for more information.
+-->
+有了 `Consumer` 之后，就可以用它的 `ref` 参数来读取提供者程序。  
+通过这个对象，我们可以调用 `ref.watch(randomJokeProvider)` 获取提供者程序的当前值。
+不过与提供者程序交互的方式还有很多！更多信息请参见 <Link documentID="concepts2/refs" />。
+
+<!---
+Our updated `Consumer` should look like this:
+-->
+更新后的 `Consumer` 应该如下所示：
+
+```dart
+Consumer(
+  builder: (context, ref, child) {
+    // highlight-next-line
+    final randomJoke = ref.watch(randomJokeProvider);
+    // ...
+    return Stack(/* ... */);
+  },
+)
+```
+
+<!---
+With this line, Riverpod will automatically fetch the joke from our API and cache the result.
+We can now use the `randomJoke` variable to display the joke in our UI.
+-->
+有了这行代码，Riverpod 就会自动从 API 获取笑话并缓存结果。
+现在我们可以使用 `randomJoke` 变量在 UI 中显示笑话了。
+
+<!---
+### Handling loading and error states
+-->
+### 处理加载和错误状态 {#handling-loading-and-error-states}
+
+<!---
+The `randomJoke` variable we created earlier is not of type `Joke`, but rather of type `AsyncValue<Joke>`.  
+[AsyncValue] is a Riverpod type that represents the state of an asynchronous operation, such as a network request.
+It includes information about loading, success, and error states. `AsyncValue` is in many ways similar to the `AsyncSnapshot` type used in [StreamBuilder].
+-->
+前面创建的 `randomJoke` 变量的类型并不是 `Joke`，而是 `AsyncValue<Joke>`。  
+[AsyncValue] 是 Riverpod 中的一个类型，用来表示异步操作（例如网络请求）的状态，
+其中包含加载中、成功和错误这几种状态的信息。`AsyncValue` 在很多方面都与 [StreamBuilder] 中使用的 `AsyncSnapshot` 类型相似。
+
+<!---
+A convenient way to handle the different states is to use Dart's `switch` feature. It is similar to an
+`if`/`else if` chain, but tailored for handling conditions on one specific object.
+-->
+处理这些不同状态的一种便捷方式是使用 Dart 的 `switch` 特性。它类似于
+`if`/`else if` 链，但专门用来对同一个对象做多分支判断。
+
+<!---
+A common way to use it when combined with `AsyncValue` is as follows:
+-->
+与 `AsyncValue` 结合使用时，常见的写法如下：
+
+```dart
+switch (asyncValue) {
+  // 如果 `value` 不为 null，说明我们已经拿到了数据。
+  case AsyncValue(:final value?):
+    return Text(value);
+  // 如果 `error` 不为 null，说明操作失败了。
+  case AsyncValue(error: != null):
+    return Text('Error: ${asyncValue.error}');
+  // 既不是数据状态也不是错误状态，那就是加载状态。
+  case AsyncValue():
+    return const CircularProgressIndicator();
+}
+```
+
+:::caution
+
+<!---
+The order of operation matters!  
+If using the syntax used above, it is important to check for values 
+_before_ checking for errors and to handle the loading state last.
+-->
+判断的顺序很重要！  
+如果使用上面的语法，必须*先*检查值、再检查错误，最后才处理加载状态。
+
+<!---
+If using a different order, you may see incorrect behavior, such as
+showing a progress indicator when the request has already completed.
+-->
+如果顺序不同，你可能会看到错误的行为，例如请求已经完成了，却仍然显示进度指示器。
+:::
+
+
+<!---
+We can now update our `Stack` to display the joke, loading indicator, or error message based on the state of `randomJoke`:
+-->
+现在可以更新 `Stack`，根据 `randomJoke` 的状态显示笑话、加载指示器或错误信息：
+
+<AutoSnippet
+  raw={`
+  return Stack(
+    alignment: Alignment.center,
+    children: [
+      switch (randomJoke) {
+        // 请求成功完成时，显示笑话。
+        AsyncValue(:final value?) => SelectableText(
+          '$\{value.setup}\\n\\n$\{value.punchline}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 24),
+        ),
+        // 出错时，显示一条简单的错误信息。
+        AsyncValue(error: != null) => const Text('Error fetching joke'),
+        // 请求加载中时，显示进度指示器。
+        AsyncValue() => const CircularProgressIndicator(),
+      },
+  
+      // <按钮的代码保持不变>
+    ],
+  );
+`}
+/>
+
+<!---
+At this stage, our application is connected to internet and a random joke is displayed when the app is launched!
+-->
+到这一步，我们的应用已经接入网络，启动时就会显示一个随机笑话！
+
+<!---
+### Connecting the "Get another joke" button
+-->
+### 接通“Get another joke”按钮 {#connecting-the-get-another-joke-button}
+
+<!---
+Currently, we display a random joke when the app is launched, but clicking on the
+button does nothing. Let's update the button to fetch a new joke when clicked.
+-->
+目前，应用启动时会显示一个随机笑话，但点击按钮没有任何反应。
+我们来更新按钮，让它在点击时获取一个新笑话。
+
+<!---
+We _could_ use a pattern similar to [ChangeNotifier] and manually handle the state.  
+Riverpod supports such patterns, but it is not necessary here.
+-->
+我们*可以*用类似 [ChangeNotifier] 的模式来手动管理状态。  
+Riverpod 也支持这类模式，但在这里并没有必要。
+
+<!---
+Instead, we can tell Riverpod to re-execute the logic of our provider when the button is clicked.
+This can be done by using [Ref.invalidate] like so:
+-->
+我们可以换个做法：让 Riverpod 在点击按钮时重新执行提供者程序的逻辑。
+像下面这样使用 [Ref.invalidate] 即可：
+
+```dart
+ElevatedButton(
+  // highlight-next-line
+  onPressed: () => ref.invalidate(randomJokeProvider),
+  child: const Text('Get another joke'),
+)
+```
+
+<!---
+That is all we need to do!  
+When the button is clicked, Riverpod will re-execute the logic of `randomJokeProvider`, which will
+fetch a new joke from the API and update the UI accordingly.
+-->
+只需要这样就行了！  
+点击按钮时，Riverpod 会重新执行 `randomJokeProvider` 的逻辑，
+从 API 获取一个新笑话，并相应地更新 UI。
+
+<!---
+### Adding a `LinearProgressIndicator` when a new joke is being fetched
+-->
+### 获取新笑话时显示 `LinearProgressIndicator` {#adding-a-linearprogressindicator-when-a-new-joke-is-being-fetched}
+
+<!---
+You may have noticed that when clicking on the "Get another joke" button, the app does not show any loading indicator.
+-->
+你可能已经注意到，点击“Get another joke”按钮时，应用并没有显示任何加载指示器。
+
+<!---
+This is because when we call [Ref.invalidate], the existing cache is not destroyed.
+Instead, while the new joke is being fetched, we retain information about the previous joke.
+This allows us to display the previous joke while the new one is being fetched.
+-->
+这是因为调用 [Ref.invalidate] 时，现有的缓存并不会被销毁。
+在获取新笑话的过程中，我们仍然保留着上一个笑话的信息。
+这样就可以在获取新笑话的同时继续显示上一个笑话。
+
+<!---
+However, UIs may want to handle those cases and show both a loading indicator and the previous joke.
+A [LinearProgressIndicator] is a common way to do so. To add this indicator, we can check
+[AsyncValue.isRefreshing]. This flag is `true` when old data is available and a new request is being made.
+-->
+不过，我们可能希望处理这种情况：在显示上一个笑话的同时，也显示一个加载指示器。
+[LinearProgressIndicator] 是常见的做法。要添加这个指示器，可以检查
+[AsyncValue.isRefreshing]。当旧数据可用、同时正在发起新请求时，这个标志为 `true`。
+
+<!---
+Our updated `Stack` should look like this:
+-->
+更新后的 `Stack` 应该如下所示：
+
+```dart
+return Stack(
+  alignment: Alignment.center,
+  children: [
+    // 在第二次请求期间，显示一个特殊的加载指示器
+    // highlight-next-line
+    if (randomJoke.isRefreshing)
+      const Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: LinearProgressIndicator(),
+      ),
+
+    // 像之前一样显示数据和按钮
+  ],
+);
+```
+
+<!---
+That's all!  
+We now have a fully functional random joke generator app that fetches jokes from an API and displays them in the UI.  
+And we have handled all edge-cases, such as loading and error states.
+-->
+大功告成！  
+现在我们有了一个功能完整的随机笑话生成器应用，它会从 API 获取笑话并显示在 UI 中。  
+而且我们还处理了所有边界情况，比如加载状态和错误状态。
+
+<!---
+Notice how we never had to write a `try/catch` or write code such as `isLoading = true/false`.
+-->
+注意，整个过程中我们从来不需要写 `try/catch`，也不需要写 `isLoading = true/false` 之类的代码。
+
+[ProviderScope]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/ProviderScope-class.html
+[flutter_riverpod]: https://pub.dev/packages/flutter_riverpod
+[FutureProvider]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/FutureProvider-class.html
+[Dio]: https://pub.dev/packages/dio
+[Consumer]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/Consumer-class.html
+[AsyncValue]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/AsyncValue-class.html
+[StreamBuilder]: https://api.flutter.dev/flutter/widgets/StreamBuilder-class.html
+[ChangeNotifier]: https://api.flutter.dev/flutter/package-listen_listen/ChangeNotifier-class.html
+[Ref.invalidate]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/Ref/invalidate.html
+[LinearProgressIndicator]: https://api.flutter.dev/flutter/material/LinearProgressIndicator-class.html
+[AsyncValue.isRefreshing]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/AsyncValueExtensions/isRefreshing.html
+[riverpod_lint]: https://pub.dev/packages/riverpod_lint
+[ProviderScope]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/ProviderScope-class.html
+[analysis_server_plugin]: https://pub.dev/packages/analysis_server_plugin
