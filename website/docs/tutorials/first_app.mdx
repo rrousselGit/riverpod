@@ -165,6 +165,8 @@ Here's the updated `main` function:
 <AutoSnippet
   title="lib/main.dart"
   raw={`
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 void main() {
   runApp(
     // Add ProviderScope above your app
@@ -238,10 +240,14 @@ But you can use any HTTP client you prefer.
 
 We can place that logic in the `joke.dart` file we just created,
 as this logic is closely related to the `Joke` class.
+Add the `dio` import at the top of `joke.dart` (Dart requires imports to come before
+any declaration), then add the rest below the `Joke` class.
 
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:dio/dio.dart';
+
   final dio = Dio();
   
   Future<Joke> fetchRandomJoke() async {
@@ -271,10 +277,13 @@ We can place the provider in the same `joke.dart` file, as it is also related to
 
 By doing this, the execution of `fetchRandomJoke` will be cached, and regardless of how
 many times we access to the value, the network request will only be performed once.
+As before, add the import at the top of `joke.dart` and the provider below the existing code.
 
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:flutter_riverpod/flutter_riverpod.dart';
+
   final randomJokeProvider = FutureProvider<Joke>((ref) async {
     // Using the fetchRandomJoke function to get a random joke
     return fetchRandomJoke();
@@ -319,6 +328,8 @@ The updated `home.dart` code should look like this:
   raw={`
   import 'package:material_ui/material_ui.dart';
   import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
+  import 'joke.dart';
   
   class HomeView extends StatelessWidget {
     const HomeView({super.key});
