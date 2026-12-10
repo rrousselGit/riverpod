@@ -21,8 +21,11 @@ class UnsupportedProviderValue extends AnalysisRule {
 
   static const code = LintCode(
     'unsupported_provider_value',
-    'The value returned by the provider is not supported.',
-    correctionMessage: 'Try wrapping the value in a Future or Stream.',
+    'The riverpod_generator package does not support {0} values.',
+    correctionMessage:
+        'If using {0} even though riverpod_generator does not support it, '
+        'you can wrap the type in "Raw" to silence the warning. '
+        'For example by returning Raw<{0}>.',
     severity: DiagnosticSeverity.WARNING,
   );
 

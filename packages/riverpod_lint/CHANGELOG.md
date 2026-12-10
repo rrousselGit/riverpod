@@ -1,3 +1,7 @@
+## Unreleased patch
+
+- Fixed `unsupported_provider_value` never reporting anything.
+
 ## 3.2.0 - 2026-11-06
 
 - Updated widget assists to recognize imports from `material_ui` and

@@ -17,7 +17,7 @@ void main() {
       // But the provider will not be disposed unless "subscription" is disposed.
       // {@endtemplate}
       subscription.read(),
-      'Some value',
+      'Hello world',
     );
     /* SNIPPET END */
   });

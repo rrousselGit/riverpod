@@ -42,4 +42,4 @@ final class ExampleProvider
   }
 }
 
-String _$exampleHash() => r'47fbbb04e2e5aef4d37c361939a7df40ef05e851';
+String _$exampleHash() => r'bd17f7197f1faf31f06e97525f1800a1315f7b97';

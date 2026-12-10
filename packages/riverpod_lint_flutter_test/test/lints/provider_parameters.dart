@@ -66,8 +66,8 @@ final dep = Provider((ref) {
       TripleGoodTypeId(NestedGoodTypeId(GoodTypeId(ClassThatOverridesEqual()))),
     ),
   );
-  // ignore: riverpod_lint/provider_parameters
   ref.watch(
+    // ignore: riverpod_lint/provider_parameters
     legacy(TripleBadTypeId(NestedBadTypeId(BadTypeId(NoEqualsClass())))),
   );
 
