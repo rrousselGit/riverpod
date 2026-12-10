@@ -7,10 +7,12 @@
 # Globs of the files whose snippets are never extracted: the changelogs,
 # whose snippets are about past versions, the tests, whose doc comments are
 # not docs of the packages, the translations of the docs, which may be out of
-# date, and the extraction itself.
+# date, the extraction itself, and the fork of dart_mutant, whose snippets are
+# kept as its upstream writes them.
 ignored:
   - "**/CHANGELOG.md"
   - "**/test/**"
+  - tools/dart_mutant/**
   - tools/doc_snippets/**
   - website/i18n/**
 
