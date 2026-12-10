@@ -5114,7 +5114,7 @@ void main() {
           return C();
         });
 
-        final perm = Permutations(3, [a, b, c]);
+        final perm = Permutations(take: 3, items: [a, b, c]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
@@ -5145,7 +5145,7 @@ void main() {
           return D();
         });
 
-        final perm = Permutations(4, [a, b, c, d]);
+        final perm = Permutations(take: 4, items: [a, b, c, d]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
@@ -5197,7 +5197,7 @@ void main() {
 
         final parent = ProviderContainer.test();
 
-        final perm = Permutations(2, [b, c]);
+        final perm = Permutations(take: 2, items: [b, c]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test(
             parent: parent,
@@ -5249,7 +5249,7 @@ void main() {
           return G();
         });
 
-        final perm = Permutations(7, [a, b, c, d, e, f, g]);
+        final perm = Permutations(take: 7, items: [a, b, c, d, e, f, g]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
@@ -5294,7 +5294,7 @@ void main() {
           return D();
         });
 
-        final perm = Permutations(4, [a, b, c, d]);
+        final perm = Permutations(take: 4, items: [a, b, c, d]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
@@ -5327,7 +5327,7 @@ void main() {
           return D();
         });
 
-        final perm = Permutations(4, [a, b, c, d]);
+        final perm = Permutations(take: 4, items: [a, b, c, d]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
@@ -5365,7 +5365,7 @@ void main() {
           return E();
         });
 
-        final perm = Permutations(5, [a, b, c, d, e]);
+        final perm = Permutations(take: 5, items: [a, b, c, d, e]);
         for (final permutation in perm()) {
           final container = ProviderContainer.test();
           permutation.forEach(container.read);
