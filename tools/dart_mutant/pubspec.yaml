@@ -4,6 +4,9 @@ description: >-
   tree and from resolved types, and the ones that cannot compile are found
   before a test is run.
 version: 0.2.1
+# A copy of dart_mutant 0.2.1, kept in this repository so that it can get
+# mutators of our own. scripts/mutation.sh runs it.
+publish_to: none
 repository: https://github.com/t09tanaka/dart_mutant
 issue_tracker: https://github.com/t09tanaka/dart_mutant/issues
 topics:
@@ -21,6 +24,8 @@ environment:
   # The lower bound of analyzer 14.5.
   sdk: ^3.11.0
 
+resolution: workspace
+
 executables:
   dart_mutant:
 
@@ -36,7 +41,3 @@ dependencies:
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.27.0
-  # The gates of this package itself (test-gates.json). Only its `check`,
-  # `test`, `selfcheck` and `mutation-result` are used: the mutation test is
-  # run by this package.
-  test_gates: ^0.1.0

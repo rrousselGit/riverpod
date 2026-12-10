@@ -20,10 +20,12 @@
 
 # Globs of the files that are not checked at all: the fixtures of the lint
 # tests, which ignore lints on purpose, the snippets of the docs, whose
-# TODOs are for readers, and this file, whose TODOs are examples.
+# TODOs are for readers, this file, whose TODOs are examples, and the fork of
+# dart_mutant, which is kept as it is where it comes from.
 ignored:
   - baselines/issues.yaml
   - packages/riverpod_lint_flutter_test/**
+  - tools/dart_mutant/**
   - website/**
 
 # For each check, how many comments without an issue link each file had when
