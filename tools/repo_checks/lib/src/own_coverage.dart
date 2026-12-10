@@ -15,7 +15,11 @@ Coverage parseVmCoverage(String json, Map<String, String> packages) {
   final decoded = jsonDecode(json) as Map<String, Object?>;
   final result = <String, Map<int, int>>{};
   // A test file whose tests all skip writes `{}`.
-  final entries = decoded['coverage'] as List<Object?>? ?? const [];
+  if (decoded.isEmpty) return result;
+  final entries = switch (decoded['coverage']) {
+    final List<Object?> entries => entries,
+    _ => throw FormatException('No coverage in $json'),
+  };
   for (final entry in entries) {
     if (entry case {
       'source': final String source,

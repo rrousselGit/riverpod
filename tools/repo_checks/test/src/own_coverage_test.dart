@@ -57,6 +57,17 @@ void main() {
       expect(parseVmCoverage('{}', {'a': '/a/lib'}), isEmpty);
     });
 
+    test('rejects reports without coverage', () {
+      expect(
+        () => parseVmCoverage('{"type":"CodeCoverage"}', {'a': '/a/lib'}),
+        throwsFormatException,
+      );
+      expect(
+        () => parseVmCoverage('{"coverage":null}', {'a': '/a/lib'}),
+        throwsFormatException,
+      );
+    });
+
     test('rejects malformed entries', () {
       expect(
         () => parseVmCoverage(
