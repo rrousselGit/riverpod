@@ -13,8 +13,11 @@
 #
 # Exempt are example packages (see is_example), vendored packages (see
 # is_vendored), whose tests are those of their upstream, packages tested in
-# a browser (no coverage is collected there), tests, generated files, and
-# files with only directives (export/import/library/part).
+# a browser (no coverage is collected there), tests, generated files,
+# files with only directives (export/import/library/part), and files tested
+# from another package, such as the lints of riverpod_lint, tested through the
+# fixtures of riverpod_lint_flutter_test (see test_files_for): the coverage of
+# PACKAGE does not include those tests.
 #
 # Usage: scripts/covered.sh [--base REF] PACKAGE...
 #   --base REF  Ref to compare against (default: origin/master; fetched if
@@ -70,12 +73,14 @@ for package in "$@"; do
   lines="$(changed_lines "$package")" || die "could not list the changes since $base"
   [ -n "$lines" ] || continue
 
-  # Drops generated and directives-only files, which need no coverage.
+  # Drops generated and directives-only files, which need no coverage, and
+  # files tested from another package, whose coverage this one lacks.
   kept=""
   while IFS= read -r path; do
     [ -f "$path" ] || continue
     is_generated "$path" && continue
     is_directives_only "$path" && continue
+    test_files_for "$package" "${path#"$package/lib/"}" | grep -vq "^$package/" && continue
     kept="$kept$path
 "
   done < <(cut -f 1 <<<"$lines" | sort -u)

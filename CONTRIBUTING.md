@@ -113,8 +113,9 @@ exempt, as are generated files and deleted files.
 requires. A line that only other tests run does not count, as going through
 code to test something else does not test it. Codecov reports coverage the
 same way. Lines that run no code, such as comments and declarations, are
-exempt, as are example packages, generated files and packages tested in a
-browser. Pass
+exempt, as are example packages, generated files, packages tested in a
+browser, and the lints and assists of `riverpod_lint`, which the fixtures of
+`riverpod_lint_flutter_test` test. Pass
 `--no-coverage` to skip collecting coverage, and with it this check. CI does
 not run this check (`--no-coverage-check`), as Codecov checks coverage there.
 

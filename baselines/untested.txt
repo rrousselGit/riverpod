@@ -66,6 +66,5 @@ packages/riverpod_lint/lib/main.dart
 packages/riverpod_lint/lib/src/debug.dart
 packages/riverpod_lint/lib/src/imports.dart
 packages/riverpod_lint/lib/src/node.dart
-packages/riverpod_lint/lib/src/object_utils.dart
 packages/riverpod_lint/lib/src/offsets.dart
 packages/riverpod_lint/lib/src/riverpod_custom_lint.dart
