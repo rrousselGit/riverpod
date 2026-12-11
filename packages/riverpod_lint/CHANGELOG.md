@@ -1,6 +1,8 @@
 ## Unreleased patch
 
 - Fixed `unsupported_provider_value` never reporting anything.
+- Fixed the `provider_dependencies` fix producing `@Riverpod(, dependencies: [...])`
+  on a `@Riverpod()` annotation without arguments.
 
 ## 3.2.0 - 2026-11-06
 
