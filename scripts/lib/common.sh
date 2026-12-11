@@ -131,11 +131,13 @@ is_directives_only() {
 # /, any file of which counts.
 fixtures_of() {
   case "$1:$2" in
-    packages/riverpod_lint:src/lints/*.dart)
-      local name="${2#src/lints/}"
+    # lib/src/lints/x.dart -> test/lints/x.dart, and
+    # lib/src/assists/<folder>/x.dart -> test/assists/<folder>/x.dart.
+    packages/riverpod_lint:src/lints/*.dart | packages/riverpod_lint:src/assists/*.dart)
+      local name="${2#src/}"
       name="${name%.dart}"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name.dart"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name/"
+      echo "packages/riverpod_lint_flutter_test/test/$name.dart"
+      echo "packages/riverpod_lint_flutter_test/test/$name/"
       ;;
   esac
 }
