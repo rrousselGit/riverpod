@@ -75,6 +75,7 @@
 // +
 // + const _constantNumber = 42;
 //
+//
 // ```
 @TestFor.convert_to_hookWidget
 @TestFor.convert_to_hookConsumerWidget
@@ -260,3 +261,28 @@ class ConsumerStatefulWithField extends ConsumerWidget {
 }
 
 const _constantNumber = 42;
+
+class StatefulWithMembers extends StatefulWidget {
+  const StatefulWithMembers({super.key, required this.field});
+
+  final int field;
+
+  void method() {}
+
+  @override
+  State<StatefulWithMembers> createState() => _StatefulWithMembersState();
+}
+
+class _StatefulWithMembersState extends State<StatefulWithMembers> {
+  void callMethod() {
+    widget.method();
+    // ignore: unnecessary_this
+    print(this.widget.field);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    callMethod();
+    return const Placeholder();
+  }
+}
