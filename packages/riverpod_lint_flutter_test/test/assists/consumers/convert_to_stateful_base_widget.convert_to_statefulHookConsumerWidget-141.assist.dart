@@ -249,3 +249,34 @@ class _ConsumerStatefulWithFieldState
     );
   }
 }
+
+// ignore: must_be_immutable
+class StatelessWithAssignedFields extends StatelessWidget {
+  StatelessWithAssignedFields({super.key, required int value})
+    : initialized = value {
+    assigned = value;
+    // ignore: unnecessary_this
+    this.assignedThroughThis = value;
+    final self = this;
+    self.assignedThroughPrefix = value;
+    incremented++;
+    ++preIncremented;
+  }
+
+  final int initialized;
+  late final int assigned;
+  late final int assignedThroughThis;
+  late final int assignedThroughPrefix;
+  int incremented = 0;
+  int preIncremented = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    print(initialized);
+    return Text('$notAssigned $lateNotAssigned');
+  }
+
+  // Not assigned by the constructor, so they belong to the state.
+  final int notAssigned = 0;
+  late final int lateNotAssigned;
+}
