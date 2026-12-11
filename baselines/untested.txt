@@ -64,7 +64,6 @@ packages/riverpod_generator/lib/src/templates/provider_variable.dart
 packages/riverpod_generator/lib/src/templates/template.dart
 packages/riverpod_lint/lib/main.dart
 packages/riverpod_lint/lib/src/assists/consumers/convert_to_stateful_base_widget.dart
-packages/riverpod_lint/lib/src/assists/consumers/convert_to_stateless_base_widget.dart
 packages/riverpod_lint/lib/src/assists/consumers/convert_to_widget_utils.dart
 packages/riverpod_lint/lib/src/debug.dart
 packages/riverpod_lint/lib/src/imports.dart
