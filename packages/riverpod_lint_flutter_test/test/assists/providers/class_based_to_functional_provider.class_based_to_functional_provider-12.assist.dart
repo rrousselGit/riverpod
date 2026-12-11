@@ -44,3 +44,9 @@ class Generic<FirstT, /* comment */ SecondT>
   @override
   int build() => 0;
 }
+
+@riverpod
+class NoReturnType extends _$NoReturnType {
+  @override
+  build() => 0;
+}
