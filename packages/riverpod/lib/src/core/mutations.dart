@@ -60,6 +60,15 @@ final class MutationTransaction {
     return sub.read();
   }
 
+  /// Invalidates [provider] while the mutation is still running.
+  void invalidate(ProviderOrFamily provider, {bool asReload = false}) {
+    assert(
+      !_closed,
+      'Cannot access MutationTransaction after the mutation has completed',
+    );
+    _container.invalidate(provider, asReload: asReload);
+  }
+
   void _close() {
     _closed = true;
     for (final sub in _subscriptions) {
