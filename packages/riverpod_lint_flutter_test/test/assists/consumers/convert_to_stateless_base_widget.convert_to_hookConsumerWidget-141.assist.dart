@@ -251,3 +251,46 @@ class _StatefulWithMembersState extends State<StatefulWithMembers> {
     return const Placeholder();
   }
 }
+
+class StatefulWithStateMembers extends StatefulWidget {
+  // Not const, as the State has a mutable field, which moves to the widget.
+  // ignore: prefer_const_constructors_in_immutables
+  StatefulWithStateMembers({super.key, required this.field});
+
+  final int field;
+
+  @override
+  State<StatefulWithStateMembers> createState() =>
+      _StatefulWithStateMembersState(0);
+}
+
+class _StatefulWithStateMembersState extends State<StatefulWithStateMembers> {
+  _StatefulWithStateMembersState(this.formal) : initialized = 1 {
+    assigned = 2;
+  }
+
+  final int formal;
+  final int initialized;
+  late final int assigned;
+  final int moved = 3;
+  int mutable = 4;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void didChangeDependencies() => super.didChangeDependencies();
+
+  int sum() => moved + mutable + widget.field;
+
+  // Empty, but not an override, so it moves.
+  @visibleForTesting
+  void onTap() {}
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(onTap: onTap, child: Text('${sum()}'));
+  }
+}
