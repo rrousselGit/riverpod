@@ -424,7 +424,7 @@ Alternatively, this can be configured on a per-provider basis by passing a `retr
 <AutoSnippet
   language="dart"
   codegen={`
-  Duration retry(int retryCount, Object error) {
+  Duration? retry(int retryCount, Object error) {
     if (error is SomeSpecificError) return null;
     if (retryCount > 5) return null;
   
@@ -1445,15 +1445,17 @@ use the original implementation of the notifier.
     }
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // 模拟 build 方法，让初始值为 42。
-            // increment 方法不受影响。
-            return 42;
-          }),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // 模拟 build 方法，让初始值为 42。
+              // increment 方法不受影响。
+              return 42;
+            }),
+          ],
+        );
+      });
     }
   `}
   
@@ -1470,15 +1472,17 @@ use the original implementation of the notifier.
     final myProvider = NotifierProvider<MyNotifier, int>(MyNotifier.new);
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          myProvider.overrideWithBuild((ref, self) {
-            // 模拟 build 方法，让初始值为 42。
-            // increment 方法不受影响。
-            return 42;
-          }),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            myProvider.overrideWithBuild((ref, self) {
+              // 模拟 build 方法，让初始值为 42。
+              // increment 方法不受影响。
+              return 42;
+            }),
+          ],
+        );
+      });
     }
   `}
 ></AutoSnippet>
@@ -1501,18 +1505,20 @@ They are finally back!
   language="dart"
   codegen={`
     @riverpod
-    Future<int> myFutureProvider() async {
+    Future<int> myFutureProvider(Ref ref) async {
       return 42;
     }
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          // 用一个值初始化提供者程序。
-          // 修改覆盖时会更新这个值。
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // 用一个值初始化提供者程序。
+            // 修改覆盖时会更新这个值。
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
     }
   `}
   
@@ -1522,13 +1528,15 @@ They are finally back!
     });
     
     void main() {
-      final container = ProviderContainer.test(
-        overrides: [
-          // 用一个值初始化提供者程序。
-          // 修改覆盖时会更新这个值。
-          myFutureProvider.overrideWithValue(AsyncValue.data(42)),
-        ],
-      );
+      test('example', () {
+        final container = ProviderContainer.test(
+          overrides: [
+            // 用一个值初始化提供者程序。
+            // 修改覆盖时会更新这个值。
+            myFutureProvider.overrideWithValue(AsyncValue.data(42)),
+          ],
+        );
+      });
     }
   `}
 ></AutoSnippet>
@@ -1812,7 +1820,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     Future<int> example(Ref ref) {
       // onDispose 等生命周期监听器会返回一个函数，
       // 用于移除该监听器。
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // 调用这个函数即可移除监听器：
       removeListener();
       
@@ -1824,7 +1832,7 @@ It is now possible to "unsubscribe" to the various life-cycles listeners:
     final exampleProvider = FutureProvider<int>((ref) {
       // onDispose 等生命周期监听器会返回一个函数，
       // 用于移除该监听器。
-      final removeListener = ref.onDispose(() => print('dispose));
+      final removeListener = ref.onDispose(() => print('dispose'));
       // 调用这个函数即可移除监听器：
       removeListener();
        
