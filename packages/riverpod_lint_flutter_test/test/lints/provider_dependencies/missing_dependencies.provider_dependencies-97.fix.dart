@@ -288,3 +288,30 @@ class _NotFoundWidgetState extends ConsumerState<ConsumerStatefulWidget> {
 /// [dep], [DepWidget], [depProvider]
 @Riverpod(dependencies: [])
 int providerWithDartDoc(Ref ref) => 0;
+
+// ignore: riverpod_lint/provider_dependencies
+@Riverpod()
+int emptyAnnotation(Ref ref) {
+  ref.watch(depProvider);
+  return 0;
+}
+
+// ignore: riverpod_lint/provider_dependencies
+@Dependencies([dep])
+class UnusedAndMissingDependencies extends ConsumerWidget {
+  const UnusedAndMissingDependencies({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(dep2Provider);
+    return const Placeholder();
+  }
+}
+
+// ignore: riverpod_lint/provider_dependencies
+class ScopesWithoutOverriding extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ProviderScope(overrides: [depProvider], child: Container());
+  }
+}
