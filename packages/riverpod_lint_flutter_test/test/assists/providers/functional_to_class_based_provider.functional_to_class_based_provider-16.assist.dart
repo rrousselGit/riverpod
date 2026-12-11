@@ -17,6 +17,7 @@
 // +   return 0;
 // + }
 // }
+//
 // ```
 @TestFor.functional_to_class_based_provider
 library;
@@ -40,3 +41,9 @@ class ExampleFamily extends _$ExampleFamily {
     return 0;
   }
 }
+
+@riverpod
+int generic<FirstT, /* comment */ SecondT>(Ref ref) => 0;
+
+@riverpod
+int positionalFamily(Ref ref, int a, [String b = '42']) => 0;
