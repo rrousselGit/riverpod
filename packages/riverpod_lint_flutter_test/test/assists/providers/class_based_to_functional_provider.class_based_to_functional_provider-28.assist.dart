@@ -14,6 +14,8 @@
 // -   int build() => 0;
 // - }
 // + int generic<FirstT, /* comment */ SecondT>(Ref ref) => 0;
+//
+// @riverpod
 // ```
 @TestFor.class_based_to_functional_provider
 library;
@@ -43,3 +45,9 @@ class ExampleFamily extends _$ExampleFamily {
 
 @riverpod
 int generic<FirstT, /* comment */ SecondT>(Ref ref) => 0;
+
+@riverpod
+class NoReturnType extends _$NoReturnType {
+  @override
+  build() => 0;
+}
