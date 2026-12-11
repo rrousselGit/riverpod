@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'convert_class_based_provider_to_functional.class_based_to_functional_provider-12.assist.dart';
+part of 'class_based_to_functional_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -10,13 +10,11 @@ part of 'convert_class_based_provider_to_functional.class_based_to_functional_pr
 // ignore_for_file: type=lint, type=warning
 /// Some comment
 
-@ProviderFor(example)
+@ProviderFor(Example)
 final exampleProvider = ExampleProvider._();
 
 /// Some comment
-
-final class ExampleProvider extends $FunctionalProvider<int, int, int>
-    with $Provider<int> {
+final class ExampleProvider extends $NotifierProvider<Example, int> {
   /// Some comment
   ExampleProvider._()
     : super(
@@ -34,24 +32,35 @@ final class ExampleProvider extends $FunctionalProvider<int, int, int>
 
   @$internal
   @override
-  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  int create(Ref ref) {
-    return example(ref);
-  }
+  Example create() => Example();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(int value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
-    );
+    return $overrideWithValue(value);
   }
 }
 
-String _$exampleHash() => r'67898608b444d39a000852f647ca6d3326740c98';
+String _$exampleHash() => r'081776126bafed3e1583bba9c1fadef798215ad7';
+
+/// Some comment
+
+abstract class _$Example extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Some comment
 
