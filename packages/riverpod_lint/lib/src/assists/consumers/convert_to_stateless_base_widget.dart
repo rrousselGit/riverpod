@@ -11,6 +11,7 @@ import 'package:collection/collection.dart';
 
 import '../../imports.dart';
 import '../../node.dart';
+import '../../object_utils.dart';
 import '../../offsets.dart';
 import 'convert_to_widget_utils.dart';
 
@@ -129,6 +130,13 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
     ExtendsClause node, {
     required int priorityAdjustment,
   }) async {
+    // Static members of the State would move to the widget, where the
+    // references to them through the State class would break.
+    final state = node.thisOrAncestorOfType<ClassDeclaration>().let(
+      findStateClass,
+    );
+    if (state != null && state.members.any(_isStatic)) return;
+
     await builder.addDartFileEdit(file, (builder) {
       // Change the extended base class
       builder.addSimpleReplacement(
@@ -172,9 +180,6 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       final elementsToMove = <Element>{};
       for (final member in stateClass.members) {
         if (member is FieldDeclaration) {
-          if (member.isStatic) {
-            return;
-          }
           for (final fieldNode in member.fields.variables) {
             final fieldElement =
                 fieldNode.declaredFragment?.element as FieldElement?;
@@ -195,9 +200,6 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
             }
           }
         } else if (member is MethodDeclaration) {
-          if (member.isStatic) {
-            return;
-          }
           if (!_isDefaultOverride(member)) {
             nodesToMove.add(member);
             elementsToMove.add(member.declaredFragment!.element);
@@ -385,6 +387,12 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
     }
   }
 }
+
+bool _isStatic(ClassMember member) => switch (member) {
+  FieldDeclaration() => member.isStatic,
+  MethodDeclaration() => member.isStatic,
+  _ => false,
+};
 
 bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
   final body = methodDeclaration?.body;

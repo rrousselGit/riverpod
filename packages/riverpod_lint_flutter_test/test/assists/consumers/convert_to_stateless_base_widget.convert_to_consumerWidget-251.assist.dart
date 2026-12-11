@@ -325,3 +325,20 @@ class StatefulWithStateMembers extends ConsumerWidget {
     return GestureDetector(onTap: onTap, child: Text('${sum()}'));
   }
 }
+
+class StatefulWithStaticMember extends StatefulWidget {
+  const StatefulWithStaticMember({super.key});
+
+  @override
+  State<StatefulWithStaticMember> createState() =>
+      _StatefulWithStaticMemberState();
+}
+
+class _StatefulWithStaticMemberState extends State<StatefulWithStaticMember> {
+  static const value = 42;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('$value');
+  }
+}
