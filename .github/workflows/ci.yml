@@ -25,7 +25,9 @@ env:
   # What the changes are checked against. On pull requests, HEAD is the merge
   # commit and HEAD^1 the target branch. On pushes, it is the commit the branch
   # was at before, as a push may bring several commits; the jobs that use it
-  # then fetch the whole history, to have that commit.
+  # then fetch the whole history, to have that commit. Their fetch-depth is
+  # written '0', as a string: the number 0 is falsy in expressions, so
+  # `push && 0 || 2` gives 2.
   BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
 
 jobs:
@@ -61,11 +63,15 @@ jobs:
 
   tested:
     name: Every lib/ file has a test, updated with it, and test/src/ matches lib/src/
+    # Only pull requests: an admin may merge one that fails this check, when
+    # other tests cover the change, and the push of that merge would then
+    # fail it again on the default branch.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: 2
       - uses: subosito/flutter-action@v2
         with:
           channel: master
@@ -87,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: master
@@ -110,7 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: master
