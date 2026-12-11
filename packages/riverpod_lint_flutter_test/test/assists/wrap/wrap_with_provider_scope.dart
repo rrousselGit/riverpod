@@ -3,6 +3,7 @@ library;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' as material;
 
 import '../../test_annotation.dart';
 
@@ -33,6 +34,21 @@ class MyConsumer extends ConsumerWidget {
     return ElevatedButton(
       onPressed: () => onSaved?.call(),
       child: const Placeholder(),
+    );
+  }
+}
+
+class NamedAndPrefixed extends StatelessWidget {
+  const NamedAndPrefixed({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox.shrink(),
+        material.Placeholder(),
+        new Placeholder(),
+      ],
     );
   }
 }
