@@ -458,9 +458,11 @@ void _testProducers(
         final producer = producerFactory(context: context);
         await producer.compute(changeBuilder);
 
-        if (changeBuilder.sourceChange.edits.isEmpty) continue;
+        // Read once: each read of sourceChange adds the imports again.
+        final sourceChange = changeBuilder.sourceChange;
+        if (sourceChange.edits.isEmpty) continue;
 
-        final edit = changeBuilder.sourceChange.edits.single;
+        final edit = sourceChange.edits.single;
 
         final editedSource = SourceEdit.applySequence(
           unit.content,
