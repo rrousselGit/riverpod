@@ -214,3 +214,28 @@ class _ConsumerStatefulWithFieldState
     );
   }
 }
+
+class StatefulWithMembers extends StatefulWidget {
+  const StatefulWithMembers({super.key, required this.field});
+
+  final int field;
+
+  void method() {}
+
+  @override
+  State<StatefulWithMembers> createState() => _StatefulWithMembersState();
+}
+
+class _StatefulWithMembersState extends State<StatefulWithMembers> {
+  void callMethod() {
+    widget.method();
+    // ignore: unnecessary_this
+    print(this.widget.field);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    callMethod();
+    return const Placeholder();
+  }
+}
