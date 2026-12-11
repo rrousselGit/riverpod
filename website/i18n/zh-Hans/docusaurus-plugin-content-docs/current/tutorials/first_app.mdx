@@ -226,6 +226,8 @@ Here's the updated `main` function:
 <AutoSnippet
   title="lib/main.dart"
   raw={`
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
 void main() {
   runApp(
     // 在应用外层添加 ProviderScope
@@ -328,12 +330,18 @@ But you can use any HTTP client you prefer.
 <!---
 We can place that logic in the `joke.dart` file we just created,
 as this logic is closely related to the `Joke` class.
+Add the `dio` import at the top of `joke.dart` (Dart requires imports to come before
+any declaration), then add the rest below the `Joke` class.
 -->
 这段逻辑与 `Joke` 类密切相关，所以可以放在刚刚创建的 `joke.dart` 文件中。
+先在 `joke.dart` 顶部添加 `dio` 的 import（Dart 要求 import 写在所有声明之前），
+再把其余代码添加到 `Joke` 类下方。
 
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:dio/dio.dart';
+  
   final dio = Dio();
   
   Future<Joke> fetchRandomJoke() async {
@@ -380,13 +388,17 @@ We can place the provider in the same `joke.dart` file, as it is also related to
 <!---
 By doing this, the execution of `fetchRandomJoke` will be cached, and regardless of how
 many times we access to the value, the network request will only be performed once.
+As before, add the import at the top of `joke.dart` and the provider below the existing code.
 -->
 这样一来，`fetchRandomJoke` 的执行结果就会被缓存，无论我们访问这个值多少次，
 网络请求都只会执行一次。
+和前面一样，把 import 添加到 `joke.dart` 顶部，把提供者程序添加到现有代码下方。
 
 <AutoSnippet
   title="lib/joke.dart"
   raw={`
+  import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
   final randomJokeProvider = FutureProvider<Joke>((ref) async {
     // 使用 fetchRandomJoke 函数获取一个随机笑话
     return fetchRandomJoke();
@@ -460,6 +472,8 @@ The updated `home.dart` code should look like this:
   raw={`
   import 'package:material_ui/material_ui.dart';
   import 'package:flutter_riverpod/flutter_riverpod.dart';
+  
+  import 'joke.dart';
   
   class HomeView extends StatelessWidget {
     const HomeView({super.key});

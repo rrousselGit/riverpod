@@ -205,35 +205,31 @@ as follows:
 :::caution
 
 <!---
-We use `valueOrNull` here, as currently, using `value` throws
-if in error/loading state.
+`value` is `null` while the provider has no data, such as during the initial
+load. This is why the pattern above only matches when `value` is non-null.
+If you would rather throw when there is no data, use `requireValue` instead.
 -->
-这里使用的是 `valueOrNull`，因为目前在错误/加载状态下使用 `value` 会抛出异常。
-
-<!---
-Riverpod 3.0 will change this to have `value` behave like `valueOrNull`.
-But for now, let's stick to `valueOrNull`.
--->
-Riverpod 3.0 会改变这一点，让 `value` 的行为与 `valueOrNull` 一致。
-但目前我们还是先使用 `valueOrNull`。
+当提供者程序还没有数据时（例如首次加载期间），`value` 为 `null`。
+因此上面的模式只会在 `value` 不为 `null` 时匹配。
+如果你希望在没有数据时抛出异常，可以改用 `requireValue`。
 :::
 
 :::tip
 
 <!---
-Notice the usage of the `:final valueOrNull?` syntax in our pattern matching.
+Notice the usage of the `:final value?` syntax in our pattern matching.
 This syntax can be used only because `breweryProvider` returns a non-nullable
 `Brewery`.
 -->
-注意模式匹配中使用的 `:final valueOrNull?` 语法。
+注意模式匹配中使用的 `:final value?` 语法。
 之所以能使用这种语法，是因为 `breweryProvider` 返回的是不可为空的 `Brewery`。
 
 <!---
-If your data can be `null`, you can instead use `AsyncValue(hasData: true, :final valueOrNull)`.
+If your data can be `null`, you can instead use `AsyncValue(hasValue: true, :final value)`.
 This will correctly handle cases where the data is `null`, at the cost of
 a few extra characters.
 -->
-如果你的数据可能为 `null`，可以改用 `AsyncValue(hasData: true, :final valueOrNull)`。
+如果你的数据可能为 `null`，可以改用 `AsyncValue(hasValue: true, :final value)`。
 这样能正确处理数据为 `null` 的情况，代价只是多写几个字符。
 :::
 

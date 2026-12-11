@@ -27,7 +27,7 @@ void main() {
       // 可以验证该 future 是否以预期的值完成。
       // 对于错误，则可以改用 `throwsA`。
       // {@endtemplate}
-      completion('some value'),
+      completion(42),
     );
     /* SNIPPET END */
   });

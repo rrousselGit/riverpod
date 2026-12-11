@@ -17,7 +17,7 @@ void main() {
       // 但只要 `subscription` 没有被释放，提供者程序就不会被释放。
       // {@endtemplate}
       subscription.read(),
-      'Some value',
+      'Hello world',
     );
     /* SNIPPET END */
   });
