@@ -62,5 +62,4 @@ packages/riverpod_generator/lib/src/templates/notifier.dart
 packages/riverpod_generator/lib/src/templates/parameters.dart
 packages/riverpod_generator/lib/src/templates/provider_variable.dart
 packages/riverpod_generator/lib/src/templates/template.dart
-packages/riverpod_lint/lib/main.dart
 packages/riverpod_lint/lib/src/debug.dart
