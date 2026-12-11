@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
 // 34:       onPressed: () => onSaved?.call(),
-// 35:       child: const «Placeholder»(),
+// 35:       child: «const Placeholder»(),
 // 36:     );
 // ```
 //     return ElevatedButton(
@@ -55,3 +55,26 @@ final provider = Provider((ref) {
   final VoidCallback? onSaved = null;
   onSaved?.call();
 });
+
+class Generic<T> extends StatelessWidget {
+  const Generic({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class NamedAndTypeArguments extends StatelessWidget {
+  const NamedAndTypeArguments({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox.shrink(),
+        new Placeholder(),
+        // Not offered on the type argument, only on the creation of Generic
+        const Generic<Text>(),
+      ],
+    );
+  }
+}
