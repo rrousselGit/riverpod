@@ -5,6 +5,9 @@
   on a `@Riverpod()` annotation without arguments.
 - Fixed "Wrap with ProviderScope" being offered only with the cursor on the
   `const` or `new` keyword of a widget creation, not on its name.
+- Fixed "Wrap with Consumer" not being offered with the cursor on the `const`
+  or `new` keyword of a widget creation, or on the name of a named constructor,
+  and wrapping the enclosing widget when the cursor is on a type argument.
 
 ## 3.2.0 - 2026-11-06
 

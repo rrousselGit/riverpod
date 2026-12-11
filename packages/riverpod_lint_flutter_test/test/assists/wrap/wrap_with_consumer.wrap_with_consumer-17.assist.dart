@@ -57,3 +57,26 @@ final provider = Provider((ref) {
   final VoidCallback? onSaved = null;
   onSaved?.call();
 });
+
+class Generic<T> extends StatelessWidget {
+  const Generic({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class NamedAndTypeArguments extends StatelessWidget {
+  const NamedAndTypeArguments({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox.shrink(),
+        new Placeholder(),
+        // Not offered on the type argument, only on the creation of Generic
+        const Generic<Text>(),
+      ],
+    );
+  }
+}

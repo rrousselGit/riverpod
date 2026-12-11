@@ -1,10 +1,10 @@
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
-import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:riverpod_analyzer_utils/riverpod_analyzer_utils.dart';
 
 import '../../imports.dart';
+import '../../node.dart';
 
 /// Right above "wrap in builder"
 const wrapPriority = 30;
@@ -25,12 +25,7 @@ class WrapWithConsumer extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final node = this.node;
-    if (node is! NamedType) return;
-
-    final instanceCreationExpr = node.ancestors
-        .whereType<InstanceCreationExpression>()
-        .firstOrNull;
+    final instanceCreationExpr = instanceCreationAt(node);
     if (instanceCreationExpr == null) return;
 
     final type = instanceCreationExpr.staticType;
