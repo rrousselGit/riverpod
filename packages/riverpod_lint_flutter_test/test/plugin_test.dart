@@ -256,6 +256,20 @@ void _expectDiagnosticsMatchIgnores(
       anyOf(isNull, allOf(isNotEmpty, isNot(contains(placeholder)))),
       reason: 'The correction of $name',
     );
+    // What the IDE shows next to it, such as where a missing dependency is
+    // used.
+    for (final context in diagnostic.contextMessages) {
+      expect(
+        context.messageText(includeUrl: true),
+        allOf(isNotEmpty, isNot(contains(placeholder))),
+        reason: 'A context message of $name',
+      );
+      expect(
+        context.url,
+        anyOf(isNull, predicate<String>((url) => Uri.parse(url).isAbsolute)),
+        reason: 'The url of a context message of $name',
+      );
+    }
   }
 
   final actual = {
@@ -441,6 +455,19 @@ void _testProducers(
     test('$groupName $producerId', () async {
       final (:unit, :library, :uniqueOffsets, :testIds) = results();
       if (!testIds.contains(producerId)) return;
+
+      // The goldens apply the producer at one location at a time. One that
+      // the IDE can also apply in bulk would need tests of that.
+      expect(
+        stubProducer.canBeAppliedAcrossSingleFile,
+        isFalse,
+        reason: '$producerId is only tested at a single location',
+      );
+      expect(
+        stubProducer.canBeAppliedAcrossFiles,
+        isFalse,
+        reason: '$producerId is only tested at a single location',
+      );
 
       final uniqueSourceOutputs =
           <({String header, String editedSource}), List<({int offset})>>{};
