@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "notifier_extends":
 // 42: // ignore: riverpod_lint/notifier_extends
-// 43: class WrongOrder<FirstT, SecondT> extends <>_$WrongOrder<><<>SecondT<>, <>FirstT<>> {
+// 43: class WrongOrder<FirstT, SecondT> extends «_$WrongOrder<SecondT, FirstT>» {
 // 44:   int build() => 0;
 // ```
 // @riverpod

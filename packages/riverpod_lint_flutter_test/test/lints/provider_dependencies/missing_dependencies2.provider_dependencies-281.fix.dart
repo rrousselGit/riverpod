@@ -2,12 +2,12 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 280: // ignore: riverpod_lint/provider_dependencies
-// 281: <>class <>WidgetDependencies2 <>extends <>StatelessWidget <>{
-// 282:   <>@<>override
-// 283:   <>Widget <>build<>(<>BuildContext <>context<>) <>{
-// 284:     <>return <>WidgetDependencies<>(<>)<>;
-// 285:   <>}
-// 286: <>}
+// 281: «class WidgetDependencies2 extends StatelessWidget {
+// 282:   @override
+// 283:   Widget build(BuildContext context) {
+// 284:     return WidgetDependencies();
+// 285:   }
+// 286: }»
 // ```
 //
 // // ignore: riverpod_lint/provider_dependencies

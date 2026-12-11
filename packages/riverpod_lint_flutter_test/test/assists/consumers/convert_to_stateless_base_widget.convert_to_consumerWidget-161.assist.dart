@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_consumerWidget":
-// 161: <>class <>HookConsumerWithField <>extends <>HookConsumerWidget <>{
+// 161: «class HookConsumerWithField extends HookConsumerWidget {»
 // 162:   const HookConsumerWithField({
 // ```
 // }

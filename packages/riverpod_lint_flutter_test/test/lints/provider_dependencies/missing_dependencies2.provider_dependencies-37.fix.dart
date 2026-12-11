@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 36: // ignore: riverpod_lint/provider_dependencies
-// 37: <>@<>riverpod
+// 37: «@riverpod»
 // 38: int watchGeneratedScopedButNoDependencies(
 // ```
 //

@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "class_based_to_functional_provider":
 // 11: @riverpod
-// 12: <>class <>Example <>extends <>_$Example <>{
+// 12: «class Example extends _$Example {»
 // 13:   @override
 // ```
 // /// Some comment

@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 84: // ignore: riverpod_lint/provider_dependencies
-// 85: @Dependencies(<>[<>dep<>]<>)
+// 85: @Dependencies(«[dep]»)
 // 86: class StateNotFound extends ConsumerStatefulWidget {
 // ```
 //

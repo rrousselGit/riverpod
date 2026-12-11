@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
 // 16:     return Scaffold(
-// 17:       body: <>Container<>(),
+// 17:       body: «Container»(),
 // 18:     );
 // ```
 //

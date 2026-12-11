@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
 // 34:       onPressed: () => onSaved?.call(),
-// 35:       child: const <>Placeholder<>(),
+// 35:       child: const «Placeholder»(),
 // 36:     );
 // ```
 //     return ElevatedButton(

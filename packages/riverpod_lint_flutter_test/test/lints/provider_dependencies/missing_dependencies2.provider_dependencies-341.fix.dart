@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 340: // ignore: riverpod_lint/provider_dependencies
-// 341: <>@<>riverpod
+// 341: «@riverpod»
 // 342: int crossFileDependency(Ref ref) {
 // ```
 //

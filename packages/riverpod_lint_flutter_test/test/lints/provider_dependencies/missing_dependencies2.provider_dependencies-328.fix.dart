@@ -2,12 +2,12 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 327: // ignore: riverpod_lint/provider_dependencies
-// 328: <>class <>FindStateFromClassList <>extends <>StatefulWidget <>{
-// 329:   <>const <>FindStateFromClassList<>(<>{<>super<>.<>key<>}<>)<>;
+// 328: «class FindStateFromClassList extends StatefulWidget {
+// 329:   const FindStateFromClassList({super.key});
 //
-// 331:   <>@<>override
-// 332:   <>State<><<>FindStateFromClassList<>> <>createState<>(<>) <>=> <>_Stateful3State<>(<>)<>;
-// 333: <>}
+// 331:   @override
+// 332:   State<FindStateFromClassList> createState() => _Stateful3State();
+// 333: }»
 // ```
 //
 // // ignore: riverpod_lint/provider_dependencies

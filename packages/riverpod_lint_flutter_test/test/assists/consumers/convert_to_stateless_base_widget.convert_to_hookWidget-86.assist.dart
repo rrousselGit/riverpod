@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_hookWidget":
-// 86: <>class <>HookStateful <>extends <>StatefulHookWidget <>{
+// 86: «class HookStateful extends StatefulHookWidget {»
 // 87:   const HookStateful({super.key});
 // ```
 // }
