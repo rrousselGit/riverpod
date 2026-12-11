@@ -15,10 +15,12 @@
 # outside of it, except the tests of lib/ files outside lib/src (public
 # entry points), test/meta_test.dart and test/misc_test.dart.
 #
-# Lints are tested through fixtures instead (see fixtures_of): the test of
-# riverpod_lint/lib/src/lints/x.dart may also be
+# Lints and assists are tested through fixtures instead (see fixtures_of):
+# the test of riverpod_lint/lib/src/lints/x.dart may also be
 # riverpod_lint_flutter_test/test/lints/x.dart, its goldens (x.*), or the
-# files of a test/lints/x/ folder.
+# files of a test/lints/x/ folder. The same goes for
+# riverpod_lint/lib/src/assists/<folder>/x.dart, with
+# test/assists/<folder>/x.dart.
 #
 # Vendored packages (see is_vendored), such as tools/dart_mutant, are not
 # checked: their tests are laid out as they are where they come from.
