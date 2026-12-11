@@ -4,7 +4,7 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:riverpod_analyzer_utils/riverpod_analyzer_utils.dart';
 
 import '../../imports.dart';
-import '../../node.dart';
+import 'wrap_with_provider_scope.dart';
 
 /// Right above "wrap in builder"
 const wrapPriority = 30;
