@@ -17,3 +17,9 @@ int exampleFamily(Ref ref, {required int a, String b = '42'}) {
   // Hello world
   return 0;
 }
+
+@riverpod
+int generic<FirstT, /* comment */ SecondT>(Ref ref) => 0;
+
+@riverpod
+int positionalFamily(Ref ref, int a, [String b = '42']) => 0;
