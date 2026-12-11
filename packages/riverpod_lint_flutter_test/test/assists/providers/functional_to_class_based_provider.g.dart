@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'convert_functional_provider_to_class_based.dart';
+part of 'functional_to_class_based_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator

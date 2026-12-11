@@ -19,9 +19,9 @@ library;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../test_annotation.dart';
+import '../../test_annotation.dart';
 
-part 'convert_functional_provider_to_class_based.functional_to_class_based_provider-12.assist.g.dart';
+part 'functional_to_class_based_provider.functional_to_class_based_provider-12.assist.g.dart';
 
 /// Some comment
 @riverpod

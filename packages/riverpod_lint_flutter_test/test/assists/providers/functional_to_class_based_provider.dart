@@ -3,9 +3,9 @@ library;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../test_annotation.dart';
+import '../../test_annotation.dart';
 
-part 'convert_functional_provider_to_class_based.g.dart';
+part 'functional_to_class_based_provider.g.dart';
 
 /// Some comment
 @riverpod

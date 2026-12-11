@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'convert_functional_provider_to_class_based.functional_to_class_based_provider-12.assist.dart';
+part of 'functional_to_class_based_provider.functional_to_class_based_provider-16.assist.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -10,11 +10,13 @@ part of 'convert_functional_provider_to_class_based.functional_to_class_based_pr
 // ignore_for_file: type=lint, type=warning
 /// Some comment
 
-@ProviderFor(Example)
+@ProviderFor(example)
 final exampleProvider = ExampleProvider._();
 
 /// Some comment
-final class ExampleProvider extends $NotifierProvider<Example, int> {
+
+final class ExampleProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
   /// Some comment
   ExampleProvider._()
     : super(
@@ -32,45 +34,33 @@ final class ExampleProvider extends $NotifierProvider<Example, int> {
 
   @$internal
   @override
-  Example create() => Example();
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return example(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(int value) {
-    return $overrideWithValue(value);
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
   }
 }
 
-String _$exampleHash() => r'081776126bafed3e1583bba9c1fadef798215ad7';
+String _$exampleHash() => r'67898608b444d39a000852f647ca6d3326740c98';
 
 /// Some comment
 
-abstract class _$Example extends $Notifier<int> {
-  int build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<int, int>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<int, int>,
-              int,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// Some comment
-
-@ProviderFor(exampleFamily)
+@ProviderFor(ExampleFamily)
 final exampleFamilyProvider = ExampleFamilyFamily._();
 
 /// Some comment
-
-final class ExampleFamilyProvider extends $FunctionalProvider<int, int, int>
-    with $Provider<int> {
+final class ExampleFamilyProvider
+    extends $NotifierProvider<ExampleFamily, int> {
   /// Some comment
   ExampleFamilyProvider._({
     required ExampleFamilyFamily super.from,
@@ -95,21 +85,11 @@ final class ExampleFamilyProvider extends $FunctionalProvider<int, int, int>
 
   @$internal
   @override
-  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  int create(Ref ref) {
-    final argument = this.argument as ({int a, String b});
-    return exampleFamily(ref, a: argument.a, b: argument.b);
-  }
+  ExampleFamily create() => ExampleFamily();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(int value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
-    );
+    return $overrideWithValue(value);
   }
 
   @override
@@ -123,12 +103,19 @@ final class ExampleFamilyProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$exampleFamilyHash() => r'70dfc6f4b2d7d251edbc3a66c3ac0f2c56aebf8b';
+String _$exampleFamilyHash() => r'37d4a4fd66999562cd92051f91266270d5a1e5ea';
 
 /// Some comment
 
 final class ExampleFamilyFamily extends $Family
-    with $FunctionalFamilyOverride<int, ({int a, String b})> {
+    with
+        $ClassFamilyOverride<
+          ExampleFamily,
+          int,
+          int,
+          int,
+          ({int a, String b})
+        > {
   ExampleFamilyFamily._()
     : super(
         retry: null,
@@ -145,4 +132,28 @@ final class ExampleFamilyFamily extends $Family
 
   @override
   String toString() => r'exampleFamilyProvider';
+}
+
+/// Some comment
+
+abstract class _$ExampleFamily extends $Notifier<int> {
+  late final _$args = ref.$arg as ({int a, String b});
+  int get a => _$args.a;
+  String get b => _$args.b;
+
+  int build({required int a, String b = '42'});
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(a: _$args.a, b: _$args.b));
+  }
 }
