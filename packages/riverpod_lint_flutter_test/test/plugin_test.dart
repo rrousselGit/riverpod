@@ -7,18 +7,15 @@ import 'package:analysis_server_plugin/src/correction/fix_generators.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
-import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/line_info.dart';
-import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/ignore_comments/ignore_info.dart';
 import 'package:analyzer/src/lint/config.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:collection/collection.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:glob/glob.dart';
@@ -50,7 +47,6 @@ Future<void> main() async {
     group(p.basename(file.path), () {
       late final ResolvedUnitResult unit;
       late final ResolvedLibraryResult library;
-      late final Iterable<int> uniqueOffsets;
       late final Set<String> testIds;
 
       setUpAll(() async {
@@ -68,28 +64,6 @@ Future<void> main() async {
 
         library = libraryResult;
 
-        final visitor = _VisitAllNodes((node) => range.node(node));
-
-        unit.unit.accept(visitor);
-        final astRanges = visitor._result;
-
-        final tokensRanges = <SourceRange>[];
-        for (
-          Token? token = unit.unit.beginToken;
-          token != null && token != unit.unit.endToken;
-          token = token.next
-        ) {
-          tokensRanges.add(range.token(token));
-        }
-
-        uniqueOffsets =
-            astRanges
-                .followedBy(tokensRanges)
-                .map((e) => e.offset)
-                .toSet()
-                .toList()
-              ..sortBy((a) => a);
-
         testIds = _findTestIds(unit);
         _verifyAllIdsExist(registry, testIds);
       });
@@ -104,7 +78,12 @@ Future<void> main() async {
         () => (
           unit: unit,
           library: library,
-          uniqueOffsets: uniqueOffsets,
+          selections: [
+            // Every cursor position, so that the goldens show the whole range
+            // where the assist is offered.
+            for (var offset = 0; offset <= unit.content.length; offset++)
+              (offset: offset, length: 0, diagnostic: null),
+          ],
           testIds: testIds,
         ),
         file,
@@ -117,7 +96,6 @@ Future<void> main() async {
         () => (
           unit: unit,
           library: library,
-          uniqueOffsets: uniqueOffsets,
           testIds: testIds,
         ),
         file,
@@ -279,7 +257,6 @@ void _testFixes(
   ({
     ResolvedLibraryResult library,
     Set<String> testIds,
-    Iterable<int> uniqueOffsets,
     ResolvedUnitResult unit,
   })
   Function()
@@ -294,12 +271,7 @@ void _testFixes(
     _testProducers(
       [fix.generator],
       () {
-        final (
-          :unit,
-          :library,
-          :uniqueOffsets,
-          :testIds,
-        ) = result();
+        final (:unit, :library, :testIds) = result();
 
         // Fixtures only request a subset of fixes. Avoid traversing the AST
         // for rules whose fixes will be skipped by _testProducers.
@@ -307,7 +279,7 @@ void _testFixes(
           return (
             unit: unit,
             library: library,
-            uniqueOffsets: uniqueOffsets,
+            selections: const <_Selection>[],
             testIds: testIds,
           );
         }
@@ -324,16 +296,20 @@ void _testFixes(
           rules: [rules.$1],
         );
 
-        final offsetsOverlappingDiagnostics = uniqueOffsets.where(
-          (offset) => diagnostics.any(
-            (e) => range.startOffsetLength(e.offset, e.length).contains(offset),
-          ),
-        );
-
+        // As the IDE does, a fix gets the range of the diagnostic it fixes,
+        // and the diagnostic itself, rather than the cursor.
         return (
           unit: unit,
           library: library,
-          uniqueOffsets: offsetsOverlappingDiagnostics,
+          selections: [
+            for (final diagnostic in diagnostics)
+              if (diagnostic.diagnosticCode == fix.code)
+                (
+                  offset: diagnostic.offset,
+                  length: diagnostic.length,
+                  diagnostic: diagnostic,
+                ),
+          ],
           testIds: testIds,
         );
       },
@@ -418,12 +394,16 @@ class _InvokeVisitor extends GeneralizingAstVisitor<void> {
   }
 }
 
+/// Where a producer is run: the cursor for an assist, and the range of the
+/// diagnostic for a fix.
+typedef _Selection = ({int offset, int length, Diagnostic? diagnostic});
+
 void _testProducers(
   Iterable<ProducerGenerator> producerFactories,
   ({
     ResolvedUnitResult unit,
     ResolvedLibraryResult library,
-    Iterable<int> uniqueOffsets,
+    Iterable<_Selection> selections,
     Set<String> testIds,
   })
   Function()
@@ -439,21 +419,23 @@ void _testProducers(
     final producerId = id(stubProducer);
 
     test('$groupName $producerId', () async {
-      final (:unit, :library, :uniqueOffsets, :testIds) = results();
+      final (:unit, :library, :selections, :testIds) = results();
       if (!testIds.contains(producerId)) return;
 
       final uniqueSourceOutputs =
-          <({String header, String editedSource}), List<({int offset})>>{};
+          <({String header, String editedSource}), List<_Range>>{};
       final _errorReporter = errorReporter;
       errorReporter = (_) {};
       addTearDown(() => errorReporter = _errorReporter);
 
-      for (final offset in uniqueOffsets) {
+      for (final selection in selections) {
         final changeBuilder = ChangeBuilder(session: unit.session);
         final context = CorrectionProducerContext.createResolved(
           libraryResult: library,
           unitResult: unit,
-          selectionOffset: offset,
+          selectionOffset: selection.offset,
+          selectionLength: selection.length,
+          diagnostic: selection.diagnostic,
         );
         final producer = producerFactory(context: context);
         await producer.compute(changeBuilder);
@@ -481,7 +463,18 @@ void _testProducers(
                   editedSource: editedSource,
                 )] ??=
                 [];
-        offsetsForEdit.add((offset: offset));
+        final last = offsetsForEdit.lastOrNull;
+        if (selection.diagnostic == null &&
+            last != null &&
+            last.offset + last.length + 1 == selection.offset) {
+          // A cursor right after the end of the previous range extends it.
+          offsetsForEdit.last = (offset: last.offset, length: last.length + 1);
+        } else {
+          offsetsForEdit.add((
+            offset: selection.offset,
+            length: selection.length,
+          ));
+        }
       }
 
       await _expectGoldensMatchProducers(
@@ -563,8 +556,7 @@ Set<String> _findTestIds(ResolvedUnitResult unit) {
 final _goldenWrite = bool.parse(Platform.environment['goldens'] ?? 'false');
 
 Future<void> _expectGoldensMatchProducers(
-  Map<({String header, String editedSource}), List<({int offset})>>
-  uniqueSourceOutputs,
+  Map<({String header, String editedSource}), List<_Range>> uniqueSourceOutputs,
   File file, {
   required String producerId,
   required String groupName,
@@ -588,8 +580,7 @@ Future<void> _expectGoldensMatchProducers(
 }
 
 Future<void> _verifyGoldensMatchProducers(
-  Map<({String header, String editedSource}), List<({int offset})>>
-  uniqueSourceOutputs,
+  Map<({String header, String editedSource}), List<_Range>> uniqueSourceOutputs,
   File file, {
   required String producerId,
   required String groupName,
@@ -621,7 +612,7 @@ Future<void> _verifyGoldensMatchProducers(
           source: entry.key,
           goldenFile: goldenFile,
           producerId: producerId,
-          offsets: entry.value.map((e) => e.offset),
+          ranges: entry.value,
         ),
       );
     },
@@ -669,13 +660,11 @@ String _encodeProducerOutput({
   required File goldenFile,
   required ({String header, String editedSource}) source,
   required String producerId,
-  required Iterable<int> offsets,
+  required Iterable<_Range> ranges,
 }) {
-  final offsetsForKind = <String, List<int>>{};
-  for (final offset in offsets) {
-    final offsets = offsetsForKind[producerId] ??= [];
-    offsets.add(offset);
-  }
+  final rangesForKind = <String, List<_Range>>{
+    producerId: [...ranges],
+  };
   final sourceContent = sourceFile.readAsStringSync();
 
   final buffer = StringBuffer();
@@ -683,7 +672,7 @@ String _encodeProducerOutput({
   buffer.writeln('// ignore_for_file: type=lint, type=warning, todo');
   buffer.write(
     _renderOffsetsWithContext(
-      offsetsForKind: offsetsForKind,
+      rangesForKind: rangesForKind,
       sourceContent: sourceContent,
     ),
   );
@@ -783,11 +772,21 @@ int _lineNumberForOffset({
       1;
 }
 
+/// Where a producer was applied: the range of a fix's diagnostic, or the
+/// cursor of an assist (with a length of 0).
+typedef _Range = ({int offset, int length});
+
+/// Marks the start of a range in the "Offsets for" header of goldens.
+const _rangeStart = '«';
+
+/// Marks the end of a range in the "Offsets for" header of goldens.
+const _rangeEnd = '»';
+
 String _renderOffsetsWithContext({
-  required Map<String, List<int>> offsetsForKind,
+  required Map<String, List<_Range>> rangesForKind,
   required String sourceContent,
 }) {
-  if (offsetsForKind.isEmpty || sourceContent.isEmpty) {
+  if (rangesForKind.isEmpty || sourceContent.isEmpty) {
     return '';
   }
 
@@ -804,38 +803,58 @@ String _renderOffsetsWithContext({
     return sourceContent.substring(start, end);
   }
 
+  int lineIndexOf(int offset) => _lineIndexForOffset(
+    sourceContent: sourceContent,
+    lineStarts: lineStarts,
+    offset: offset,
+  );
+
   final buffer = StringBuffer();
 
-  for (final entry in offsetsForKind.entries) {
+  for (final entry in rangesForKind.entries) {
     final kind = entry.key;
-    final kindOffsets = entry.value;
-    if (kindOffsets.isEmpty) continue;
+    final ranges = entry.value;
+    if (ranges.isEmpty) continue;
 
     buffer.writeln('// Offsets for "$kind":');
-    final lineToColumns = <int, List<int>>{};
 
-    for (final rawOffset in kindOffsets) {
-      final safeOffset = rawOffset.clamp(
-        0,
-        sourceContent.isEmpty ? 0 : sourceContent.length - 1,
-      );
-      final lineIndex = _lineIndexForOffset(
-        sourceContent: sourceContent,
-        lineStarts: lineStarts,
-        offset: safeOffset,
-      );
-      final lineStart = lineStarts[lineIndex];
-      final currentLine = lineAt(lineIndex);
+    // The markers of each line, by column. At a same column, the end of a
+    // range comes before the start of the next, and an empty range reads
+    // as "«»".
+    final markersForLine =
+        <int, List<({int column, int order, String marker})>>{};
+    // The lines a range covers, which are all displayed.
+    final rangeLineIndexes = <int>{};
 
-      final relativeColumn = (safeOffset - lineStart).clamp(
+    void addMarker(int offset, int order, String marker) {
+      final safeOffset = offset.clamp(0, sourceContent.length);
+      final lineIndex = lineIndexOf(safeOffset);
+      final column = (safeOffset - lineStarts[lineIndex]).clamp(
         0,
-        currentLine.length,
+        lineAt(lineIndex).length,
       );
-      final columns = lineToColumns[lineIndex] ??= [];
-      columns.add(relativeColumn);
+      (markersForLine[lineIndex] ??= []).add((
+        column: column,
+        order: order,
+        marker: marker,
+      ));
     }
 
-    final sortedLineIndexes = lineToColumns.keys.toList()..sort();
+    for (final range in ranges.toSet()) {
+      final end = range.offset + range.length;
+      addMarker(range.offset, 1, _rangeStart);
+      addMarker(end, range.length == 0 ? 2 : 0, _rangeEnd);
+
+      for (
+        var lineIndex = lineIndexOf(range.offset);
+        lineIndex <= lineIndexOf(end);
+        lineIndex++
+      ) {
+        rangeLineIndexes.add(lineIndex);
+      }
+    }
+
+    final sortedLineIndexes = rangeLineIndexes.toList()..sort();
     final displayedBlocks = <({int startLineIndex, int endLineIndex})>[];
 
     for (final lineIndex in sortedLineIndexes) {
@@ -889,28 +908,22 @@ String _renderOffsetsWithContext({
           continue;
         }
 
-        final columns = lineToColumns[displayedLineIndex];
-        if (columns == null || columns.isEmpty) {
-          buffer.writeln('// ${displayedLineIndex + 1}: $displayedLine');
-          continue;
-        }
+        final markers = [...?markersForLine[displayedLineIndex]]
+          ..sort((a, b) {
+            final byColumn = a.column.compareTo(b.column);
+            if (byColumn != 0) return byColumn;
+            return a.order.compareTo(b.order);
+          });
 
-        final sortedColumns = columns.toSet().toList()..sort();
         final markedLineBuffer = StringBuffer();
         var lastPos = 0;
-
-        for (final column in sortedColumns) {
-          final col = column.clamp(0, displayedLine.length);
-          if (col < lastPos) {
-            continue;
-          }
-
-          markedLineBuffer.write(displayedLine.substring(lastPos, col));
-          markedLineBuffer.write('<>');
-          lastPos = col;
+        for (final (:column, order: _, :marker) in markers) {
+          markedLineBuffer.write(displayedLine.substring(lastPos, column));
+          markedLineBuffer.write(marker);
+          lastPos = column;
         }
-
         markedLineBuffer.write(displayedLine.substring(lastPos));
+
         buffer.writeln(
           '// ${displayedLineIndex + 1}: ${markedLineBuffer.toString()}',
         );
@@ -922,7 +935,7 @@ String _renderOffsetsWithContext({
 }
 
 Future<void> _writeProducerResultToFile(
-  Map<({String header, String editedSource}), List<({int offset})>>
+  Map<({String header, String editedSource}), List<_Range>>
   uniqueSourceOutputs, {
   required File sourceFile,
   required String producerId,
@@ -960,7 +973,7 @@ Future<void> _writeProducerResultToFile(
             source: entry.key,
             goldenFile: outputFile,
             producerId: producerId,
-            offsets: entry.value.map((e) => e.offset),
+            ranges: entry.value,
           ),
         );
       }),
@@ -996,19 +1009,6 @@ Stream<File> _findFilesToAnalyze() {
               !e.path.contains('.rule');
         },
       );
-}
-
-class _VisitAllNodes<AccumulatedT> extends GeneralizingAstVisitor<void> {
-  _VisitAllNodes(this.cb);
-  final AccumulatedT Function(AstNode node) cb;
-
-  final _result = <AccumulatedT>[];
-
-  @override
-  void visitNode(AstNode node) {
-    _result.add(cb(node));
-    super.visitNode(node);
-  }
 }
 
 enum RuleType { lint, warning }

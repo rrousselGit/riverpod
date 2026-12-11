@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 29: // ignore: riverpod_lint/provider_dependencies
-// 30: @Dependencies(<>[<>depFamily<>]<>)
+// 30: @Dependencies(«[depFamily]»)
 // 31: void depFamilyFn() {}
 // ```
 //

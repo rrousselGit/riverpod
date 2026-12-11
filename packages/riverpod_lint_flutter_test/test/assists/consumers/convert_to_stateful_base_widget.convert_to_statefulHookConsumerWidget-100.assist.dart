@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_statefulHookConsumerWidget":
-// 100: <>class <>ConsumerStateful <>extends <>ConsumerStatefulWidget <>{
+// 100: «class ConsumerStateful extends ConsumerStatefulWidget {»
 // 101:   const ConsumerStateful({super.key});
 // ```
 // }

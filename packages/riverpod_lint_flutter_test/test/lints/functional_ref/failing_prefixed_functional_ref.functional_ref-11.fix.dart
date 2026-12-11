@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "functional_ref":
 // 10:   // ignore: riverpod_lint/functional_ref
-// 11:   <>r<>.<>AsyncValue<><<>int<>> ref,
+// 11:   «r.AsyncValue<int>» ref,
 // 12: ) {
 // ```
 // int prefixedWrongType(

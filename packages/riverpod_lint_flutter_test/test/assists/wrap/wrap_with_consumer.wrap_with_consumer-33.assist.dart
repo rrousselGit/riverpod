@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
 // 32:   Widget build(BuildContext context, WidgetRef ref) {
-// 33:     return <>ElevatedButton<>(
+// 33:     return «ElevatedButton»(
 // 34:       onPressed: () => onSaved?.call(),
 // ```
 //   @override

@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_statefulHookWidget":
-// 22: <>class <>StatelessWithComma <>extends <>StatelessWidget <>{
+// 22: «class StatelessWithComma extends StatelessWidget {»
 // 23:   const StatelessWithComma({super.key});
 // ```
 // }

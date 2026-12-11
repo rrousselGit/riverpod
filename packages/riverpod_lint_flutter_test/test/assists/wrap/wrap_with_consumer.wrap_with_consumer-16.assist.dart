@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
-// 16:     return <>Scaffold<>(
+// 16:     return «Scaffold»(
 // 17:       body: Container(),
 // ```
 //     Map();

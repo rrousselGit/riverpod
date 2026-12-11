@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "notifier_extends":
 // 12: // ignore: riverpod_lint/notifier_extends
-// 13: class <>NoExtends {
+// 13: class «NoExtends» {
 // 14:   int build() => 0;
 // ```
 // @riverpod

@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "functional_ref":
 // 12:   // ignore: riverpod_lint/functional_ref
-// 13:   <>ref<>,
+// 13:   «ref»,
 // 14: ) {
 // ```
 // int nameless(

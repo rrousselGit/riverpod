@@ -2,9 +2,9 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 255: // ignore: riverpod_lint/provider_dependencies
-// 256: <>void <>fn2<>(<>) <>{
-// 257:   <>fn<>(<>)<>;
-// 258: <>}
+// 256: «void fn2() {
+// 257:   fn();
+// 258: }»
 // ```
 //
 // // ignore: riverpod_lint/provider_dependencies

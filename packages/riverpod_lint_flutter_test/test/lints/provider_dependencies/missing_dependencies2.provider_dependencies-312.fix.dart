@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 311: // ignore: riverpod_lint/provider_dependencies
-// 312: @Dependencies(<>[<>]<>)
+// 312: @Dependencies(«[]»)
 // 313: class Stateful2 extends StatefulWidget {
 // ```
 //

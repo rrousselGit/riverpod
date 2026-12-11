@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 69: // ignore: riverpod_lint/provider_dependencies
-// 70: @Riverpod(keepAlive: false, dependencies: <>[<>dep<>]<>)
+// 70: @Riverpod(keepAlive: false, dependencies: «[dep]»)
 // 71: int noDepWithoutComma(Ref ref) {
 // ```
 //

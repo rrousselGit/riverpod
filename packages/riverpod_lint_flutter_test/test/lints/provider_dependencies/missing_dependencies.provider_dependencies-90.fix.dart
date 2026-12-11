@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 89: // ignore: riverpod_lint/provider_dependencies
-// 90: <>@<>Riverpod<>(<>keepAlive<>: <>false<>)
+// 90: «@Riverpod(keepAlive: false)»
 // 91: int customAnnotation(Ref ref) {
 // ```
 //

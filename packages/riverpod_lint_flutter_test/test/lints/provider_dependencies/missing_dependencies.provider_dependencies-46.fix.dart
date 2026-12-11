@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "provider_dependencies":
 // 45: // ignore: riverpod_lint/provider_dependencies
-// 46: @Dependencies(<>[<>dep<>]<>)
+// 46: @Dependencies(«[dep]»)
 // 47: class UnusedDepWidget extends ConsumerWidget {
 // ```
 //

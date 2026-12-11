@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "missing_provider_scope":
 // 24:   // ignore: riverpod_lint/missing_provider_scope
-// 25:   <>runApp<>(
+// 25:   «runApp»(
 // 26:     MyApp(),
 // ```
 //   // ignore: riverpod_lint/missing_provider_scope

@@ -1,7 +1,7 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_statefulHookWidget":
-// 13: <>class <>Stateless <>extends <>StatelessWidget <>{
+// 13: «class Stateless extends StatelessWidget {»
 // 14:   const Stateless({super.key});
 // ```
 // import '../../test_annotation.dart';
