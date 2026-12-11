@@ -3,6 +3,8 @@
 - Fixed `unsupported_provider_value` never reporting anything.
 - Fixed the `provider_dependencies` fix producing `@Riverpod(, dependencies: [...])`
   on a `@Riverpod()` annotation without arguments.
+- Fixed "Wrap with ProviderScope" being offered only with the cursor on the
+  `const` or `new` keyword of a widget creation, not on its name.
 
 ## 3.2.0 - 2026-11-06
 

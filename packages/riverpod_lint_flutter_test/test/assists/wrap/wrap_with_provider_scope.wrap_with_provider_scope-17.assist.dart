@@ -1,22 +1,26 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_provider_scope":
-// 34:       onPressed: () => onSaved?.call(),
-// 35:       child: «const» Placeholder(),
-// 36:     );
+// 17:     return «Scaffold»(
+// 18:       body: Container(),
 // ```
-//     return ElevatedButton(
-//       onPressed: () => onSaved?.call(),
-// -       child: const Placeholder(),
-// +       child: ProviderScope(child: const Placeholder(),),
-//     );
+//     Map();
+//
+// -     return Scaffold(
+// -       body: Container(),
+// -     );
+// +     return ProviderScope(child: Scaffold(
+// +       body: Container(),
+// +     ),);
 //   }
+// }
 // ```
 @TestFor.wrap_with_provider_scope
 library;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' as material;
 
 import '../../test_annotation.dart';
 
@@ -27,7 +31,7 @@ class MyWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     Map();
 
-    return Scaffold(body: Container());
+    return ProviderScope(child: Scaffold(body: Container()));
   }
 }
 
@@ -41,7 +45,22 @@ class MyConsumer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ElevatedButton(
       onPressed: () => onSaved?.call(),
-      child: ProviderScope(child: const Placeholder()),
+      child: const Placeholder(),
+    );
+  }
+}
+
+class NamedAndPrefixed extends StatelessWidget {
+  const NamedAndPrefixed({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox.shrink(),
+        material.Placeholder(),
+        new Placeholder(),
+      ],
     );
   }
 }
