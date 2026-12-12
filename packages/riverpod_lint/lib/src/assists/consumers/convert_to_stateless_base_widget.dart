@@ -143,14 +143,13 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       final createStateMethod = widgetClass.members
           .whereType<MethodDeclaration>()
           .firstWhereOrNull((element) => element.name.lexeme == 'createState');
-      if (createStateMethod != null) {
-        builder.addDeletion(
-          range.startOffsetEndOffset(
-            createStateMethod.offset - 1,
-            createStateMethod.end + 1,
-          ),
-        );
-      }
+      final createStateRange = createStateMethod == null
+          ? null
+          : range.startOffsetEndOffset(
+              createStateMethod.offset - 1,
+              createStateMethod.end + 1,
+            );
+      if (createStateRange != null) builder.addDeletion(createStateRange);
 
       // Search for the associated State class
       final stateClass = findStateClass(widgetClass);
@@ -172,15 +171,16 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       final elementsToMove = <Element>{};
       for (final member in stateClass.members) {
         if (member is FieldDeclaration) {
-          if (member.isStatic) {
-            return;
-          }
           for (final fieldNode in member.fields.variables) {
             final fieldElement =
                 fieldNode.declaredFragment?.element as FieldElement?;
             if (fieldElement == null) continue;
-            if (!fieldsAssignedInConstructors.contains(fieldElement)) {
-              nodesToMove.add(member);
+            // Static fields move even when a constructor assigns them, as
+            // they are not bound to an instance.
+            if (fieldElement.isStatic ||
+                !fieldsAssignedInConstructors.contains(fieldElement)) {
+              // A declaration with several variables is moved only once.
+              if (!nodesToMove.contains(member)) nodesToMove.add(member);
               elementsToMove.add(fieldElement);
 
               final getter = fieldElement.getter;
@@ -195,9 +195,6 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
             }
           }
         } else if (member is MethodDeclaration) {
-          if (member.isStatic) {
-            return;
-          }
           if (!_isDefaultOverride(member)) {
             nodesToMove.add(member);
             elementsToMove.add(member.declaredFragment!.element);
@@ -212,6 +209,43 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
         for (final member in stateClass.members)
           if (!nodesToMove.contains(member)) range.deletionRange(member),
       ];
+      // Static members move with the rest, so references to them through the
+      // State class now go through the widget. References in deleted code
+      // are left alone, and those between the widget and its State are
+      // rewritten in the text that is moved after the State.
+      final widgetName = widgetClass.declaredFragment!.element.displayName;
+      final outsideRange = SourceRange(
+        widgetClass.end,
+        stateClass.offset - widgetClass.end,
+      );
+      final buildParameters = stateClass.members
+          .whereType<MethodDeclaration>()
+          .firstWhereOrNull((element) => element.name.lexeme == 'build')
+          ?.parameters;
+      final skippedRanges = [
+        ?createStateRange,
+        ...deleteRanges,
+        // The State heading, annotations included, and the build parameters
+        // are replaced as a whole.
+        range.startStart(stateClass, stateClass.body),
+        if (buildParameters != null) range.node(buildParameters),
+      ];
+      final staticReferences = _StaticReferenceFinder(
+        stateClass.declaredFragment!.element,
+      );
+      unit.accept(staticReferences);
+      final outsideReferences = <SimpleIdentifier>[];
+      for (final reference in staticReferences.references) {
+        if (outsideRange.contains(reference.offset)) {
+          outsideReferences.add(reference);
+          continue;
+        }
+        if (skippedRanges.any((range) => range.contains(reference.offset))) {
+          continue;
+        }
+        builder.addSimpleReplacement(range.node(reference), widgetName);
+      }
+
       for (final node in nodesToMove) {
         final visitor = _ReplacementEditBuilder(
           widgetClass.declaredFragment!.element,
@@ -228,14 +262,18 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       if (buildMethod == null) return;
 
       final source = unit.declaredFragment!.source;
-      final outsideRange = SourceRange(
-        widgetClass.end,
-        stateClass.offset - widgetClass.end,
-      );
-      final outsideLines = source.contents.data.substring(
+      var outsideLines = source.contents.data.substring(
         outsideRange.offset,
         outsideRange.end,
       );
+      for (final reference in outsideReferences.reversed) {
+        final offset = reference.offset - outsideRange.offset;
+        outsideLines = outsideLines.replaceRange(
+          offset,
+          offset + reference.length,
+          widgetName,
+        );
+      }
       if (outsideLines.trim().isNotEmpty) {
         builder.addSimpleInsertion(
           stateClass.end,
@@ -348,6 +386,19 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
         element.enclosingElement == widgetClassElement &&
         !elementsToMove.contains(element)) {
       final parent = node.parent;
+      final (target, operatorEnd) = switch (parent) {
+        PrefixedIdentifier() => (parent.prefix, parent.period.end),
+        MethodInvocation(:final target?, :final operator?) => (
+          target,
+          operator.end,
+        ),
+        PropertyAccess(:final target?) => (target, parent.operator.end),
+        _ => (null, null),
+      };
+      // Only `widget.` and `Widget.` become implicit. Other receivers, such
+      // as a parameter typed as the widget, are kept.
+      if (target == null || operatorEnd == null || !_isWidget(target)) return;
+
       if (parent is PrefixedIdentifier) {
         final grandParent = parent.parent;
 
@@ -362,27 +413,40 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
           }
           deleteRanges.add(SourceRange(grandParent.leftBracket.end - 1, 1));
         }
-        final offset = parent.prefix.offset;
-        final length = parent.period.end - offset;
-        deleteRanges.add(SourceRange(offset, length));
-      } else if (parent is MethodInvocation) {
-        final target = parent.target;
-        final operator = parent.operator;
-        if (target != null && operator != null) {
-          final offset = target.offset;
-          final length = operator.end - offset;
-          deleteRanges.add(SourceRange(offset, length));
-        }
-      } else if (parent is PropertyAccess) {
-        final target = parent.target;
-        final operator = parent.operator;
-        if (target != null) {
-          final offset = target.offset;
-          final length = operator.end - offset;
-          deleteRanges.add(SourceRange(offset, length));
-        }
       }
+      deleteRanges.add(range.startOffsetEndOffset(target.offset, operatorEnd));
     }
+  }
+
+  bool _isWidget(Expression target) {
+    final element = switch (target) {
+      SimpleIdentifier(:final element) => element,
+      PropertyAccess(target: ThisExpression(), :final propertyName) =>
+        propertyName.element,
+      _ => null,
+    };
+    if (element == widgetClassElement) return true;
+    return element is PropertyAccessorElement &&
+        element.name == 'widget' &&
+        element.enclosingElement.name == 'State';
+  }
+}
+
+/// Finds the State class names used to reach its static members, as in
+/// `_MyState.value` or `_MyState.method()`.
+class _StaticReferenceFinder extends RecursiveAstVisitor<void> {
+  _StaticReferenceFinder(this.stateElement);
+
+  final ClassElement stateElement;
+  final references = <SimpleIdentifier>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final parent = node.parent;
+    final isTarget =
+        (parent is PrefixedIdentifier && parent.prefix == node) ||
+        (parent is MethodInvocation && parent.target == node);
+    if (isTarget && node.element == stateElement) references.add(node);
   }
 }
 
