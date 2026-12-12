@@ -3,9 +3,9 @@ library;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../test_annotation.dart';
+import '../../../test_annotation.dart';
 
-part 'class_based_to_functional_provider.g.dart';
+part 'no_return_type.g.dart';
 
 @riverpod
 class NoReturnType extends _$NoReturnType {
