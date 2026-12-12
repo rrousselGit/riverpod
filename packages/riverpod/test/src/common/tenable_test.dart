@@ -44,11 +44,14 @@ void main() {
       );
     });
 
-    test('does not call the callback when the future fails', () {
+    test('does not call the callback when the future fails', () async {
       final FutureOr<int> value = Future.error(StateError('error'));
       var called = false;
 
-      expect(value.then((value) => called = true), throwsA(isStateError));
+      await expectLater(
+        value.then((value) => called = true),
+        throwsA(isStateError),
+      );
       expect(called, false);
     });
   });
