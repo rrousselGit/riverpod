@@ -1,9 +1,9 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "missing_provider_scope":
-// 24:   // ignore: riverpod_lint/missing_provider_scope
-// 25:   «runApp»(
-// 26:     MyApp(),
+// 10:   // ignore: riverpod_lint/missing_provider_scope
+// 11:   «runApp»(
+// 12:     MyApp(),
 // ```
 //   // ignore: riverpod_lint/missing_provider_scope
 //   runApp(
@@ -18,16 +18,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../test_annotation.dart';
-
-void main() {
-  // ignore: riverpod_lint/missing_provider_scope
-  runApp(MyApp());
-  runApp(ProviderScope(child: MyApp()));
-  runApp(
-    UncontrolledProviderScope(container: ProviderContainer(), child: MyApp()),
-  );
-}
+import '../../test_annotation.dart';
 
 void definitelyNotAMain() {
   // ignore: riverpod_lint/missing_provider_scope
