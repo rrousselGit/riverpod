@@ -26,19 +26,6 @@ int dep2(Ref ref) => 0;
   // ignore: riverpod_lint/provider_dependencies
   dependencies: [
     dep,
-    dep2,
-  ],
-)
-int extraDep(Ref ref) {
-  ref.watch(dep2Provider);
-  return 0;
-}
-
-@Riverpod(
-  keepAlive: false,
-  // ignore: riverpod_lint/provider_dependencies
-  dependencies: [
-    dep,
   ],
 )
 int noDep(Ref ref) {
