@@ -27,13 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-@Riverpod(dependencies: [])
-int watchGeneratedRootButEmptyDependencies(
-  Ref ref,
-) {
-  return ref.watch(generatedRootProvider);
-}
-
 // Check "dependencies" specified but missing dependency
 
 @Riverpod(dependencies: [dep])
