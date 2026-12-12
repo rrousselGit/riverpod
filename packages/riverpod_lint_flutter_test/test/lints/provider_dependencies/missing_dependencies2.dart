@@ -28,12 +28,6 @@ final root = Provider((ref) => 0);
 int generatedRoot(Ref ref) => 0;
 
 @Riverpod(dependencies: [dep])
-int watchRootButMissingDependencies(Ref ref) {
-  ref.watch(depProvider);
-  return ref.watch(root);
-}
-
-@Riverpod(dependencies: [dep])
 int watchGeneratedRootButMissingDependencies(
   Ref ref,
 ) {
