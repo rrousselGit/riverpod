@@ -83,13 +83,16 @@ $ dart_mutant run --plan plan.json
 dart_mutant: plan.json: targets[0]: unknown key "test"
 ```
 
-The keys are `version` and `targets`, and in a target `file` and `tests`. It is the reason `test-gates.json` refuses unknown keys: a misspelt key that is silently ignored is a plan that says less than was meant, and the run that follows looks like the full one.
+**A target may have a `name`**, a regular expression: only the tests whose name matches it are run on the mutants of its file, given to the test runner as `--name`. It is for a test file that many files share, such as one that runs a fixture per file. The mutants of such a file are not built in (see below), as only the test runner reads the name.
+
+The keys are `version` and `targets`, and in a target `file`, `tests` and `name`. It is the reason `test-gates.json` refuses unknown keys: a misspelt key that is silently ignored is a plan that says less than was meant, and the run that follows looks like the full one.
 
 ### Options
 
 | Option            | Meaning                                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------------------------- |
 | `--dir <package>` | The package to mutate. Default: `.`, the current directory                                           |
+| `--tests-in <package>` | The package that holds the tests, when it is another than the one that is mutated (a path as your shell sees it). The test files, those of a plan as well, are relative to it, and the test command is the one of that package, started in it. As those tests import the package itself, not a copy of it, the mutants are then run one at a time, in place (`--jobs 1`) |
 | `--plan <file>`   | The plan file (a path as your shell sees it). Not together with files as arguments                   |
 | `--only <file>`   | Limit the run to this file of the plan or of the arguments. May be given more than once. A path that is not a file of the run is wrong usage. The report keeps what it says about the other files, when this version of the tool wrote it. It is what `--gate` is in `test_gates`; this tool knows no list of gates and is given files, hence `--only` |
 | `--report <path>` | Where the report is written (a path as your shell sees it). Default: `reports/mutation/mutation.json` in the package. A file that is already there is only replaced when it is a report |

@@ -285,6 +285,51 @@ void main() {
       expect((report()['files']! as Map).keys, ['lib/b.dart', 'lib/a.dart']);
     });
 
+    test('a name is given to the test runner as --name', () async {
+      package.fakeTest('lib/a.dart', [
+        'expect: x + y',
+      ], at: 'test/all_test.dart');
+      expect(
+        await planned({
+          'version': 1,
+          'targets': [
+            {
+              'file': 'lib/a.dart',
+              'tests': ['test/all_test.dart'],
+              'name': '^a ',
+            },
+          ],
+        }),
+        0,
+      );
+      expect(package.runs, isNotEmpty);
+      for (final run in package.runs) {
+        expect(run, contains('--name=^a  --fail-fast'));
+      }
+      expect(statusesOf('lib/a.dart'), ['Killed']);
+    });
+
+    test('--tests-in: the tests are those of another package, started in '
+        'it, and the mutants are run in place', () async {
+      final tests = PackageFixture(name: 'tests');
+      addTearDown(tests.delete);
+      tests.fakeTest('${package.path}/lib/a.dart', [
+        'expect: x + y',
+      ], at: 'test/a_test.dart');
+      tests.fakeTest('${package.path}/lib/b.dart', [
+        'expect: x * y - x',
+      ], at: 'test/b_test.dart');
+      expect(await mutate(['--tests-in', tests.path, 'lib/a.dart']), 0);
+      expect(package.err, [contains('--tests-in')]);
+      expect(package.runs, isEmpty);
+      expect(tests.runs, [
+        endsWith('--timeout 10s test/a_test.dart'),
+        endsWith('--timeout 10s test/a_test.dart'),
+      ]);
+      expect(statusesOf('lib/a.dart'), ['Killed']);
+      expectFilesUntouched();
+    });
+
     test('a test that is not there, and no test: the file fails, the '
         'others are run', () async {
       killEverything();
