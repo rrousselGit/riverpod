@@ -9,7 +9,6 @@ packages/riverpod/lib/src/common/env.dart
 packages/riverpod/lib/src/common/internal_lints.dart
 packages/riverpod/lib/src/common/listenable.dart
 packages/riverpod/lib/src/common/pragma.dart
-packages/riverpod/lib/src/common/tenable.dart
 packages/riverpod/lib/src/core/base_ref.dart
 packages/riverpod/lib/src/core/provider/functional_provider.dart
 packages/riverpod_analyzer_utils/lib/src/analyzer_utils.dart
