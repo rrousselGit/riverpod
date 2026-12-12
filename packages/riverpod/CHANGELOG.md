@@ -9,6 +9,7 @@
 - Fixed reading `provider.notifier` throwing a type error when a generated
   `Notifier` is overridden with `overrideWithValue`. This requires regenerating
   the code with the latest `riverpod_generator`.
+- Removed the unused internal `onCancel` and `hasListeners` of `$Observable`.
 
 ## 3.5.0 - 2026-11-06
 
