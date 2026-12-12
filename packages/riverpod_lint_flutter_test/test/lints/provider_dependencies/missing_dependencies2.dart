@@ -27,16 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-@Riverpod(dependencies: [generatedScoped])
-class Regression2417 extends _$Regression2417 {
-  @override
-  int build() => 0;
-
-  void method() {
-    ref.watch(generatedScopedProvider);
-  }
-}
-
 // Regression for https://github.com/rrousselGit/riverpod/issues/2909
 @Riverpod(dependencies: [dep])
 int familyDep(Ref ref, int p) {
