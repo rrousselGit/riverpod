@@ -32,7 +32,6 @@ part of '../framework.dart';
 /// Mutation code. This should be in riverpod_annotation, but has to be here
 /// for the sake of ProviderObserver.
 @internal
-@publicInCodegenMutation
 const mutationZoneKey = #_mutation;
 
 /// A transaction object used within [Mutation.run].
