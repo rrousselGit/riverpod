@@ -1,9 +1,9 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_provider_scope":
-// 33:   Widget build(BuildContext context, WidgetRef ref) {
-// 34:     return «ElevatedButton»(
-// 35:       onPressed: () => onSaved?.call(),
+// 22:   Widget build(BuildContext context, WidgetRef ref) {
+// 23:     return «ElevatedButton»(
+// 24:       onPressed: () => onSaved?.call(),
 // ```
 //   @override
 //   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,20 +23,11 @@ library;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+// Imported up front so that the goldens do not show the assists adding it.
+// ignore: unused_import
 import 'package:material_ui/material_ui.dart' as material;
 
-import '../../test_annotation.dart';
-
-class MyWidget extends StatelessWidget {
-  const MyWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Map();
-
-    return Scaffold(body: Container());
-  }
-}
+import '../../../test_annotation.dart';
 
 // Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
 class MyConsumer extends ConsumerWidget {
@@ -54,24 +45,3 @@ class MyConsumer extends ConsumerWidget {
     );
   }
 }
-
-class NamedAndPrefixed extends StatelessWidget {
-  const NamedAndPrefixed({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox.shrink(),
-        material.Placeholder(),
-        new Placeholder(),
-      ],
-    );
-  }
-}
-
-// Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
-final provider = Provider((ref) {
-  final VoidCallback? onSaved = null;
-  onSaved?.call();
-});
