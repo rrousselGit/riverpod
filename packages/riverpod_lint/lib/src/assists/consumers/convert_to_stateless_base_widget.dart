@@ -250,14 +250,8 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
         builder.addDeletion(range);
       }
 
-      final widgetEnd = switch (widgetClass.body) {
-        BlockClassBody(:final rightBracket) => rightBracket,
-        EmptyClassBody() => null,
-      };
-      final stateHeadingEnd = switch (stateClass.body) {
-        BlockClassBody(:final leftBracket) => leftBracket,
-        EmptyClassBody() => null,
-      };
+      final widgetEnd = widgetClass.rightBracket;
+      final stateHeadingEnd = stateClass.leftBracket;
 
       if (widgetEnd != null && stateHeadingEnd != null) {
         builder.addDeletion(range.startEnd(widgetEnd, stateHeadingEnd));
