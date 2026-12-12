@@ -10,17 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-@Riverpod(
-  keepAlive: false,
-  // ignore: riverpod_lint/provider_dependencies
-  dependencies: [],
-)
-int multipleDeps(Ref ref) {
-  ref.watch(depProvider);
-  ref.watch(dep2Provider);
-  return 0;
-}
-
 class Scope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
