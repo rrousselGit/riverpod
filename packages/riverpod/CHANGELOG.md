@@ -1,5 +1,6 @@
 ## Unreleased patch
 
+- Fix the retry count never resetting after a provider builds successfully. A later failure now starts again from the first retry delay, and a provider that recovered no longer stops retrying for good once it has failed `maxRetries` times in total (#5018). (thanks to @yeegz)
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - Fix the devtool failing to refresh when several tools inspect an application at the same time.
 - Fix an `autoDispose` provider being disposed while still listened to or kept
