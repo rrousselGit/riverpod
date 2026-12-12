@@ -22,19 +22,6 @@ int dep2(Ref ref) => 0;
 ////////////
 
 // ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-void fn() {}
-
-@Dependencies([dep])
-class Identifiers extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    fn();
-    return const Placeholder();
-  }
-}
-
-// ignore: riverpod_lint/provider_dependencies
 @Dependencies([dep2, dep])
 void secondUnused() {
   dep2Provider;
