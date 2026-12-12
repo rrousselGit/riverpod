@@ -9,13 +9,6 @@ part 'class_based_to_functional_provider.g.dart';
 
 /// Some comment
 @riverpod
-class Example extends _$Example {
-  @override
-  int build() => 0;
-}
-
-/// Some comment
-@riverpod
 class ExampleFamily extends _$ExampleFamily {
   @override
   int build({required int a, String b = '42'}) {
