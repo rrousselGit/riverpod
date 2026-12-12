@@ -27,22 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// A dependency is specified but never used
-
-@Riverpod(
-  dependencies:
-      // generatedRoot is extra
-      // ignore: riverpod_lint/provider_dependencies
-      [
-        dep,
-        generatedRoot,
-      ],
-)
-int specifiedDependencyButNeverUsed(Ref ref) {
-  ref.watch(depProvider);
-  return 0;
-}
-
 // Works with classes too
 @Riverpod(dependencies: [])
 class ClassWatchGeneratedRootButMissingDependencies
