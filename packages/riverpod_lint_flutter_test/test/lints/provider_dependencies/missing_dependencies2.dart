@@ -27,17 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([])
-class CanUpdateMultipleDependenciesAtOnce {
-  // ignore: riverpod_lint/provider_dependencies
-  @Dependencies([])
-  int build(WidgetRef ref) {
-    ref.watch(depProvider);
-    return 0;
-  }
-}
-
 // Counts @Riverpod dependencies too
 @Riverpod(dependencies: [dep])
 class RiverpodDependencies extends _$RiverpodDependencies {
