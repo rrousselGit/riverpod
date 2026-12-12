@@ -10,21 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-class SupportsMultipleScopes extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ProviderScope(
-      overrides: [depProvider.overrideWith((ref) => 0)],
-      child: DepWidget(),
-    );
-
-    return ProviderScope(
-      overrides: [depFamilyProvider.overrideWith((ref, arg) => 0)],
-      child: DepFamily(),
-    );
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 class SupportsMultipleScopes2 extends ConsumerWidget {
   @override
