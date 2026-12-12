@@ -21,15 +21,6 @@ int dep2(Ref ref) => 0;
 
 ////////////
 
-@Riverpod(
-  keepAlive: false,
-  // ignore: riverpod_lint/provider_dependencies
-  dependencies: [
-    root,
-  ],
-)
-int rootDep(Ref ref) => 0;
-
 // ignore: riverpod_lint/provider_dependencies
 @Dependencies([dep])
 class StateNotFound extends ConsumerStatefulWidget {
