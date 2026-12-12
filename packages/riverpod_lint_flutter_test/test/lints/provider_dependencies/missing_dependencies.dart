@@ -10,21 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-class SupportsNestedScopes extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProviderScope(
-      overrides: [depFamilyProvider.overrideWith((ref, arg) => 0)],
-      child: ProviderScope(
-        overrides: [depProvider.overrideWith((ref) => 0)],
-        child: DepFamily(
-          child: DepWidget(),
-        ),
-      ),
-    );
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 class IncompleteFamilyOverride extends ConsumerWidget {
   @override
