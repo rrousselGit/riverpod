@@ -105,12 +105,8 @@ class _FindNestedDependency extends RecursiveRiverpodAstVisitor {
 
   @override
   void visitProviderOverrideExpression(ProviderOverrideExpression node) {
-    // Disable the lint for overrides. But only if the override isn't
-    // `overrides: [provider]`.
-    if (node.node.safeCast<Expression>()?.providerListenable != null) {
-      super.visitProviderOverrideExpression(node);
-      return;
-    }
+    // Disable the lint for overrides. Only families can be used as an override
+    // on their own (`overrides: [family]`), and they are not listened to.
   }
 
   @override
