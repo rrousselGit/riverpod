@@ -9,29 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class HookConsumerWithField extends HookConsumerWidget {
-  const HookConsumerWithField({
-    super.key,
-    required this.field,
-  });
-
-  final int field;
-  static final int staticField = 42;
-
-  @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    return Column(
-      children: [
-        Text('$field'),
-        Text('$staticField'),
-      ],
-    );
-  }
-}
-
 class FooClass {
   final bar = 42;
 }
