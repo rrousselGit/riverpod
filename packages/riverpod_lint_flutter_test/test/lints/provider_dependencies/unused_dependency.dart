@@ -26,17 +26,6 @@ int dep2(Ref ref) => 0;
   dependencies: [
     dep,
   ],
-  keepAlive: false,
-)
-int dependenciesFirstThenKeepAlive(Ref ref) {
-  return 0;
-}
-
-@Riverpod(
-  // ignore: riverpod_lint/provider_dependencies
-  dependencies: [
-    dep,
-  ],
 )
 int noDepNoParam(Ref ref) {
   return 0;
