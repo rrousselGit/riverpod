@@ -28,7 +28,8 @@ const _header = '''
 # `test` says how CI runs the tests of each package, from its dependencies:
 #   none      No test/ folder.
 #   chrome    `flutter test --platform chrome`, for DevTools extensions,
-#             which only run on the web.
+#             which only run on the web. For coverage, their tests not
+#             marked `@TestOn('browser')` also run on the VM.
 #   flutter   `flutter test`, when it depends on Flutter.
 #   dart      `dart test` otherwise.
 ''';
