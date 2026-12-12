@@ -78,13 +78,13 @@ void main() {
 
   group('reportConfig', () {
     test('a whole run: the version of the mutators and nothing else', () {
-      expect(reportConfig(), {'mutatorsVersion': 2});
-      expect(reportConfig(notTested: ['lib/a.dart']), {'mutatorsVersion': 2});
+      expect(reportConfig(), {'mutatorsVersion': 3});
+      expect(reportConfig(notTested: ['lib/a.dart']), {'mutatorsVersion': 3});
     });
 
     test('a part: which one, and the files that could not be tested', () {
       expect(reportConfig(shard: const Shard(2, 4)), {
-        'mutatorsVersion': 2,
+        'mutatorsVersion': 3,
         'shard': {'index': 2, 'count': 4, 'notTested': <String>[]},
       });
       expect(
