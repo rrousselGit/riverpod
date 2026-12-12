@@ -10,17 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-class UnusedDepWidget extends ConsumerWidget {
-  const UnusedDepWidget({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return const Placeholder();
-  }
-}
-
 ////////////
 
 // ignore: riverpod_lint/provider_dependencies
