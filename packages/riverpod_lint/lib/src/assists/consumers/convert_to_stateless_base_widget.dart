@@ -205,7 +205,13 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
         }
       }
 
-      final deleteRanges = <SourceRange>[];
+      final deleteRanges = <SourceRange>[
+        // Members that do not move, such as constructors, the fields they
+        // assign and overrides that only call super, would not compile in
+        // the widget.
+        for (final member in stateClass.members)
+          if (!nodesToMove.contains(member)) range.deletionRange(member),
+      ];
       for (final node in nodesToMove) {
         final visitor = _ReplacementEditBuilder(
           widgetClass.declaredFragment!.element,
@@ -291,17 +297,20 @@ class _FieldFinder extends RecursiveAstVisitor<void> {
   final fieldsAssignedInConstructors = <FieldElement>{};
 
   @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (node.parent is FieldFormalParameter) {
-      final element = node.element;
-      if (element is FieldFormalParameterElement) {
-        final field = element.field;
-        if (field != null) {
-          fieldsAssignedInConstructors.add(field);
-        }
+  void visitFieldFormalParameter(FieldFormalParameter node) {
+    final element = node.declaredFragment?.element;
+    if (element is FieldFormalParameterElement) {
+      final field = element.field;
+      if (field != null) {
+        fieldsAssignedInConstructors.add(field);
       }
     }
 
+    super.visitFieldFormalParameter(node);
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
     if (node.parent is ConstructorFieldInitializer) {
       final element = node.element;
       if (element is FieldElement) {
@@ -383,7 +392,10 @@ bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
     Expression expression;
     if (body is BlockFunctionBody) {
       final statements = body.block.statements;
-      if (statements.isEmpty) return true;
+      // An empty method is only redundant if it overrides a State method.
+      if (statements.isEmpty) {
+        return _overridesInheritedMethod(methodDeclaration!);
+      }
       if (statements.length > 1) return false;
       final first = statements.first;
       if (first is! ExpressionStatement) return false;
@@ -395,11 +407,41 @@ bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
     }
     if (expression is MethodInvocation &&
         expression.target is SuperExpression &&
-        methodDeclaration!.name.lexeme == expression.methodName.name) {
+        methodDeclaration!.name.lexeme == expression.methodName.name &&
+        _forwardsParameters(methodDeclaration, expression.argumentList)) {
       return true;
     }
   }
   return false;
+}
+
+/// Whether [argumentList] passes the parameters of [methodDeclaration] as they
+/// are, in order. Other arguments, such as a cascade, change what super gets.
+bool _forwardsParameters(
+  MethodDeclaration methodDeclaration,
+  ArgumentList argumentList,
+) {
+  final parameters =
+      methodDeclaration.parameters?.parameters ?? const <FormalParameter>[];
+  final arguments = argumentList.arguments;
+  return arguments.length == parameters.length &&
+      arguments.indexed.every(
+        (entry) => switch (entry) {
+          (final index, SimpleIdentifier(:final element)) =>
+            element == parameters[index].declaredFragment?.element,
+          _ => false,
+        },
+      );
+}
+
+bool _overridesInheritedMethod(MethodDeclaration methodDeclaration) {
+  final element = methodDeclaration.declaredFragment!.element;
+  final stateElement = element.enclosingElement! as InterfaceElement;
+  return stateElement.lookUpInheritedMethod(
+        methodName: methodDeclaration.name.lexeme,
+        library: element.library,
+      ) !=
+      null;
 }
 
 // Concrete implementations for each widget type
