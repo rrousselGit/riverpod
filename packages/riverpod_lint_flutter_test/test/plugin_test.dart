@@ -57,7 +57,13 @@ Future<void> main() async {
   );
 
   for (final file in filesToAnalyze) {
-    group(p.basename(file.path), () {
+    final relativePath = p.posix.joinAll(
+      p.split(p.relative(file.absolute.path)),
+    );
+    // Named after the path rather than the name of the file, which other
+    // folders may use too: `--name` can then pick the fixtures of one lint
+    // or assist, by their folder.
+    group(relativePath, () {
       late final ResolvedUnitResult unit;
       late final ResolvedLibraryResult library;
       late final Set<String> testIds;
@@ -115,9 +121,6 @@ Future<void> main() async {
         id: (producer) => producer.fixKind!.id,
       );
 
-      final relativePath = p.posix.joinAll(
-        p.split(p.relative(file.absolute.path)),
-      );
       if (codegenExcludes.any((glob) => glob.matches(relativePath))) {
         test('excluded from codegen, so only contains failing cases', () {
           _verifyOnlyFailingProviders(
