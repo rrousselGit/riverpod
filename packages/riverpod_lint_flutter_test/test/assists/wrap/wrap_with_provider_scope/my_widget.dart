@@ -1,0 +1,25 @@
+@TestFor.wrap_with_provider_scope
+library;
+
+// Imported up front so that the goldens do not show the assists adding it.
+// ignore: unused_import
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+// Imported up front so that the goldens do not show the assists adding it.
+// ignore: unused_import
+import 'package:material_ui/material_ui.dart' as material;
+
+import '../../../test_annotation.dart';
+
+class MyWidget extends StatelessWidget {
+  const MyWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Map();
+
+    return Scaffold(
+      body: Container(),
+    );
+  }
+}
