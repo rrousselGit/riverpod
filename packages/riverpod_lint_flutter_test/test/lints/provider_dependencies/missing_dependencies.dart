@@ -10,22 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-// ignore: riverpod_lint/provider_dependencies
-class ConditionalScope extends ConsumerWidget {
-  ConditionalScope({super.key, required this.condition});
-  final bool condition;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProviderScope(
-      overrides: [
-        if (condition) depProvider.overrideWithValue(42),
-      ],
-      child: DepWidget(),
-    );
-  }
-}
-
 class Scope4 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
