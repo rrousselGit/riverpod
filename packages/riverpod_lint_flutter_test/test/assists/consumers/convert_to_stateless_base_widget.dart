@@ -9,20 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class ConsumerStateful extends ConsumerStatefulWidget {
-  const ConsumerStateful({super.key});
-
-  @override
-  ConsumerState<ConsumerStateful> createState() => _ConsumerStatefulState();
-}
-
-class _ConsumerStatefulState extends ConsumerState<ConsumerStateful> {
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
-}
-
 class HookConsumerStateful extends StatefulHookConsumerWidget {
   const HookConsumerStateful({super.key});
 
