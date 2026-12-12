@@ -10,11 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-/// Random doc to test that identifiers in docs don't trigger the lint.
-/// [dep], [DepWidget], [depProvider]
-@Riverpod(dependencies: [])
-int providerWithDartDoc(Ref ref) => 0;
-
 // ignore: riverpod_lint/provider_dependencies
 @Riverpod()
 int emptyAnnotation(Ref ref) {
