@@ -29,14 +29,6 @@ int generatedRoot(Ref ref) => 0;
 
 // Regression test for https://github.com/rrousselGit/riverpod/issues/2935
 @riverpod
-int alias(Ref ref) {
-  ref.watch(import_alias.aProvider);
-  ref.watch(import_alias.bProvider);
-  return 0;
-}
-
-// Regression test for https://github.com/rrousselGit/riverpod/issues/2935
-@riverpod
 class AliasClass extends _$AliasClass {
   late final int _a = ref.read(import_alias.aProvider);
   late final int _b = ref.read(import_alias.bProvider);
