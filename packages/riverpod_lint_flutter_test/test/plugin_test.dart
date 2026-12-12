@@ -5,12 +5,13 @@ import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analysis_server_plugin/registry.dart';
 import 'package:analysis_server_plugin/src/correction/fix_generators.dart';
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/src/dart/analysis/file_byte_store.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/ignore_comments/ignore_info.dart';
 import 'package:analyzer/src/lint/config.dart';
@@ -38,9 +39,21 @@ Future<void> main() async {
   final filesToAnalyze = await _findFilesToAnalyze().toList();
   final codegenExcludes = _readCodegenExcludes();
 
-  final collection = AnalysisContextCollection(
+  // What the analyzer computes of the fixtures and of what they import (the
+  // whole of Flutter) is kept for the next run, as the analysis server does.
+  // It is most of the time of a run that only tests a few fixtures, as those
+  // of scripts/mutation.sh do.
+  final cache = Directory(p.join('.dart_tool', 'plugin_test_analysis'))
+    ..createSync(recursive: true);
+  final byteStore = FileByteStore(cache.absolute.path);
+  // It writes in the background: without this, a run may end before it is
+  // done.
+  tearDownAll(byteStore.flush);
+
+  final collection = AnalysisContextCollectionImpl(
     includedPaths: filesToAnalyze.map((e) => e.absolute.path).toList(),
     sdkPath: dartSdkPath,
+    byteStore: byteStore,
   );
 
   for (final file in filesToAnalyze) {
