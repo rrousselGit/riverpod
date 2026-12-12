@@ -72,7 +72,6 @@ baseline:
     packages/riverpod_generator/test/integration/generated.dart: 1
     packages/riverpod_generator/test/integration/sync.dart: 1
     packages/riverpod_lint/lib/src/assists/consumers/convert_to_stateless_base_widget.dart: 1
-    packages/riverpod_lint/lib/src/debug.dart: 1
     packages/riverpod_sqflite/example/lib/generated.dart: 1
   todos:
     packages/riverpod_analyzer_utils/analysis_options.yaml: 1

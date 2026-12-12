@@ -8,6 +8,7 @@
 - Fixed "Wrap with Consumer" not being offered with the cursor on the `const`
   or `new` keyword of a widget creation, or on the name of a named constructor,
   and wrapping the enclosing widget when the cursor is on a type argument.
+- Removed `printDebugInfo`, an internal helper that nothing used.
 
 ## 3.2.0 - 2026-11-06
 
