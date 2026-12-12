@@ -27,14 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Check "dependencies" specified and contains dependency
-@Riverpod(dependencies: [generatedScoped])
-int watchGeneratedScopedAndContainsDependency(
-  Ref ref,
-) {
-  return ref.watch(generatedScopedProvider);
-}
-
 @Riverpod(
   dependencies:
       // The dependency is redundant because it is not a scoped provider
