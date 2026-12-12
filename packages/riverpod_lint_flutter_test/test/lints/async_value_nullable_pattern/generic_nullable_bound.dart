@@ -4,7 +4,7 @@ library;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../test_annotation.dart';
+import '../../test_annotation.dart';
 
 void fn3<TestT extends Object?>(TestT obj) {
   switch (obj) {
