@@ -1,10 +1,12 @@
 @TestFor.wrap_with_consumer
 library;
 
+// Imported up front so that the goldens do not show the assists adding it.
+// ignore: unused_import
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../test_annotation.dart';
+import '../../../test_annotation.dart';
 
 class Generic<T> extends StatelessWidget {
   const Generic({super.key});
