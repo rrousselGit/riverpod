@@ -407,11 +407,31 @@ bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
     }
     if (expression is MethodInvocation &&
         expression.target is SuperExpression &&
-        methodDeclaration!.name.lexeme == expression.methodName.name) {
+        methodDeclaration!.name.lexeme == expression.methodName.name &&
+        _forwardsParameters(methodDeclaration, expression.argumentList)) {
       return true;
     }
   }
   return false;
+}
+
+/// Whether [argumentList] passes the parameters of [methodDeclaration] as they
+/// are, in order. Other arguments, such as a cascade, change what super gets.
+bool _forwardsParameters(
+  MethodDeclaration methodDeclaration,
+  ArgumentList argumentList,
+) {
+  final parameters =
+      methodDeclaration.parameters?.parameters ?? const <FormalParameter>[];
+  final arguments = argumentList.arguments;
+  return arguments.length == parameters.length &&
+      arguments.indexed.every(
+        (entry) => switch (entry) {
+          (final index, SimpleIdentifier(:final element)) =>
+            element == parameters[index].declaredFragment?.element,
+          _ => false,
+        },
+      );
 }
 
 bool _overridesInheritedMethod(MethodDeclaration methodDeclaration) {

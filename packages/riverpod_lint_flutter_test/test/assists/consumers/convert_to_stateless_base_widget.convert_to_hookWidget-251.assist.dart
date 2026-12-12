@@ -37,6 +37,15 @@
 // -   @override
 // -   void didChangeDependencies() => super.didChangeDependencies();
 // -
+// -   @override
+// -   void didUpdateWidget(StatefulWithStateMembers oldWidget) =>
+// -       super.didUpdateWidget(oldWidget);
+// -
+// -   // Changes what super receives, so it moves.
+// -   @override
+// -   void debugFillProperties(properties) =>
+// -       super.debugFillProperties(properties..emptyBodyDescription = 'empty');
+// -
 // -   int sum() => moved + mutable + widget.field;
 // + class StatefulWithStateMembers extends HookWidget {
 // +   // Not const, as the State has a mutable field, which moves to the widget.
@@ -48,6 +57,11 @@
 // +
 // +   final int moved = 3;
 // +   int mutable = 4;
+// +
+// +   // Changes what super receives, so it moves.
+// +   @override
+// +   void debugFillProperties(properties) =>
+// +       super.debugFillProperties(properties..emptyBodyDescription = 'empty');
 // +
 // +   int sum() => moved + mutable + field;
 //
@@ -283,6 +297,11 @@ class StatefulWithStateMembers extends HookWidget {
 
   final int moved = 3;
   int mutable = 4;
+
+  // Changes what super receives, so it moves.
+  @override
+  void debugFillProperties(properties) =>
+      super.debugFillProperties(properties..emptyBodyDescription = 'empty');
 
   int sum() => moved + mutable + field;
 

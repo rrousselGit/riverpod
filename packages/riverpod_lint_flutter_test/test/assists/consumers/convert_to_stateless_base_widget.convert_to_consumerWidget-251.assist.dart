@@ -37,6 +37,15 @@
 // -   @override
 // -   void didChangeDependencies() => super.didChangeDependencies();
 // -
+// -   @override
+// -   void didUpdateWidget(StatefulWithStateMembers oldWidget) =>
+// -       super.didUpdateWidget(oldWidget);
+// -
+// -   // Changes what super receives, so it moves.
+// -   @override
+// -   void debugFillProperties(properties) =>
+// -       super.debugFillProperties(properties..emptyBodyDescription = 'empty');
+// -
 // -   int sum() => moved + mutable + widget.field;
 // -
 // -   // Empty, but not an override, so it moves.
@@ -54,6 +63,11 @@
 // +
 // +   final int moved = 3;
 // +   int mutable = 4;
+// +
+// +   // Changes what super receives, so it moves.
+// +   @override
+// +   void debugFillProperties(properties) =>
+// +       super.debugFillProperties(properties..emptyBodyDescription = 'empty');
 // +
 // +   int sum() => moved + mutable + field;
 // +
@@ -295,6 +309,11 @@ class StatefulWithStateMembers extends ConsumerWidget {
 
   final int moved = 3;
   int mutable = 4;
+
+  // Changes what super receives, so it moves.
+  @override
+  void debugFillProperties(properties) =>
+      super.debugFillProperties(properties..emptyBodyDescription = 'empty');
 
   int sum() => moved + mutable + field;
 
