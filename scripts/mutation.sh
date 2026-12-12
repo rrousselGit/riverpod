@@ -236,22 +236,34 @@ if [ -n "$shard" ]; then
   exit 0
 fi
 
-ensure_pub_global coverage coverage
+# How the tests of the package are run (see test_runner): dart or flutter.
+runner="$(test_runner "$package")" || exit
+[ "$runner" = flutter ] || ensure_pub_global coverage coverage
+
+# Writes to $2 the lcov report of the lines of lib/ that the test $1 runs.
+test_coverage() {
+  if [ "$runner" = flutter ]; then
+    flutter test --no-pub --coverage --coverage-path "$2" "$1"
+    return
+  fi
+  local raw status=0
+  raw="$(mktemp -d "${TMPDIR:-/tmp}/riverpod-mutation.XXXXXX")" || return
+  dart test --coverage="$raw" "$1" &&
+    dart pub global run coverage:format_coverage --lcov --in="$raw" \
+      --out="$2" --report-on=lib >/dev/null || status=$?
+  rm -rf "${raw:?}"
+  return "$status"
+}
 
 # Which lines each test runs of its file, to tell a survivor that its test
 # never runs from one it does not check.
 echo "Collecting the coverage of the tests of ${#files[@]} file(s)..."
 for path in "${files[@]}"; do
-  raw="$(mktemp -d "${TMPDIR:-/tmp}/riverpod-mutation.XXXXXX")" || die "mktemp failed"
   mkdir -p "$out/coverage/$(dirname "$path")"
-  if ! log="$(dart test --coverage="$raw" "$(test_of "$path")" 2>&1)" ||
-     ! dart pub global run coverage:format_coverage --lcov --in="$raw" \
-       --out="$out/coverage/$path.info" --report-on=lib >/dev/null; then
+  if ! log="$(test_coverage "$(test_of "$path")" "$out/coverage/$path.info" 2>&1)"; then
     printf '%s\n' "$log" >&2
-    rm -rf "${raw:?}"
     die "the tests of $path fail without a mutant"
   fi
-  rm -rf "${raw:?}"
 done
 
 # So that a failed run never leaves the report of an older one to check.
