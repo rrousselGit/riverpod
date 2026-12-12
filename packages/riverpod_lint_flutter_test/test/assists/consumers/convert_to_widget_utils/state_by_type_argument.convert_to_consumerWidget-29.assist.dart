@@ -1,28 +1,28 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "convert_to_consumerWidget":
-// 54: «class WithBaseState extends StatefulWidget {»
-// 55:   const WithBaseState({super.key});
+// 29: «class Second extends StatefulWidget {»
+// 30:   const Second({super.key});
 // ```
-//     extends State<WidgetT> {}
+// }
 //
-// - class WithBaseState extends StatefulWidget {
-// -   const WithBaseState({super.key});
+// - class Second extends StatefulWidget {
+// -   const Second({super.key});
 // -
 // -   @override
-// -   State<WithBaseState> createState() => _WithBaseStateState();
+// -   State<Second> createState() => _FirstState();
 // - }
 // -
-// - class _WithBaseStateState extends BaseState<WithBaseState> {
+// - class _FirstState extends State<Second> {
 // -   @override
 // -   Widget build(BuildContext context) {
-// + class WithBaseState extends ConsumerWidget {
-// +   const WithBaseState({super.key});
+// + class Second extends ConsumerWidget {
+// +   const Second({super.key});
 // +
 // +
 // +   @override
 // +   Widget build(BuildContext context, WidgetRef ref) {
-//     return const Text('base state');
+//     return const Text('second');
 //   }
 // ```
 @TestFor.convert_to_consumerWidget
@@ -34,7 +34,7 @@ import 'package:flutter/widgets.dart';
 // ignore: unused_import
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../test_annotation.dart';
+import '../../../test_annotation.dart';
 
 // A State that does not say which widget it is for is not picked.
 class UntypedState extends State {
@@ -53,16 +53,11 @@ class First extends StatefulWidget {
   State<First> createState() => _SecondState();
 }
 
-class Second extends StatefulWidget {
+class Second extends ConsumerWidget {
   const Second({super.key});
 
   @override
-  State<Second> createState() => _FirstState();
-}
-
-class _FirstState extends State<Second> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return const Text('second');
   }
 }
@@ -71,18 +66,5 @@ class _SecondState extends State<First> {
   @override
   Widget build(BuildContext context) {
     return const Text('first');
-  }
-}
-
-// A State can extend a subclass of State.
-abstract class BaseState<WidgetT extends StatefulWidget>
-    extends State<WidgetT> {}
-
-class WithBaseState extends ConsumerWidget {
-  const WithBaseState({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return const Text('base state');
   }
 }
