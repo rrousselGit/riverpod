@@ -24,12 +24,6 @@ class AllOf {
 }
 
 @internal
-const publicInCodegenMutation = Public.inLibrary(
-  'experimental/mutation',
-  packageName: 'riverpod_annotation',
-);
-
-@internal
 const publicInCodegen = Public.inLibrary(
   'riverpod_annotation',
   packageName: 'riverpod_annotation',
@@ -48,7 +42,7 @@ const publicInPersist = Public.inLibrary('experimental/persist');
 const publicInMutations = Public.inLibrary('experimental/mutation');
 
 @internal
-const publicInDevtools = Public.inLibrary('src/framework.dart');
+const publicInDevtools = Public.inLibrary('src/framework');
 
 /// Not public
 @internal
