@@ -28,12 +28,6 @@ final root = Provider((ref) => 0);
 int generatedRoot(Ref ref) => 0;
 
 @Riverpod(dependencies: [generatedScoped])
-int regression2348(Ref ref) {
-  ref..watch(generatedScopedProvider);
-  return 0;
-}
-
-@Riverpod(dependencies: [generatedScoped])
 class Regression2417 extends _$Regression2417 {
   @override
   int build() => 0;
