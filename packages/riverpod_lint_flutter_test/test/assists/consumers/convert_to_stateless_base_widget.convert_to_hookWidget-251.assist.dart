@@ -323,10 +323,20 @@ class StatefulWithStaticMember extends StatefulWidget {
 }
 
 class _StatefulWithStaticMemberState extends State<StatefulWithStaticMember> {
+  // Deleted with the constructor, so its reference to the State stays.
+  _StatefulWithStaticMemberState()
+    : initial = _StatefulWithStaticMemberState.value;
+
+  final int initial;
+
   static const value = 42;
+
+  static int twice() => value * 2;
 
   @override
   Widget build(BuildContext context) {
-    return Text('$value');
+    return Text('$value ${_StatefulWithStaticMemberState.twice()}');
   }
 }
+
+int readStatic() => _StatefulWithStaticMemberState.value;

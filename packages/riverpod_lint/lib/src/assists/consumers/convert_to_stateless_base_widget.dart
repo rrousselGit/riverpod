@@ -11,7 +11,6 @@ import 'package:collection/collection.dart';
 
 import '../../imports.dart';
 import '../../node.dart';
-import '../../object_utils.dart';
 import '../../offsets.dart';
 import 'convert_to_widget_utils.dart';
 
@@ -130,13 +129,6 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
     ExtendsClause node, {
     required int priorityAdjustment,
   }) async {
-    // Static members of the State would move to the widget, where the
-    // references to them through the State class would break.
-    final state = node.thisOrAncestorOfType<ClassDeclaration>().let(
-      findStateClass,
-    );
-    if (state != null && state.members.any(_isStatic)) return;
-
     await builder.addDartFileEdit(file, (builder) {
       // Change the extended base class
       builder.addSimpleReplacement(
@@ -214,6 +206,27 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
         for (final member in stateClass.members)
           if (!nodesToMove.contains(member)) range.deletionRange(member),
       ];
+      // Static members move with the rest, so references to them through the
+      // State class now go through the widget. References in code that is
+      // deleted or moved as text are left alone, as their range is edited.
+      final skippedRanges = [
+        ...deleteRanges,
+        SourceRange(widgetClass.end, stateClass.offset - widgetClass.end),
+      ];
+      final staticReferences = _StaticReferenceFinder(
+        stateClass.declaredFragment!.element,
+      );
+      unit.accept(staticReferences);
+      for (final reference in staticReferences.references) {
+        if (skippedRanges.any((range) => range.contains(reference.offset))) {
+          continue;
+        }
+        builder.addSimpleReplacement(
+          range.node(reference),
+          widgetClass.declaredFragment!.element.displayName,
+        );
+      }
+
       for (final node in nodesToMove) {
         final visitor = _ReplacementEditBuilder(
           widgetClass.declaredFragment!.element,
@@ -388,11 +401,23 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
   }
 }
 
-bool _isStatic(ClassMember member) => switch (member) {
-  FieldDeclaration() => member.isStatic,
-  MethodDeclaration() => member.isStatic,
-  _ => false,
-};
+/// Finds the State class names used to reach its static members, as in
+/// `_MyState.value` or `_MyState.method()`.
+class _StaticReferenceFinder extends RecursiveAstVisitor<void> {
+  _StaticReferenceFinder(this.stateElement);
+
+  final ClassElement stateElement;
+  final references = <SimpleIdentifier>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    final parent = node.parent;
+    final isTarget =
+        (parent is PrefixedIdentifier && parent.prefix == node) ||
+        (parent is MethodInvocation && parent.target == node);
+    if (isTarget && node.element == stateElement) references.add(node);
+  }
+}
 
 bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
   final body = methodDeclaration?.body;

@@ -14,7 +14,8 @@
   call `super`, which do not compile in the widget.
 - Fixed converting a stateful widget to a stateless one when its State has
   static members: the widget lost its `createState` but kept its State. The
-  conversion is no longer offered then.
+  static members now move to the widget, and references such as
+  `_MyState.value` become `MyWidget.value`.
 
 ## 3.2.0 - 2026-11-06
 
