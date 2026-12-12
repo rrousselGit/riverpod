@@ -9,22 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class Stateful extends StatefulWidget {
-  const Stateful({super.key});
-
-  @override
-  State<Stateful> createState() => _StatefulState();
-}
-
-class _StatefulState extends State<Stateful> {
-  /// Hello world
-  @override
-  Widget build(BuildContext context) {
-    // Some comments
-    return const Placeholder();
-  }
-}
-
 class ExplicitCreateState extends StatefulWidget {
   const ExplicitCreateState({super.key});
 
