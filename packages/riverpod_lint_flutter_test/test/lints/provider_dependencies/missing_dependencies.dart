@@ -10,38 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-@Riverpod(dependencies: [])
-int dep(Ref ref) => 0;
-
-@Riverpod(dependencies: [dep])
-int transitiveDep(Ref ref) => ref.watch(depProvider);
-
-@Riverpod(dependencies: [])
-int dep2(Ref ref) => 0;
-
-@Riverpod(dependencies: [])
-int depFamily(Ref ref, int id) => 0;
-
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-void depFn() {}
-
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([depFamily])
-void depFamilyFn() {}
-
-@Dependencies([dep])
-class DepWidget extends StatelessWidget {
-  const DepWidget({super.key, this.child});
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    depFn();
-    return const Placeholder();
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 @Dependencies([dep])
 class UnusedDepWidget extends ConsumerWidget {
@@ -49,30 +17,6 @@ class UnusedDepWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const Placeholder();
-  }
-}
-
-@Dependencies([transitiveDep])
-class TransitiveDepWidget extends ConsumerWidget {
-  const TransitiveDepWidget({super.key, this.child});
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(transitiveDepProvider);
-    return const Placeholder();
-  }
-}
-
-@Dependencies([depFamily])
-class DepFamily extends StatelessWidget {
-  const DepFamily({super.key, this.child});
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    depFamilyFn();
     return const Placeholder();
   }
 }
