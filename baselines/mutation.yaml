@@ -18,22 +18,6 @@
 # until you do), which `scripts/mutation.sh --update-baseline` does.
 # Paths are relative to the repository root.
 baseline:
-  packages/riverpod/lib/src/common/result.dart:
-    - |-
-      - bool get hasError => !hasData;
-      + bool get hasError => hasData;
-    - |-
-      - bool get hasData => true;
-      + bool get hasData => false;
-    - |-
-      - bool get hasError => false;
-      + bool get hasError => true;
-    - |-
-      - bool get hasData => false;
-      + bool get hasData => true;
-    - |-
-      - bool get hasError => true;
-      + bool get hasError => false;
   packages/riverpod/lib/src/core/async_value.dart:
     - |-
       - if (that == null) return fallback;
