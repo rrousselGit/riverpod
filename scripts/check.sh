@@ -33,8 +33,9 @@
 #                                              files and of the comments
 #                                              of the Dart files are valid
 #   mutation    scripts/mutation.sh            the test of each
-#                                              lib/ file of packages/riverpod
-#                                              kills the mutants on its
+#                                              lib/ file of the packages of
+#                                              mutated_packages kills the
+#                                              mutants on its
 #                                              changed lines (with
 #                                              --mutate-all: all of them, but
 #                                              those baselines/mutation.yaml
