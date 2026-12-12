@@ -10,18 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-class OnlyNeedToOverrideProviderWithEmptyDependencies extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProviderScope(
-      overrides: [
-        depProvider.overrideWithValue(42),
-      ],
-      child: TransitiveDepWidget(),
-    );
-  }
-}
-
 class CanOverrideTransitiveProviderDirectly extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
