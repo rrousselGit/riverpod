@@ -7,21 +7,6 @@ import 'package:material_ui/material_ui.dart' as material;
 
 import '../../test_annotation.dart';
 
-class NamedAndPrefixed extends StatelessWidget {
-  const NamedAndPrefixed({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox.shrink(),
-        material.Placeholder(),
-        new Placeholder(),
-      ],
-    );
-  }
-}
-
 // Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
 final provider = Provider((ref) {
   final VoidCallback? onSaved = null;
