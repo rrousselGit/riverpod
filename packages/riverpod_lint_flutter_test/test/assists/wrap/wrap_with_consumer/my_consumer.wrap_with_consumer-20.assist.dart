@@ -1,9 +1,9 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "wrap_with_consumer":
-// 32:   Widget build(BuildContext context, WidgetRef ref) {
-// 33:     return «ElevatedButton»(
-// 34:       onPressed: () => onSaved?.call(),
+// 19:   Widget build(BuildContext context, WidgetRef ref) {
+// 20:     return «ElevatedButton»(
+// 21:       onPressed: () => onSaved?.call(),
 // ```
 //   @override
 //   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,18 +24,7 @@ library;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../test_annotation.dart';
-
-class MyWidget extends StatelessWidget {
-  const MyWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Map();
-
-    return Scaffold(body: Container());
-  }
-}
+import '../../../test_annotation.dart';
 
 // Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
 class MyConsumer extends ConsumerWidget {
@@ -52,35 +41,6 @@ class MyConsumer extends ConsumerWidget {
           child: const Placeholder(),
         );
       },
-    );
-  }
-}
-
-// Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
-final provider = Provider((ref) {
-  final VoidCallback? onSaved = null;
-  onSaved?.call();
-});
-
-class Generic<T> extends StatelessWidget {
-  const Generic({super.key});
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-class NamedAndTypeArguments extends StatelessWidget {
-  const NamedAndTypeArguments({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox.shrink(),
-        new Placeholder(),
-        // Not offered on the type argument, only on the creation of Generic
-        const Generic<Text>(),
-      ],
     );
   }
 }
