@@ -9,15 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class Hook extends HookWidget {
-  const Hook({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
-}
-
 class HookConsumer extends HookConsumerWidget {
   const HookConsumer({super.key});
 
