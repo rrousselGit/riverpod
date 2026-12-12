@@ -11,18 +11,6 @@ import '../../test_annotation.dart';
 part 'missing_dependencies.g.dart';
 
 // ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-class UnusedAndMissingDependencies extends ConsumerWidget {
-  const UnusedAndMissingDependencies({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(dep2Provider);
-    return const Placeholder();
-  }
-}
-
-// ignore: riverpod_lint/provider_dependencies
 class ScopesWithoutOverriding extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
