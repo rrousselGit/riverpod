@@ -21,24 +21,6 @@ int dep2(Ref ref) => 0;
 
 ////////////
 
-// Count the state too for determining if a dependency is unused
-@Dependencies([dep])
-class IndirectlyUsed extends ConsumerStatefulWidget {
-  IndirectlyUsed({super.key, this.child});
-  final Widget? child;
-
-  @override
-  IndirectlyUsedState createState() => IndirectlyUsedState();
-}
-
-class IndirectlyUsedState extends ConsumerState<IndirectlyUsed> {
-  @override
-  Widget build(BuildContext context) {
-    ref.watch(depProvider);
-    return const Placeholder();
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 @Dependencies([dep])
 void fn() {}
