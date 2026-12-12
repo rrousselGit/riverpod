@@ -9,18 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class MyConsumer extends ConsumerWidget {
-  const MyConsumer({super.key});
-
-  @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    return const Placeholder();
-  }
-}
-
 class StatelessWithField extends StatelessWidget {
   const StatelessWithField({
     super.key,
