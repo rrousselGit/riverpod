@@ -166,6 +166,23 @@ test_files_for() {
   [ -z "$(fixtures_of "$1" "$2")" ] || fixtures_runner "$1"
 }
 
+# Whether the test file at PATH only runs in a browser (`@TestOn('browser')`),
+# where `flutter test` collects no coverage: it only does on the VM.
+browser_only() { grep -Eq "^@TestOn\\(['\"]browser['\"]\\)" "$1"; }
+
+# Whether the tests of REL (see test_files_for), a path relative to lib/ of
+# the package at PATH, all only run in a browser (see browser_only), so that
+# scripts/coverage.sh reports no coverage of REL.
+tested_in_browser_only() {
+  local test_file found=0
+  while IFS= read -r test_file; do
+    [ -f "$ROOT/$test_file" ] || continue
+    browser_only "$ROOT/$test_file" || return 1
+    found=1
+  done < <(test_files_for "$1" "$2")
+  [ "$found" = 1 ]
+}
+
 # Prints the name of the package that the package at PATH holds the tests of,
 # if it is a package that only holds the tests of another.
 tests_of() {

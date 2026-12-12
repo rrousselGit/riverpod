@@ -12,8 +12,9 @@
 # test loaded, fails too.
 #
 # Exempt are example packages (see is_example), vendored packages (see
-# is_vendored), whose tests are those of their upstream, packages tested in
-# a browser (no coverage is collected there), tests, generated files,
+# is_vendored), whose tests are those of their upstream, files whose tests
+# only run in a browser (no coverage is collected there; see
+# tested_in_browser_only), tests, generated files,
 # files with only directives (export/import/library/part), and files tested
 # from another package, such as the lints of riverpod_lint, tested through the
 # fixtures of riverpod_lint_flutter_test (see test_files_for): the coverage of
@@ -69,18 +70,19 @@ status=0
 for package in "$@"; do
   is_example "$package" && continue
   is_vendored "$package" && continue
-  [ "$(test_runner "$package")" = chrome ] && continue
   lines="$(changed_lines "$package")" || die "could not list the changes since $base"
   [ -n "$lines" ] || continue
 
   # Drops generated and directives-only files, which need no coverage, and
-  # files tested from another package, whose coverage this one lacks.
+  # files tested from another package or only in a browser, whose coverage
+  # this one lacks.
   kept=""
   while IFS= read -r path; do
     [ -f "$path" ] || continue
     is_generated "$path" && continue
     is_directives_only "$path" && continue
     test_files_for "$package" "${path#"$package/lib/"}" | grep -vq "^$package/" && continue
+    tested_in_browser_only "$package" "${path#"$package/lib/"}" && continue
     kept="$kept$path
 "
   done < <(cut -f 1 <<<"$lines" | sort -u)

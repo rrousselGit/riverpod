@@ -168,6 +168,7 @@ These are the mutators of [`test_gates`](https://pub.dev/packages/test_gates) 0.
 | `GuardResultSwapped`    | Such a guard directly followed by another `if` without `else` whose body leaves: each gets the body of the other (when the two differ) |
 | `BranchCopied`          | `if (x is T) A else B` → `if (x is T) B else B` and `… A else A`; the same for `c ? a : b`. Only where the condition tests for `null` or with `is`, the two branches differ, and the `else` is not an `else if` |
 | `ReturnValue`           | In a function, method, getter or closure that may return `null`: `return value` or `=> value` → `null`, and `return null` → `false`, `0`, `0.0` or `'mutated'` where the return type is `bool?`, `int?` / `num?`, `double?` or `String?` |
+| `RemoveWidget`          | A Flutter widget is removed the way the IDE's "Remove this widget" assist removes it: `Padding(child: c)` → `c`; `Column(children: [a])` → `a`, and `Column(children: [a, b])` → `a, b` when the `Column` is itself in a list; `Builder(builder: (context) => w)` → `w` when the builder does not use its parameter; `slivers:` and `sliver:` like `children:` and `child:`; a widget with none of these is taken out of the list it is in. Forked from the Dart analysis server (`lib/src/remove_widget.dart`) |
 
 `MethodExpression`, by the type of the receiver:
 

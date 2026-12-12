@@ -6,7 +6,9 @@
 #   --coverage  Collect into each package's coverage/lcov.info the lines of
 #               each lib/ file that its own test runs (see
 #               scripts/coverage.sh). Example packages, which Codecov
-#               ignores, collect none.
+#               ignores, collect none. Packages tested in a browser are
+#               also tested on the VM for it, as coverage is only collected
+#               there.
 #   -j N        Max packages tested at once (default: CPU count).
 #   PACKAGE     Package paths (default: every CI package with a test/ folder).
 
@@ -44,6 +46,9 @@ if [ $# -eq 1 ]; then
   is_example "$1" && coverage=""
   # shellcheck disable=SC2086 # $preset is empty or a flag and its value
   case "$(test_runner "$1"):$coverage" in
+    chrome:--coverage)
+      "$SCRIPTS/coverage.sh" $preset "$1" || exit
+      exec flutter test --no-pub --platform chrome $preset ;;
     chrome:*)    exec flutter test --no-pub --platform chrome $preset ;;
     *:--coverage) exec "$SCRIPTS/coverage.sh" $preset "$1" ;;
     flutter:*)   exec flutter test --no-pub $preset ;;

@@ -415,11 +415,11 @@ void main() {
       for (final (change, versions) in <(void Function(JsonObject), String)>[
         (
           (report) => (report['framework']! as JsonObject)['version'] = '0.0.9',
-          'dart_mutant 0.0.9, mutators 2',
+          'dart_mutant 0.0.9, mutators 3',
         ),
         (
           (report) => (report['framework']! as JsonObject)['name'] = 'other',
-          'other $packageVersion, mutators 2',
+          'other $packageVersion, mutators 3',
         ),
         (
           (report) => (report['config']! as JsonObject)['mutatorsVersion'] = 1,
@@ -430,7 +430,7 @@ void main() {
               (report['config']! as JsonObject).remove('mutatorsVersion'),
           'dart_mutant $packageVersion, mutators null',
         ),
-        ((report) => report.remove('framework'), 'null null, mutators 2'),
+        ((report) => report.remove('framework'), 'null null, mutators 3'),
       ]) {
         final parts = partsOf(2);
         change(parts[1].content! as JsonObject);
@@ -438,7 +438,7 @@ void main() {
         expect(merged.files, isEmpty);
         expect(merged.problems, [
           'shard 2/2 (part-2.json) was written by $versions; this is '
-              'dart_mutant $packageVersion, mutators 2',
+              'dart_mutant $packageVersion, mutators 3',
         ]);
       }
     });

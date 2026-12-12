@@ -955,6 +955,7 @@ Future<int> f() async => 1;
         guardResultSwapped,
         branchCopied,
         returnValue,
+        removeWidget,
       ],
       [
         'MethodExpression',
@@ -965,12 +966,13 @@ Future<int> f() async => 1;
         'GuardResultSwapped',
         'BranchCopied',
         'ReturnValue',
+        'RemoveWidget',
       ],
     );
     // The number that is part of the key of a reused result. It goes up
     // with every change that gives another mutant for the same source, and
     // this line with it.
-    expect(mutatorsVersion, 2);
+    expect(mutatorsVersion, 3);
   });
 
   test('the names are not names of the syntax mutators', () {
@@ -1001,6 +1003,7 @@ Future<int> f() async => 1;
         guardResultSwapped,
         branchCopied,
         returnValue,
+        removeWidget,
       }.intersection(source.toSet()),
       isEmpty,
     );
