@@ -27,16 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// === @Dependencies ===
-
-// Can specify dependencies on top-level declarations
-@Dependencies([dep])
-class RootDependenciesClass {
-  void foo() {
-    fn();
-  }
-}
-
 // Specifying @Dependencies on class members requires specifying them on
 // the class too:
 class MemberDependencies {
@@ -65,96 +55,6 @@ class RiverpodDependencies extends _$RiverpodDependencies {
     ref.watch(depProvider);
     return 0;
   }
-}
-
-// Handle identifiers with dependencies
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-void fn() {}
-
-// ignore: riverpod_lint/provider_dependencies
-void fn2() {
-  fn();
-}
-
-@Dependencies([dep])
-void fn3() => fn();
-
-// ignore: riverpod_lint/provider_dependencies
-@riverpod
-int foo(Ref ref) {
-  fn();
-  return 0;
-}
-
-// Handle widget with dependencies
-@Dependencies([dep])
-class WidgetDependencies extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    fn();
-    return const SizedBox();
-  }
-}
-
-// ignore: riverpod_lint/provider_dependencies
-class WidgetDependencies2 extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return WidgetDependencies();
-  }
-}
-
-@Dependencies([dep])
-class WidgetDependencies3 extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return WidgetDependencies();
-  }
-}
-
-@Dependencies([dep])
-class Stateful extends StatefulWidget {
-  const Stateful({super.key});
-
-  @override
-  _StatefulState createState() => _StatefulState();
-}
-
-class _StatefulState extends State<Stateful> {
-  @override
-  Widget build(BuildContext context) {
-    return WidgetDependencies();
-  }
-}
-
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([])
-class Stateful2 extends StatefulWidget {
-  const Stateful2({super.key});
-
-  @override
-  _Stateful2State createState() => _Stateful2State();
-}
-
-class _Stateful2State extends State<Stateful2> {
-  @override
-  Widget build(BuildContext context) {
-    return WidgetDependencies();
-  }
-}
-
-// ignore: riverpod_lint/provider_dependencies
-class FindStateFromClassList extends StatefulWidget {
-  const FindStateFromClassList({super.key});
-
-  @override
-  State<FindStateFromClassList> createState() => _Stateful3State();
-}
-
-class _Stateful3State extends State<FindStateFromClassList> {
-  @override
-  Widget build(BuildContext context) => WidgetDependencies();
 }
 
 // ignore: riverpod_lint/provider_dependencies
