@@ -230,6 +230,8 @@ graph_layers() {
 }
 
 ci_packages() { graph_packages | awk '{ print $2 }'; }
+# The packages whose lib/ files scripts/mutation.sh mutates.
+mutated_packages() { echo packages/riverpod; }
 ci_tested_packages() { graph_packages | awk '$4 != "none" { print $2 }'; }
 # none, chrome, flutter or dart.
 test_runner() { graph_packages | awk -v p="$1" '$2 == p { print $4 }'; }

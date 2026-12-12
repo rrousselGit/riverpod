@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Mutation testing of packages/riverpod, with the copy of dart_mutant in
-# tools/dart_mutant: each lib/ file is
-# changed in one small place at a time (a mutant), and its own test, the
-# test/**/x_test.dart of lib/**/x.dart, must then fail. The surviving
+# Mutation testing of the packages that mutated_packages lists (see
+# scripts/lib/common.sh), with the copy of dart_mutant in tools/dart_mutant:
+# each lib/ file is changed in one small place at a time (a mutant), and its
+# own test, the test/**/x_test.dart of lib/**/x.dart, must then fail. The surviving
 # mutants of each file must be those that baselines/mutation.yaml lists for
 # it, as patches (none if unlisted), and survivors are reported with whether
 # that test even runs their line.
@@ -22,46 +22,53 @@
 # daily run of --all checks every file that way. Generated and
 # directives-only files, and files without a test, are skipped.
 #
-# packages/riverpod is in a pub workspace, which dart_mutant cannot copy, so
-# it mutates the files IN PLACE, one mutant at a time: do not edit, commit or
+# The packages are in a pub workspace, which dart_mutant cannot copy, so it
+# mutates the files IN PLACE, one mutant at a time: do not edit, commit or
 # switch branches while it runs, nor run other checks. An interrupted run
 # puts the files back; one that was killed is put back by the next run.
 #
 # A run can be divided over several machines: each runs its part with
 # --shard, and one more puts the parts together with --merge and checks them.
+# Each machine runs its part of the mutants of every package.
 #
-# Usage: scripts/mutation.sh [--base REF | --all] [--whole-files]
-#                            [--shard I/N | --merge DIR] [--update-baseline]
+# Usage: scripts/mutation.sh [-p PACKAGE]... [--base REF | --all]
+#                            [--whole-files] [--shard I/N | --merge DIR]
+#                            [--update-baseline]
+#   -p, --package PATH   Only this package (repeatable; default: every
+#                        package of mutated_packages, one after the other).
 #   --base REF           Ref to compare against (default: origin/master;
 #                        fetched if missing).
 #   --all                Every mutant of every file.
 #   --whole-files        Every mutant of the changed files, checked against
 #                        the baseline.
 #   --shard I/N          Only run part I of N of the mutants of each file,
-#                        and write it to .dart_tool/mutation/part-I.json
-#                        without checking it.
-#   --merge DIR          Mutate nothing: put the parts DIR/part-*.json of a
-#                        run with --shard together, and check them. Give it
-#                        the same files as the parts (--base or --all, and
-#                        --whole-files).
+#                        and write it to
+#                        .dart_tool/mutation/parts/<package>-part-I.json at
+#                        the root of the repository, without checking it.
+#   --merge DIR          Mutate nothing: put the parts
+#                        DIR/<package>-part-*.json of a run with --shard
+#                        together, and check them. Give it the same files as
+#                        the parts (--base or --all, and --whole-files).
 #   --update-baseline    Set the entries of the mutated files in
 #                        baselines/mutation.yaml to the patches of their
 #                        survivors, instead of checking them. Implies
 #                        --whole-files.
 #
-# The report is left at packages/riverpod/.dart_tool/mutation/, as JSON and
-# as a page for a browser.
+# The report of each package is left in its .dart_tool/mutation/, as JSON
+# and as a page for a browser.
 
 set -uo pipefail
 # shellcheck source=lib/common.sh
 . "$(dirname "$0")/lib/common.sh"
 
-package="packages/riverpod"
 # The copy of this repository (tools/dart_mutant). A change to its mutators
 # may make other mutants of the same code, which would change what the
 # baseline lists.
 dart_mutant() { dart "$ROOT/tools/dart_mutant/bin/dart_mutant.dart" "$@"; }
 
+packages=()
+# The arguments but the packages, for the run of each package.
+options=()
 base="origin/master"
 all=0
 whole=0
@@ -70,12 +77,14 @@ shard=""
 merge=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --base) [ $# -ge 2 ] || die "$1 needs a ref"; base="$2"; shift 2 ;;
-    --all) all=1; shift ;;
-    --whole-files) whole=1; shift ;;
-    --shard) [ $# -ge 2 ] || die "$1 needs I/N"; shard="$2"; shift 2 ;;
+    -p|--package) [ $# -ge 2 ] || die "$1 needs a path"
+                  packages+=("$(normalize "$2")"); shift 2 ;;
+    --base) [ $# -ge 2 ] || die "$1 needs a ref"; base="$2"; options+=("$1" "$2"); shift 2 ;;
+    --all) all=1; options+=("$1"); shift ;;
+    --whole-files) whole=1; options+=("$1"); shift ;;
+    --shard) [ $# -ge 2 ] || die "$1 needs I/N"; shard="$2"; options+=("$1" "$2"); shift 2 ;;
     --merge) [ $# -ge 2 ] || die "$1 needs a folder"; merge="$2"; shift 2 ;;
-    --update-baseline) update="--update-baseline"; whole=1; shift ;;
+    --update-baseline) update="--update-baseline"; whole=1; options+=("$1"); shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument '$1' (see --help)" ;;
   esac
@@ -92,7 +101,34 @@ if [ -n "$merge" ]; then
   # Absolute, as the paths below are relative to the package. It may not
   # exist when there is nothing to mutate, so no part was written.
   case "$merge" in /*) ;; *) merge="$PWD/$merge" ;; esac
+  options+=(--merge "$merge")
 fi
+
+known="$(mutated_packages)"
+if [ ${#packages[@]} -eq 0 ]; then
+  while read -r package; do packages+=("$package"); done <<<"$known"
+fi
+for package in "${packages[@]}"; do
+  # shellcheck disable=SC2001 # sed reads better than ${//} for a prefix
+  grep -Fqx "$package" <<<"$known" || die "'$package' is not mutation tested. The packages that are:
+$(sed "s/^/  /" <<<"$known")"
+done
+if [ ${#packages[@]} -gt 1 ]; then
+  # One after the other, as each changes its files in place, which the
+  # tests of the next may read.
+  failed=""
+  for package in "${packages[@]}"; do
+    echo "==> $package"
+    "$0" -p "$package" ${options[@]+"${options[@]}"} || failed="$failed $package"
+    echo
+  done
+  [ -z "$failed" ] && exit 0
+  echo "Mutation testing failed for:$failed" >&2
+  exit 1
+fi
+package="${packages[0]}"
+# What the parts of a run with --shard are named after.
+name="$(basename "$package")"
 
 cd "$ROOT/$package" || exit 1
 
@@ -188,13 +224,15 @@ mutate() {
 }
 
 if [ -n "$shard" ]; then
-  part="$out/part-${shard%/*}.json"
+  # At the root, so that the parts of every package are in one folder.
+  part="$ROOT/.dart_tool/mutation/parts/$name-part-${shard%/*}.json"
+  mkdir -p "$(dirname "$part")"
   echo "Mutating part $shard of ${#files[@]} file(s) of $package in place; leave them alone until the run ends."
   mutate --shard "$shard" --report "$part"
   # 1 is a survivor, or a file that could not be tested: --merge judges.
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac
-  [ -f "$part" ] || die "dart_mutant wrote no report at $package/$part"
-  echo "Part: $package/$part"
+  [ -f "$part" ] || die "dart_mutant wrote no report at $part"
+  echo "Part: $part"
   exit 0
 fi
 
@@ -219,8 +257,8 @@ done
 # So that a failed run never leaves the report of an older one to check.
 rm -f "$out/mutation.json" "$out/mutation.html"
 if [ -n "$merge" ]; then
-  parts=("$merge"/part-*.json)
-  [ -f "${parts[0]}" ] || die "no part-*.json in $merge"
+  parts=("$merge/$name"-part-*.json)
+  [ -f "${parts[0]}" ] || die "no $name-part-*.json in $merge"
   echo "Merging ${#parts[@]} part(s) from $merge..."
   dart_mutant merge "${parts[@]}" \
     --report "$out/mutation.json" --html "$out/mutation.html"

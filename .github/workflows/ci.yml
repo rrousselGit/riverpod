@@ -83,8 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     # Every mutant runs the test of its file, one at a time, so the mutants
     # are spread over several machines: many for the daily run, which
-    # mutates every file of packages/riverpod, a few for the lines a PR
-    # changed. The mutation job below checks the parts together.
+    # mutates every file of the mutation tested packages, a few for the lines
+    # a PR changed. The mutation job below checks the parts together.
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -105,7 +105,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mutation-part-${{ matrix.shard }}
-          path: packages/riverpod/.dart_tool/mutation/part-*.json
+          path: .dart_tool/mutation/parts/*-part-*.json
           if-no-files-found: ignore
 
   mutation:
@@ -133,7 +133,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mutation-report
-          path: packages/riverpod/.dart_tool/mutation/mutation.*
+          path: packages/*/.dart_tool/mutation/mutation.*
           if-no-files-found: ignore
 
   test:
