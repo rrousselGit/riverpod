@@ -10,6 +10,9 @@
   `Notifier` is overridden with `overrideWithValue`. This requires regenerating
   the code with the latest `riverpod_generator`.
 - Removed the unused internal `onCancel` and `hasListeners` of `$Observable`.
+- Simplified how the internal `$Observable` stores its listeners. A listener
+  added twice and removed once during a notification is no longer notified
+  twice by it.
 
 ## 3.5.0 - 2026-11-06
 
