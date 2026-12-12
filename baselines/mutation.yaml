@@ -1,6 +1,7 @@
-# The mutants of each lib/ file of packages/riverpod that its own test lets
-# survive. A mutant is a small change to the code, such as `>` to `>=`; it
-# survives when the test of its file, the test/src/**/x_test.dart of
+# The mutants of each lib/ file of the mutation tested packages (see
+# mutated_packages in scripts/lib/common.sh) that its own test lets survive.
+# A mutant is a small change to the code, such as `>` to `>=`; it survives
+# when the test of its file, the test/src/**/x_test.dart of
 # lib/src/**/x.dart, still passes. Only that test runs: one that catches the
 # mutant from another file does not count.
 #
