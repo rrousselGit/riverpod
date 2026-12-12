@@ -64,4 +64,3 @@ packages/riverpod_generator/lib/src/templates/provider_variable.dart
 packages/riverpod_generator/lib/src/templates/template.dart
 packages/riverpod_lint/lib/main.dart
 packages/riverpod_lint/lib/src/debug.dart
-packages/riverpod_lint/lib/src/imports.dart
