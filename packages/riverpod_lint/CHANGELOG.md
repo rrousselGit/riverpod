@@ -12,6 +12,9 @@
 - Fixed converting a stateful widget to a stateless one keeping the
   constructors of its State, the fields they assign, and overrides that only
   call `super`, which do not compile in the widget.
+- Fixed converting a stateful widget to a stateless one when its State has
+  static members: the widget lost its `createState` but kept its State. The
+  conversion is no longer offered then.
 
 ## 3.2.0 - 2026-11-06
 
