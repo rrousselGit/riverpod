@@ -287,7 +287,6 @@ class StatefulWithStateMembers extends HookWidget {
   int sum() => moved + mutable + field;
 
   // Empty, but not an override, so it moves.
-  @visibleForTesting
   void onTap() {}
 
   @override

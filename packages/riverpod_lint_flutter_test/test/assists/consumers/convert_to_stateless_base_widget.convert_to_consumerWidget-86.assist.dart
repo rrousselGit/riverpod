@@ -275,7 +275,6 @@ class _StatefulWithStateMembersState extends State<StatefulWithStateMembers> {
   int sum() => moved + mutable + widget.field;
 
   // Empty, but not an override, so it moves.
-  @visibleForTesting
   void onTap() {}
 
   @override

@@ -393,7 +393,9 @@ bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
     if (body is BlockFunctionBody) {
       final statements = body.block.statements;
       // An empty method is only redundant if it overrides a State method.
-      if (statements.isEmpty) return _hasOverrideAnnotation(methodDeclaration!);
+      if (statements.isEmpty) {
+        return _overridesInheritedMethod(methodDeclaration!);
+      }
       if (statements.length > 1) return false;
       final first = statements.first;
       if (first is! ExpressionStatement) return false;
@@ -412,10 +414,14 @@ bool _isDefaultOverride(MethodDeclaration? methodDeclaration) {
   return false;
 }
 
-bool _hasOverrideAnnotation(MethodDeclaration methodDeclaration) {
-  return methodDeclaration.metadata.any(
-    (annotation) => annotation.name.name == 'override',
-  );
+bool _overridesInheritedMethod(MethodDeclaration methodDeclaration) {
+  final element = methodDeclaration.declaredFragment!.element;
+  final stateElement = element.enclosingElement! as InterfaceElement;
+  return stateElement.lookUpInheritedMethod(
+        methodName: methodDeclaration.name.lexeme,
+        library: element.library,
+      ) !=
+      null;
 }
 
 // Concrete implementations for each widget type

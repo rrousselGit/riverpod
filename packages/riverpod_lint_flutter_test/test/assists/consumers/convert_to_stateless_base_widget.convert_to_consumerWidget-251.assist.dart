@@ -40,7 +40,6 @@
 // -   int sum() => moved + mutable + widget.field;
 // -
 // -   // Empty, but not an override, so it moves.
-// -   @visibleForTesting
 // -   void onTap() {}
 // -
 // -   @override
@@ -59,7 +58,6 @@
 // +   int sum() => moved + mutable + field;
 // +
 // +   // Empty, but not an override, so it moves.
-// +   @visibleForTesting
 // +   void onTap() {}
 // +
 // +   @override
@@ -301,7 +299,6 @@ class StatefulWithStateMembers extends ConsumerWidget {
   int sum() => moved + mutable + field;
 
   // Empty, but not an override, so it moves.
-  @visibleForTesting
   void onTap() {}
 
   @override
