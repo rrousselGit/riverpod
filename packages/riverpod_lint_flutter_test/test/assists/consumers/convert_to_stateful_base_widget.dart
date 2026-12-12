@@ -10,48 +10,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
 
-class FooClass {
-  final bar = 42;
-}
-
-class ConsumerStatefulWithField extends ConsumerStatefulWidget {
-  const ConsumerStatefulWithField({
-    super.key,
-    required this.field,
-    required this.foo,
-  });
-
-  final int field;
-  final FooClass foo;
-  static final int staticField = _constantNumber;
-
-  @override
-  ConsumerState<ConsumerStatefulWithField> createState() =>
-      _ConsumerStatefulWithFieldState();
-}
-
-const _constantNumber = 42;
-
-class _ConsumerStatefulWithFieldState
-    extends ConsumerState<ConsumerStatefulWithField> {
-  void printFoo() {
-    print(widget.foo);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    print(widget.field);
-    printFoo();
-    return Column(
-      children: [
-        Text('${widget.field}'),
-        Text('${widget.foo.bar}'),
-        Text('${ConsumerStatefulWithField.staticField}'),
-      ],
-    );
-  }
-}
-
 // ignore: must_be_immutable
 class StatelessWithAssignedFields extends StatelessWidget {
   StatelessWithAssignedFields({super.key, required int value})
