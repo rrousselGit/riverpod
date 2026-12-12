@@ -10,12 +10,6 @@ Never throwProviderException(Object error, StackTrace stackTrace) {
   throw ProviderException(error, stackTrace);
 }
 
-@internal
-extension ProviderExceptionX on ProviderException {
-  Never unwrap(StackTrace stackTrace) =>
-      Error.throwWithStackTrace(exception, stackTrace);
-}
-
 /// An exception thrown when trying to read a provider that is in error state.
 ///
 /// This exception can be thrown when either:
