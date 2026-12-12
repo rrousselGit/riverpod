@@ -240,7 +240,9 @@ mutated_packages() {
     packages/riverpod_devtool \
     packages/riverpod_devtool_core \
     packages/riverpod_generator \
-    packages/riverpod_mcp
+    packages/riverpod_mcp \
+    packages/riverpod_lint \
+    packages/riverpod_lint_flutter_test
 }
 ci_tested_packages() { graph_packages | awk '$4 != "none" { print $2 }'; }
 # none, chrome, flutter or dart.
