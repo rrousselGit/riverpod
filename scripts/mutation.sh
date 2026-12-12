@@ -126,21 +126,96 @@ if [ ${#packages[@]} -gt 1 ]; then
   echo "Mutation testing failed for:$failed" >&2
   exit 1
 fi
-package="${packages[0]}"
+listed="${packages[0]}"
 # What the parts of a run with --shard are named after.
-name="$(basename "$package")"
+name="$(basename "$listed")"
+# The package mutated, and where the tests are run. A package that only
+# holds the tests of another (see tests_of), such as the fixtures of the
+# lints of riverpod_lint, mutates the lib/ files of that other package that
+# it has fixtures of (see fixtures_of), with its runner of them (see
+# fixtures_runner), and only the tests of their fixtures. The files of that
+# other package with a test of their own are mutated when it is listed
+# itself.
+package="$listed"
+tests_in=""
+if [ -n "$(tests_of "$listed")" ]; then
+  package="packages/$(tests_of "$listed")"
+  tests_in="$listed"
+fi
+# Absolute, as the paths below are relative to the package.
+out="$ROOT/$listed/.dart_tool/mutation"
 
 cd "$ROOT/$package" || exit 1
 
-# The test of a lib/ file (see tests_for), and the lib/ file that
-# test/**/x_test.dart tests.
-test_of() { local t; t="$(tests_for "$package" "${1#lib/}" | head -n 1)"; printf '%s' "${t#"$package/"}"; }
+# The fixtures of a lib/ file, relative to $tests_in, that exist: files,
+# and folders ending with /.
+fixtures() {
+  local fixture
+  fixtures_of "$package" "${1#lib/}" | while IFS= read -r fixture; do
+    [ -e "$ROOT/$fixture" ] && printf '%s\n' "${fixture#"$tests_in/"}"
+  done
+}
+# The test of a lib/ file, relative to the package that runs it: its
+# test/**/x_test.dart (see tests_for), or the runner of its fixtures.
+test_of() {
+  local t
+  if [ -n "$tests_in" ]; then
+    t="$(fixtures_runner "$package")"
+    printf '%s' "${t#"$tests_in/"}"
+    return
+  fi
+  t="$(tests_for "$package" "${1#lib/}" | head -n 1)"
+  printf '%s' "${t#"$package/"}"
+}
+# Whether a lib/ file has a test: with $tests_in, fixtures.
+has_test() {
+  if [ -n "$tests_in" ]; then
+    [ -n "$(fixtures "$1")" ]
+  else
+    [ -f "$(test_of "$1")" ]
+  fi
+}
+# The tests of the runner that test a lib/ file, as a regular expression on
+# their names: the runner names them after the path of their fixture.
+fixture_tests() {
+  local fixture names=()
+  while IFS= read -r fixture; do
+    # A folder: the fixtures in it. A file: itself, not its goldens.
+    case "$fixture" in */) ;; *) fixture="$fixture " ;; esac
+    # Their paths have no other character a regular expression reads.
+    names+=("${fixture//./\\.}")
+  done < <(fixtures "$1")
+  local IFS='|'
+  printf '^(%s)' "${names[*]}"
+}
 lib_of() { local l="lib/${1#test/}"; printf '%s' "${l%_test.dart}.dart"; }
 
 # The lib/ files changed since $1, or whose test changed, untracked ones
 # included.
 changed_files() {
-  local path
+  local path changed fixture
+  if [ -n "$tests_in" ]; then
+    # A changed fixture, or runner, changes the test of the files it tests.
+    changed="$(cd "$ROOT/$tests_in" && {
+      git diff --name-only --relative --no-renames "$1" -- test
+      git ls-files --others --exclude-standard -- test
+    })" || return
+    {
+      git diff --name-only --relative --no-renames "$1" -- lib
+      git ls-files --others --exclude-standard -- lib
+      [ -z "$changed" ] || find lib -name '*.dart' | while IFS= read -r path; do
+        while IFS= read -r fixture; do
+          # A file stands for its goldens (<name>.*) too.
+          case "$fixture" in */) ;; *) fixture="${fixture%.dart}." ;; esac
+          if grep -Fq -e "$fixture" -e "$(test_of "$path")" <<<"$changed"; then
+            echo "$path"
+            break
+          fi
+        done < <(fixtures "$path")
+      done
+    } | sort -u
+    return
+  fi
   {
     git diff --name-only --relative --no-renames "$1" -- lib test
     git ls-files --others --exclude-standard -- lib test
@@ -169,7 +244,6 @@ changed_lines() {
 # scope_mutation, with paths relative to the package.
 scope() { (cd "$ROOT" && dart run repo_checks:scope_mutation "$@"); }
 
-out=".dart_tool/mutation"
 mkdir -p "$out"
 # The changes whose lines are mutated, unless whole files are.
 diff=""
@@ -180,7 +254,7 @@ else
   if [ "$whole" = 1 ]; then
     candidates="$(changed_files "$from")" || die "could not list the changes since $base"
   else
-    diff="$PWD/$out/changed.diff"
+    diff="$out/changed.diff"
     changed_lines "$from" >"$diff" || die "could not list the changes since $base"
     ensure_deps
     candidates="$(scope files "$diff")" || die "could not read the changes since $base"
@@ -189,7 +263,8 @@ fi
 
 files=()
 while IFS= read -r path; do
-  [ -n "$path" ] && [ -f "$path" ] && [ -f "$(test_of "$path")" ] || continue
+  [ -n "$path" ] && [ -f "$path" ] || continue
+  has_test "$path" || continue
   is_generated "$path" && continue
   is_directives_only "$path" && continue
   # Its tests only run in a browser, which mutants are not run in (see the
@@ -207,23 +282,44 @@ fi
 
 ensure_deps
 
+# What dart_mutant is told to mutate: the files, whose tests it finds, or
+# for tests in another package, a plan that names the tests of each.
+targets=("${files[@]}")
+if [ -n "$tests_in" ]; then
+  {
+    printf '{"version": 1, "targets": ['
+    separator=""
+    for path in "${files[@]}"; do
+      # (The \ of the expression is written twice in JSON.)
+      printf '%s\n  {"file": "%s", "tests": ["%s"], "name": "%s"}' \
+        "$separator" "$path" "$(test_of "$path")" \
+        "$(fixture_tests "$path" | sed 's/\\/\\\\/g')"
+      separator=","
+    done
+    printf '\n]}\n'
+  } >"$out/plan.json"
+  # The runner of the fixtures of the lints needs nothing of Flutter, and
+  # `dart test` starts faster.
+  targets=(--tests-in "$ROOT/$tests_in" --plan "$out/plan.json" -- dart test)
+fi
+
 # Runs dart_mutant on the files, with the options $@: on every mutant, or
 # with $diff, on those on its lines.
 mutate() {
   if [ -z "$diff" ]; then
-    dart_mutant run --force "$@" "${files[@]}"
+    dart_mutant run --force "$@" "${targets[@]}"
     return
   fi
   echo "Finding the mutants of ${#files[@]} file(s) on the lines changed since $base..."
   # The part of a mutant number that no file reaches: every mutant is
   # found and left Pending in the state, and no test is run.
   dart_mutant run --force --shard 1000000/1000000 \
-    --report "$out/scope.json" "${files[@]}" >/dev/null
+    --report "$out/scope.json" "${targets[@]}" >/dev/null
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac
   scope mark "$diff" "$PWD/.dart_tool/dart_mutant/incremental.json" ||
     die "could not limit the mutants to the changed lines"
   # Without --force: the mutants marked as done are not run.
-  dart_mutant run "$@" "${files[@]}"
+  dart_mutant run "$@" "${targets[@]}"
 }
 
 if [ -n "$shard" ]; then
@@ -245,19 +341,25 @@ fi
 # a browser would be started for every mutant.
 runner="$(test_runner "$package")" || exit
 [ "$runner" != chrome ] || runner=flutter
+# The runner of the fixtures of the lints is run with `dart test` (see the
+# plan above).
+[ -z "$tests_in" ] || runner=dart
 [ "$runner" = flutter ] || ensure_pub_global coverage coverage
 
-# Writes to $2 the lcov report of the lines of lib/ that the test $1 runs.
+# Writes to $2 the lcov report of the lines of lib/ that the test $1 runs,
+# with the options $3... of the test runner.
 test_coverage() {
+  local test="$1" info="$2"
+  shift 2
   if [ "$runner" = flutter ]; then
-    flutter test --no-pub --coverage --coverage-path "$2" "$1"
+    flutter test --no-pub --coverage --coverage-path "$info" "$@" "$test"
     return
   fi
   local raw status=0
   raw="$(mktemp -d "${TMPDIR:-/tmp}/riverpod-mutation.XXXXXX")" || return
-  dart test --coverage="$raw" "$1" &&
+  (cd "$ROOT/${tests_in:-$package}" && dart test --coverage="$raw" "$@" "$test") &&
     dart pub global run coverage:format_coverage --lcov --in="$raw" \
-      --out="$2" --report-on=lib >/dev/null || status=$?
+      --out="$info" --report-on="$ROOT/$package/lib" >/dev/null || status=$?
   rm -rf "${raw:?}"
   return "$status"
 }
@@ -267,7 +369,9 @@ test_coverage() {
 echo "Collecting the coverage of the tests of ${#files[@]} file(s)..."
 for path in "${files[@]}"; do
   mkdir -p "$out/coverage/$(dirname "$path")"
-  if ! log="$(test_coverage "$(test_of "$path")" "$out/coverage/$path.info" 2>&1)"; then
+  options=()
+  [ -z "$tests_in" ] || options=(--name "$(fixture_tests "$path")")
+  if ! log="$(test_coverage "$(test_of "$path")" "$out/coverage/$path.info" ${options[@]+"${options[@]}"} 2>&1)"; then
     printf '%s\n' "$log" >&2
     die "the tests of $path fail without a mutant"
   fi
@@ -289,12 +393,12 @@ else
   # 1 is a survivor, or a file that could not be tested: check_mutation judges.
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac
 fi
-echo "Report: $package/$out/mutation.html"
+echo "Report: ${out#"$ROOT/"}/mutation.html"
 
 scoped=()
 [ -z "$diff" ] || scoped=(--changed-lines "$diff")
 cd "$ROOT" || exit 1
 # shellcheck disable=SC2086 # $update is empty or a flag
 exec dart run repo_checks:check_mutation "$ROOT" "$package" \
-  "$package/$out/mutation.json" "$package/$out/coverage" $update \
+  "$out/mutation.json" "$out/coverage" $update \
   ${scoped[@]+"${scoped[@]}"} "${files[@]}"
