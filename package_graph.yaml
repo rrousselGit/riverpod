@@ -269,7 +269,7 @@ packages:
   riverpod_lint:
     path: packages/riverpod_lint
     codegen: false
-    test: none
+    test: dart
     dependencies: [riverpod, riverpod_analyzer_utils]
     dev_dependencies: []
     dependency_overrides: []
