@@ -1,9 +1,9 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "functional_to_class_based_provider":
-// 15: @riverpod
-// 16: int «exampleFamily»(Ref ref, {required int a, String b = '42'}) {
-// 17:   // Hello world
+// 11: @riverpod
+// 12: int «exampleFamily»(Ref ref, {required int a, String b = '42'}) {
+// 13:   // Hello world
 // ```
 // /// Some comment
 // @riverpod
@@ -17,20 +17,15 @@
 // +   return 0;
 // + }
 // }
-//
 // ```
 @TestFor.functional_to_class_based_provider
 library;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../test_annotation.dart';
+import '../../../test_annotation.dart';
 
-part 'functional_to_class_based_provider.functional_to_class_based_provider-16.assist.g.dart';
-
-/// Some comment
-@riverpod
-int example(Ref ref) => 0;
+part 'family.functional_to_class_based_provider-12.assist.g.dart';
 
 /// Some comment
 @riverpod
@@ -41,9 +36,3 @@ class ExampleFamily extends _$ExampleFamily {
     return 0;
   }
 }
-
-@riverpod
-int generic<FirstT, /* comment */ SecondT>(Ref ref) => 0;
-
-@riverpod
-int positionalFamily(Ref ref, int a, [String b = '42']) => 0;
