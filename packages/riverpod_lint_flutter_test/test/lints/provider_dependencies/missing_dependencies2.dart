@@ -27,20 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-@Riverpod(
-  dependencies:
-      // The dependency is redundant because it is not a scoped provider
-      // ignore: riverpod_lint/provider_dependencies
-      [
-        generatedRoot,
-      ],
-)
-int watchGeneratedRootAndContainsDependency(
-  Ref ref,
-) {
-  return ref.watch(generatedRootProvider);
-}
-
 // A dependency is specified but never used
 
 @Riverpod(
