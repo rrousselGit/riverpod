@@ -9,31 +9,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
-class StatefulWithMembers extends StatefulWidget {
-  const StatefulWithMembers({super.key, required this.field});
-
-  final int field;
-
-  void method() {}
-
-  @override
-  State<StatefulWithMembers> createState() => _StatefulWithMembersState();
-}
-
-class _StatefulWithMembersState extends State<StatefulWithMembers> {
-  void callMethod() {
-    widget.method();
-    // ignore: unnecessary_this
-    print(this.widget.field);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    callMethod();
-    return const Placeholder();
-  }
-}
-
 class StatefulWithStateMembers extends StatefulWidget {
   // Not const, as the State has a mutable field, which moves to the widget.
   // ignore: prefer_const_constructors_in_immutables
