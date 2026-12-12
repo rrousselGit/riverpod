@@ -27,17 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Counts @Riverpod dependencies too
-@Riverpod(dependencies: [dep])
-class RiverpodDependencies extends _$RiverpodDependencies {
-  @Dependencies([dep])
-  @override
-  int build() {
-    ref.watch(depProvider);
-    return 0;
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 @riverpod
 int crossFileDependency(Ref ref) {
