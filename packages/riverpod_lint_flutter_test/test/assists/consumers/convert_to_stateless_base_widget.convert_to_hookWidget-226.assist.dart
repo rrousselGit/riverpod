@@ -336,6 +336,8 @@ class StatefulWithStaticEdgeCases extends StatefulWidget {
 
   static int first() => 1;
 
+  int get size => 1;
+
   @override
   State<StatefulWithStaticEdgeCases> createState() {
     // Deleted with createState, so its reference to the State stays.
@@ -345,7 +347,11 @@ class StatefulWithStaticEdgeCases extends StatefulWidget {
 }
 
 // Between the widget and its State, so it moves after the widget.
-int readCounter() => _StatefulWithStaticEdgeCasesState.counter;
+int readCounter() =>
+    _StatefulWithStaticEdgeCasesState.counter +
+    _StatefulWithStaticEdgeCasesState.sizeOf(
+      const StatefulWithStaticEdgeCases(),
+    );
 
 @Deprecated(_StatefulWithStaticEdgeCasesState.reason) // Deleted with the State.
 class _StatefulWithStaticEdgeCasesState
@@ -362,6 +368,9 @@ class _StatefulWithStaticEdgeCasesState
   // One declaration with two variables, moved once.
   static final a = StatefulWithStaticEdgeCases.first(),
       b = StatefulWithStaticEdgeCases.first();
+
+  // Reads another widget, so its receiver is kept.
+  static int sizeOf(StatefulWithStaticEdgeCases other) => other.size;
 
   @override
   Widget build(

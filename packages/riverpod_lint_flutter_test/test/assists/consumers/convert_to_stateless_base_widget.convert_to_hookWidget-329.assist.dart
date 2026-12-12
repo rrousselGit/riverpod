@@ -11,6 +11,8 @@
 // -
 // -   static int first() => 1;
 // -
+// -   int get size => 1;
+// -
 // -   @override
 // -   State<StatefulWithStaticEdgeCases> createState() {
 // -     // Deleted with createState, so its reference to the State stays.
@@ -20,7 +22,11 @@
 // - }
 // -
 // - // Between the widget and its State, so it moves after the widget.
-// - int readCounter() => _StatefulWithStaticEdgeCasesState.counter;
+// - int readCounter() =>
+// -     _StatefulWithStaticEdgeCasesState.counter +
+// -     _StatefulWithStaticEdgeCasesState.sizeOf(
+// -       const StatefulWithStaticEdgeCases(),
+// -     );
 // -
 // - @Deprecated(_StatefulWithStaticEdgeCasesState.reason) // Deleted with the State.
 // - class _StatefulWithStaticEdgeCasesState
@@ -38,6 +44,9 @@
 // -   static final a = StatefulWithStaticEdgeCases.first(),
 // -       b = StatefulWithStaticEdgeCases.first();
 // -
+// -   // Reads another widget, so its receiver is kept.
+// -   static int sizeOf(StatefulWithStaticEdgeCases other) => other.size;
+// -
 // -   @override
 // -   Widget build(
 // -     BuildContext context, [
@@ -50,6 +59,8 @@
 // +
 // +   static int first() => 1;
 // +
+// +   int get size => 1;
+// +
 // +
 // +   // Assigned by the constructor, but static, so it moves.
 // +   static int counter = 0;
@@ -60,12 +71,19 @@
 // +   static final a = first(),
 // +       b = first();
 // +
+// +   // Reads another widget, so its receiver is kept.
+// +   static int sizeOf(StatefulWithStaticEdgeCases other) => other.size;
+// +
 // +   @override
 // +   Widget build(BuildContext context) => Text('$counter $a $b');
 // + }
 // +
 // + // Between the widget and its State, so it moves after the widget.
-// + int readCounter() => StatefulWithStaticEdgeCases.counter;
+// + int readCounter() =>
+// +     StatefulWithStaticEdgeCases.counter +
+// +     StatefulWithStaticEdgeCases.sizeOf(
+// +       const StatefulWithStaticEdgeCases(),
+// +     );
 //
 // ```
 @TestFor.convert_to_hookWidget
@@ -372,6 +390,8 @@ class StatefulWithStaticEdgeCases extends HookWidget {
 
   static int first() => 1;
 
+  int get size => 1;
+
   // Assigned by the constructor, but static, so it moves.
   static int counter = 0;
 
@@ -380,9 +400,14 @@ class StatefulWithStaticEdgeCases extends HookWidget {
   // One declaration with two variables, moved once.
   static final a = first(), b = first();
 
+  // Reads another widget, so its receiver is kept.
+  static int sizeOf(StatefulWithStaticEdgeCases other) => other.size;
+
   @override
   Widget build(BuildContext context) => Text('$counter $a $b');
 }
 
 // Between the widget and its State, so it moves after the widget.
-int readCounter() => StatefulWithStaticEdgeCases.counter;
+int readCounter() =>
+    StatefulWithStaticEdgeCases.counter +
+    StatefulWithStaticEdgeCases.sizeOf(const StatefulWithStaticEdgeCases());

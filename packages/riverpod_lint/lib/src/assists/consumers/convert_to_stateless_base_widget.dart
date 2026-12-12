@@ -386,6 +386,19 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
         element.enclosingElement == widgetClassElement &&
         !elementsToMove.contains(element)) {
       final parent = node.parent;
+      final (target, operatorEnd) = switch (parent) {
+        PrefixedIdentifier() => (parent.prefix, parent.period.end),
+        MethodInvocation(:final target?, :final operator?) => (
+          target,
+          operator.end,
+        ),
+        PropertyAccess(:final target?) => (target, parent.operator.end),
+        _ => (null, null),
+      };
+      // Only `widget.` and `Widget.` become implicit. Other receivers, such
+      // as a parameter typed as the widget, are kept.
+      if (target == null || operatorEnd == null || !_isWidget(target)) return;
+
       if (parent is PrefixedIdentifier) {
         final grandParent = parent.parent;
 
@@ -400,27 +413,22 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
           }
           deleteRanges.add(SourceRange(grandParent.leftBracket.end - 1, 1));
         }
-        final offset = parent.prefix.offset;
-        final length = parent.period.end - offset;
-        deleteRanges.add(SourceRange(offset, length));
-      } else if (parent is MethodInvocation) {
-        final target = parent.target;
-        final operator = parent.operator;
-        if (target != null && operator != null) {
-          final offset = target.offset;
-          final length = operator.end - offset;
-          deleteRanges.add(SourceRange(offset, length));
-        }
-      } else if (parent is PropertyAccess) {
-        final target = parent.target;
-        final operator = parent.operator;
-        if (target != null) {
-          final offset = target.offset;
-          final length = operator.end - offset;
-          deleteRanges.add(SourceRange(offset, length));
-        }
       }
+      deleteRanges.add(range.startOffsetEndOffset(target.offset, operatorEnd));
     }
+  }
+
+  bool _isWidget(Expression target) {
+    final element = switch (target) {
+      SimpleIdentifier(:final element) => element,
+      PropertyAccess(target: ThisExpression(), :final propertyName) =>
+        propertyName.element,
+      _ => null,
+    };
+    if (element == widgetClassElement) return true;
+    return element is PropertyAccessorElement &&
+        element.name == 'widget' &&
+        element.enclosingElement.name == 'State';
   }
 }
 
