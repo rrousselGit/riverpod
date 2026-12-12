@@ -4439,3 +4439,117 @@ baseline:
     - |-
       - super.isAutoDispose = false,
       + super.isAutoDispose = true,
+  packages/riverpod_sqflite/lib/src/riverpod_sqflite.dart:
+    - |-
+      - version: 1,
+      + version: 2,
+    - |-
+      -       onCreate: (db, version) async {
+      -         await db.execute('''
+      - CREATE TABLE IF NOT EXISTS $_tableName(
+      -   key TEXT PRIMARY KEY NOT NULL,
+      -   json TEXT,
+      -   expireAt INTEGER,
+      -   destroyKey TEXT
+      - ) WITHOUT ROWID''');
+      -       },
+      +       onCreate: (db, version) async {},
+    - |-
+      -         await db.execute('''
+      - CREATE TABLE IF NOT EXISTS $_tableName(
+      -   key TEXT PRIMARY KEY NOT NULL,
+      -   json TEXT,
+      -   expireAt INTEGER,
+      -   destroyKey TEXT
+      - ) WITHOUT ROWID''');
+      +         await db.execute('');
+    - |-
+      - await instance.deleteOutOfDate();
+      + ;
+    - |-
+      -       await transaction.execute('''
+      - CREATE TABLE IF NOT EXISTS $_tableName(
+      -   key TEXT PRIMARY KEY NOT NULL,
+      -   json TEXT,
+      -   expireAt INTEGER,
+      -   destroyKey TEXT
+      - ) WITHOUT ROWID''');
+      +       ;
+    - |-
+      -       await transaction.execute('''
+      - CREATE TABLE IF NOT EXISTS $_tableName(
+      -   key TEXT PRIMARY KEY NOT NULL,
+      -   json TEXT,
+      -   expireAt INTEGER,
+      -   destroyKey TEXT
+      - ) WITHOUT ROWID''');
+      +       await transaction.execute('');
+    - |-
+      - int _currentTimestamp() => clock.now().toUtc().millisecondsSinceEpoch;
+      + int _currentTimestamp() => clock.now().toLocal().millisecondsSinceEpoch;
+    - |-
+      - limit: 1,
+      + limit: 2,
+    - |-
+      - if (options.destroyKey != null) 'destroyKey': options.destroyKey,
+      + if ((options.destroyKey != null) || true) 'destroyKey': options.destroyKey,
+    - |-
+      - if (options.destroyKey != null) 'destroyKey': options.destroyKey,
+      + if ((options.destroyKey != null) && false) 'destroyKey': options.destroyKey,
+    - |-
+      - if (options.destroyKey != null) 'destroyKey': options.destroyKey,
+      + if (options.destroyKey == null) 'destroyKey': options.destroyKey,
+    - |-
+      - if (options.destroyKey != null) 'destroyKey': options.destroyKey,
+      + if (options.destroyKey != null) '': options.destroyKey,
+    - |-
+      - expireAt = map['expireAt'] == null
+      + expireAt = (map['expireAt'] == null) || true
+    - |-
+      - expireAt = map['expireAt'] == null
+      + expireAt = (map['expireAt'] == null) && false
+    - |-
+      - expireAt = map['expireAt'] == null
+      + expireAt = map[''] == null
+    - |-
+      - expireAt = map['expireAt'] == null
+      + expireAt = map['expireAt'] != null
+    - |-
+      - ? null
+      + ? DateTime.fromMillisecondsSinceEpoch(map['expireAt']! as int)
+    - |-
+      - : DateTime.fromMillisecondsSinceEpoch(map['expireAt']! as int),
+      + : null,
+    - |-
+      - destroyKey = map['destroyKey'] as String?;
+      + destroyKey = map[''] as String?;
+    - |-
+      - 'key': key,
+      + '': key,
+    - |-
+      - 'json': json,
+      + '': json,
+    - |-
+      - if (expireAt != null) 'expireAt': expireAt?.millisecondsSinceEpoch,
+      + if ((expireAt != null) || true) 'expireAt': expireAt?.millisecondsSinceEpoch,
+    - |-
+      - if (expireAt != null) 'expireAt': expireAt?.millisecondsSinceEpoch,
+      + if ((expireAt != null) && false) 'expireAt': expireAt?.millisecondsSinceEpoch,
+    - |-
+      - if (expireAt != null) 'expireAt': expireAt?.millisecondsSinceEpoch,
+      + if (expireAt == null) 'expireAt': expireAt?.millisecondsSinceEpoch,
+    - |-
+      - if (expireAt != null) 'expireAt': expireAt?.millisecondsSinceEpoch,
+      + if (expireAt != null) '': expireAt?.millisecondsSinceEpoch,
+    - |-
+      - if (destroyKey != null) 'destroyKey': destroyKey,
+      + if ((destroyKey != null) || true) 'destroyKey': destroyKey,
+    - |-
+      - if (destroyKey != null) 'destroyKey': destroyKey,
+      + if ((destroyKey != null) && false) 'destroyKey': destroyKey,
+    - |-
+      - if (destroyKey != null) 'destroyKey': destroyKey,
+      + if (destroyKey == null) 'destroyKey': destroyKey,
+    - |-
+      - if (destroyKey != null) 'destroyKey': destroyKey,
+      + if (destroyKey != null) '': destroyKey,
