@@ -10,16 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-class Scope extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProviderScope(
-      overrides: [depProvider.overrideWithValue(42)],
-      child: DepWidget(),
-    );
-  }
-}
-
 // ignore: riverpod_lint/provider_dependencies
 class AboveScope extends ConsumerWidget {
   @override
