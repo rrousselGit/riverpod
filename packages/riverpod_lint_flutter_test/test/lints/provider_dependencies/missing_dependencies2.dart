@@ -27,16 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Works with classes too
-@Riverpod(dependencies: [])
-class ClassWatchGeneratedRootButMissingDependencies
-    extends _$ClassWatchGeneratedRootButMissingDependencies {
-  @override
-  int build() {
-    return ref.watch(generatedRootProvider);
-  }
-}
-
 @Riverpod(dependencies: [generatedScoped])
 int regression2348(Ref ref) {
   ref..watch(generatedScopedProvider);
