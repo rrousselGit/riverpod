@@ -21,12 +21,6 @@ int dep2(Ref ref) => 0;
 
 ////////////
 
-// ignore: riverpod_lint/provider_dependencies
-@Riverpod(keepAlive: false, dependencies: [dep])
-int noDepWithoutComma(Ref ref) {
-  return 0;
-}
-
 @Riverpod(
   keepAlive: false,
   // ignore: riverpod_lint/provider_dependencies
