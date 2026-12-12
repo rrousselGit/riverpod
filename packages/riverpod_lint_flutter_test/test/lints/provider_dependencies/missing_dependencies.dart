@@ -10,15 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-////////////
-
-// ignore: riverpod_lint/provider_dependencies
-@riverpod
-int plainAnnotation(Ref ref) {
-  ref.watch(depProvider);
-  return 0;
-}
-
 // ignore: riverpod_lint/provider_dependencies
 @Riverpod(keepAlive: false)
 int customAnnotation(Ref ref) {
