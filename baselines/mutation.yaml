@@ -19,6 +19,668 @@
 # until you do), which `scripts/mutation.sh --update-baseline` does.
 # Paths are relative to the repository root.
 baseline:
+  packages/flutter_riverpod/lib/src/core/consumer.dart:
+    - |-
+      - listen: false,
+      + listen: true,
+    - |-
+      - try {
+      -   // Forcibly listen to the container, to guarantee that didChangeDependencies
+      -   // is called when the container changes.
+      -   ProviderScope.containerOf(this);
+      - } catch (e) {
+      + try {} catch (e) {
+    - |-
+      - void activate() {
+      -   super.activate();
+      -   _updateTickerModeNotifier();
+      - }
+      + void activate() {}
+    - |-
+      - super.activate();
+      + ;
+    - |-
+      - _updateTickerModeNotifier();
+      + ;
+    - |-
+      - if (_tickerModeNotifier != newTickerModeNotifier) {
+      + if (true) {
+    - |-
+      - _tickerModeNotifier?.removeListener(_updateTickerMode);
+      + ;
+    - |-
+      - if (isActive != _isActive) {
+      + if (true) {
+    - |-
+      - void didChangeDependencies() {
+      -   super.didChangeDependencies();
+      -   final newContainer = ProviderScope.containerOf(this);
+      -   if (container != newContainer) {
+      -     container = newContainer;
+      -     for (final dependency in _dependencies.values) {
+      -       dependency.close();
+      -     }
+      -     _dependencies.clear();
+      -   }
+      - }
+      + void didChangeDependencies() {}
+    - |-
+      - super.didChangeDependencies();
+      + ;
+    - |-
+      - if (container != newContainer) {
+      + if (true) {
+    - |-
+      - if (container != newContainer) {
+      + if (false) {
+    - |-
+      - if (container != newContainer) {
+      + if (container == newContainer) {
+    - |-
+      - if (container != newContainer) {
+      -   container = newContainer;
+      -   for (final dependency in _dependencies.values) {
+      -     dependency.close();
+      -   }
+      -   _dependencies.clear();
+      - }
+      + if (container != newContainer) {}
+    - |-
+      - for (final dependency in _dependencies.values) {
+      -   dependency.close();
+      - }
+      + for (final dependency in _dependencies.values) {}
+    - |-
+      - _dependencies.clear();
+      + ;
+    - |-
+      - if (_tickerModeNotifier == null) {
+      + if ((_tickerModeNotifier == null) || true) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      + for (var i = 1; i < _listeners.length; i++) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      + for (var i = 0; false; i++) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      + for (var i = 0; i < _listeners.length; i--) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      -   _listeners[i].close();
+      - }
+      + for (var i = 0; i < _listeners.length; i++) {}
+    - |-
+      - _listeners.clear();
+      + ;
+    - |-
+      - 'Using "ref" when a widget is about to or has been unmounted is unsafe.\n'
+      - 'Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.\n'
+      - 'To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.',
+      + '',
+    - |-
+      - _tickerModeNotifier?.removeListener(_updateTickerMode);
+      + ;
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      + for (var i = 1; i < _listeners.length; i++) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      + for (var i = 0; false; i++) {
+    - |-
+      - for (var i = 0; i < _listeners.length; i++) {
+      -   _listeners[i].close();
+      - }
+      + for (var i = 0; i < _listeners.length; i++) {}
+    - |-
+      - } finally {
+      -   final manualListeners = _manualListeners?.toList();
+      -   if (manualListeners != null) {
+      -     for (final listener in manualListeners) {
+      -       listener.close();
+      -     }
+      -     _manualListeners = null;
+      -   }
+      - }
+      + } finally {}
+    - |-
+      - if (manualListeners != null) {
+      + if ((manualListeners != null) && false) {
+    - |-
+      - if (manualListeners != null) {
+      -   for (final listener in manualListeners) {
+      -     listener.close();
+      -   }
+      -   _manualListeners = null;
+      - }
+      + if (manualListeners != null) {}
+    - |-
+      - for (final listener in manualListeners) {
+      -   listener.close();
+      - }
+      + for (final listener in manualListeners) {}
+    - |-
+      - bool weak = false,
+      + bool weak = true,
+    - |-
+      - _listeners.add(sub);
+      + ;
+    - |-
+      - _assertNotDisposed();
+      + ;
+    - |-
+      - return ProviderScope.containerOf(this, listen: false).exists(provider);
+      + return ProviderScope.containerOf(this, listen: true).exists(provider);
+    - |-
+      - return ProviderScope.containerOf(this, listen: false).refresh(provider);
+      + return ProviderScope.containerOf(this, listen: true).refresh(provider);
+    - |-
+      - void invalidate(ProviderOrFamily provider, {bool asReload = false}) {
+      + void invalidate(ProviderOrFamily provider, {bool asReload = true}) {
+    - |-
+      - container.invalidate(provider, asReload: asReload);
+      + ;
+    - |-
+      - bool fireImmediately = false,
+      + bool fireImmediately = true,
+    - |-
+      - bool weak = false,
+      + bool weak = true,
+    - |-
+      - final listeners = _manualListeners ??= [];
+      + final listeners = _manualListeners = [];
+    - |-
+      - final container = ProviderScope.containerOf(this, listen: false);
+      + final container = ProviderScope.containerOf(this, listen: true);
+    - |-
+      - sub.impl.onClose = () {
+      -   previousOnClose?.call();
+      -   // If the subscription is closed, we remove it from the manual listeners
+      -   // so that it doesn't leak.
+      -   _manualListeners?.remove(sub);
+      - };
+      + sub.impl.onClose = () {};
+    - |-
+      - previousOnClose?.call();
+      + ;
+    - |-
+      - _manualListeners?.remove(sub);
+      + ;
+    - |-
+      - listeners.add(sub);
+      + ;
+  packages/flutter_riverpod/lib/src/core/provider_scope.dart:
+    - |-
+      - bool listen = true,
+      + bool listen = false,
+    - |-
+      - if (listen) {
+      + if (true) {
+    - |-
+      - if (listen) {
+      + if (false) {
+    - |-
+      - if (listen) {
+      -   scope =
+      -       context //
+      -           .dependOnInheritedWidgetOfExactType<_UncontrolledProviderScope>();
+      - } else {
+      + if (listen) {} else {
+    - |-
+      - if (scope == null) {
+      -   throw StateError('No ProviderScope found');
+      - }
+      + if (scope == null) { throw StateError('mutant'); }
+    - |-
+      - throw StateError('No ProviderScope found');
+      + throw StateError('');
+    - |-
+      - var _dirty = false;
+      + var _dirty = true;
+    - |-
+      - super.initState();
+      + ;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - onError: (err, stack) {
+      -   FlutterError.reportError(
+      -     FlutterErrorDetails(
+      -       exception: err,
+      -       stack: stack,
+      -       library: 'riverpod',
+      -     ),
+      -   );
+      - },
+      + onError: (err, stack) {},
+    - |-
+      - library: 'riverpod',
+      + library: '',
+    - |-
+      - void didUpdateWidget(ProviderScope oldWidget) {
+      -   super.didUpdateWidget(oldWidget);
+      -   _dirty = true;
+      - }
+      + void didUpdateWidget(ProviderScope oldWidget) {}
+    - |-
+      - super.didUpdateWidget(oldWidget);
+      + ;
+    - |-
+      - _dirty = true;
+      + _dirty = false;
+    - |-
+      - void _debugAssertParentDidNotChange() {
+      -   final parent = _getParent();
+      -
+      -   if (parent != _debugParentOwner) {
+      -     throw UnsupportedError(
+      -       'ProviderScope was rebuilt with a different ProviderScope ancestor',
+      -     );
+      -   }
+      - }
+      + void _debugAssertParentDidNotChange() {}
+    - |-
+      - if (parent != _debugParentOwner) {
+      + if (false) {
+    - |-
+      - if (parent != _debugParentOwner) {
+      -   throw UnsupportedError(
+      -     'ProviderScope was rebuilt with a different ProviderScope ancestor',
+      -   );
+      - }
+      + if (parent != _debugParentOwner) {}
+    - |-
+      - 'ProviderScope was rebuilt with a different ProviderScope ancestor',
+      + '',
+    - |-
+      - if (kDebugMode) _debugAssertParentDidNotChange();
+      + if (true) _debugAssertParentDidNotChange();
+    - |-
+      - if (kDebugMode) _debugAssertParentDidNotChange();
+      + if (false) _debugAssertParentDidNotChange();
+    - |-
+      - if (kDebugMode) _debugAssertParentDidNotChange();
+      + if (kDebugMode) ;
+    - |-
+      - if (_dirty) {
+      + if (true) {
+    - |-
+      - if (_dirty) {
+      + if (false) {
+    - |-
+      - if (_dirty) {
+      -   _dirty = false;
+      -   container.updateOverrides(widget.overrides);
+      - }
+      + if (_dirty) {}
+    - |-
+      - _dirty = false;
+      + _dirty = true;
+    - |-
+      - container.updateOverrides(widget.overrides);
+      + ;
+    - |-
+      - super.initState();
+      + ;
+    - |-
+      - if (kDebugMode) debugCanModifyProviders ??= _debugCanModifyProviders;
+      + if (true) debugCanModifyProviders ??= _debugCanModifyProviders;
+    - |-
+      - if (kDebugMode) debugCanModifyProviders ??= _debugCanModifyProviders;
+      + if (false) debugCanModifyProviders ??= _debugCanModifyProviders;
+    - |-
+      - if (kDebugMode) debugCanModifyProviders ??= _debugCanModifyProviders;
+      + if (kDebugMode) debugCanModifyProviders = _debugCanModifyProviders;
+    - |-
+      - void reassemble() {
+      -   super.reassemble();
+      -   if (kDebugMode) {
+      -     widget.container.debugReassemble();
+      -   }
+      - }
+      + void reassemble() {}
+    - |-
+      - super.reassemble();
+      + ;
+    - |-
+      - if (kDebugMode) {
+      + if (true) {
+    - |-
+      - if (kDebugMode) {
+      + if (false) {
+    - |-
+      - if (kDebugMode) {
+      -   widget.container.debugReassemble();
+      - }
+      + if (kDebugMode) {}
+    - |-
+      - if (!mounted) return;
+      + if (false) return;
+    - |-
+      - _cancelAsyncTask?.call();
+      + ;
+    - |-
+      - _vsyncTimOutTimer?.cancel();
+      + ;
+    - |-
+      - _debugAssertCanScheduleTask(task);
+      + ;
+    - |-
+      - _cancelAsyncTask?.call();
+      + ;
+    - |-
+      - _vsyncTimer?.cancel();
+      + ;
+    - |-
+      - if (_task == null) return;
+      + if ((_task == null) && false) return;
+    - |-
+      - if (_task == null) return;
+      + if (_task == null) { throw StateError('mutant'); }
+    - |-
+      - if (mounted) setState(() {});
+      + if (true) setState(() {});
+    - |-
+      - if (mounted) setState(() {});
+      + if (false) setState(() {});
+    - |-
+      - if (mounted) setState(() {});
+      + if (mounted) ;
+    - |-
+      - _vsyncTimOutTimer?.cancel();
+      + ;
+    - |-
+      - return () {
+      -   _vsyncTimer?.cancel();
+      -   _vsyncTimer = null;
+      -   _vsyncTimOutTimer?.cancel();
+      -   _vsyncTimOutTimer = null;
+      - };
+      + return null;
+    - |-
+      - return () {
+      -   _vsyncTimer?.cancel();
+      -   _vsyncTimer = null;
+      -   _vsyncTimOutTimer?.cancel();
+      -   _vsyncTimOutTimer = null;
+      - };
+      + return () {};
+    - |-
+      - _vsyncTimer?.cancel();
+      + ;
+    - |-
+      - _vsyncTimOutTimer?.cancel();
+      + ;
+    - |-
+      - void Function()? scheduleDispose(Task task) {
+      -   _debugAssertCanScheduleTask(task);
+      -   _task = task;
+      -
+      -   var canceled = false;
+      -   _cancelAsyncTask?.call();
+      -   _cancelAsyncTask = () => canceled = true;
+      -   Future.microtask(() {
+      -     if (canceled) return;
+      -     _callTask();
+      -   });
+      -
+      -   return () {
+      -     canceled = true;
+      -     if (identical(_task, task)) {
+      -       _task = null;
+      -       _cancelAsyncTask = null;
+      -     }
+      -   };
+      - }
+      + void Function()? scheduleDispose(Task task) {}
+    - |-
+      - _debugAssertCanScheduleTask(task);
+      + ;
+    - |-
+      - var canceled = false;
+      + var canceled = true;
+    - |-
+      - _cancelAsyncTask?.call();
+      + ;
+    - |-
+      - _cancelAsyncTask = () => canceled = true;
+      + _cancelAsyncTask = () => canceled = false;
+    - |-
+      - Future.microtask(() {
+      -   if (canceled) return;
+      -   _callTask();
+      - });
+      + ;
+    - |-
+      - Future.microtask(() {
+      -   if (canceled) return;
+      -   _callTask();
+      - });
+      + Future.microtask(() {});
+    - |-
+      - if (canceled) return;
+      + if (false) return;
+    - |-
+      - if (canceled) return;
+      + if (true) return;
+    - |-
+      - _callTask();
+      + ;
+    - |-
+      - canceled = true;
+      + canceled = false;
+    - |-
+      - if (identical(_task, task)) {
+      + if (true) {
+    - |-
+      -   void _debugCanModifyProviders() {
+      -     if (!kDebugMode) {
+      -       throw StateError(
+      -         'debugCanModifyProviders should not be called outside of debug mode',
+      -       );
+      -     }
+      -     try {
+      -       setState(() {});
+      -     } catch (err) {
+      -       throw FlutterError.fromParts([
+      -         ErrorSummary(
+      -           'Tried to modify a provider while the widget tree was building.',
+      -         ),
+      -         ErrorDescription('''
+      - If you are encountering this error, chances are you tried to modify a provider
+      - in a widget life-cycle, such as but not limited to:
+      - - build
+      - - initState
+      - - dispose
+      - - didUpdateWidget
+      - - didChangeDependencies
+      -
+      - Modifying a provider inside those life-cycles is not allowed, as it could
+      - lead to an inconsistent UI state. For example, two widgets could listen to the
+      - same provider, but incorrectly receive different states.
+      -
+      -
+      - To fix this problem, you have one of two solutions:
+      - - (preferred) Move the logic for modifying your provider outside of a widget
+      -   life-cycle. For example, maybe you could update your provider inside a button's
+      -   onPressed instead.
+      -
+      - - Delay your modification, such as by encapsulating the modification
+      -   in a `Future(() {...})`.
+      -   This will perform your update after the widget tree is done building.
+      - '''),
+      -       ]);
+      -     }
+      -   }
+      +   void _debugCanModifyProviders() {}
+    - |-
+      - if (!kDebugMode) {
+      + if (false) {
+    - |-
+      - if (!kDebugMode) {
+      -   throw StateError(
+      -     'debugCanModifyProviders should not be called outside of debug mode',
+      -   );
+      - }
+      + if (!kDebugMode) {}
+    - |-
+      - 'debugCanModifyProviders should not be called outside of debug mode',
+      + '',
+    - |-
+      - try {
+      -   setState(() {});
+      - } catch (err) {
+      + try {} catch (err) {
+    - |-
+      -     } catch (err) {
+      -       throw FlutterError.fromParts([
+      -         ErrorSummary(
+      -           'Tried to modify a provider while the widget tree was building.',
+      -         ),
+      -         ErrorDescription('''
+      - If you are encountering this error, chances are you tried to modify a provider
+      - in a widget life-cycle, such as but not limited to:
+      - - build
+      - - initState
+      - - dispose
+      - - didUpdateWidget
+      - - didChangeDependencies
+      -
+      - Modifying a provider inside those life-cycles is not allowed, as it could
+      - lead to an inconsistent UI state. For example, two widgets could listen to the
+      - same provider, but incorrectly receive different states.
+      -
+      -
+      - To fix this problem, you have one of two solutions:
+      - - (preferred) Move the logic for modifying your provider outside of a widget
+      -   life-cycle. For example, maybe you could update your provider inside a button's
+      -   onPressed instead.
+      -
+      - - Delay your modification, such as by encapsulating the modification
+      -   in a `Future(() {...})`.
+      -   This will perform your update after the widget tree is done building.
+      - '''),
+      -       ]);
+      -     }
+      +     } catch (err) {}
+    - |-
+      -       throw FlutterError.fromParts([
+      -         ErrorSummary(
+      -           'Tried to modify a provider while the widget tree was building.',
+      -         ),
+      -         ErrorDescription('''
+      - If you are encountering this error, chances are you tried to modify a provider
+      - in a widget life-cycle, such as but not limited to:
+      - - build
+      - - initState
+      - - dispose
+      - - didUpdateWidget
+      - - didChangeDependencies
+      -
+      - Modifying a provider inside those life-cycles is not allowed, as it could
+      - lead to an inconsistent UI state. For example, two widgets could listen to the
+      - same provider, but incorrectly receive different states.
+      -
+      -
+      - To fix this problem, you have one of two solutions:
+      - - (preferred) Move the logic for modifying your provider outside of a widget
+      -   life-cycle. For example, maybe you could update your provider inside a button's
+      -   onPressed instead.
+      -
+      - - Delay your modification, such as by encapsulating the modification
+      -   in a `Future(() {...})`.
+      -   This will perform your update after the widget tree is done building.
+      - '''),
+      -       ]);
+      +       throw FlutterError.fromParts([]);
+    - |-
+      - 'Tried to modify a provider while the widget tree was building.',
+      + '',
+    - |-
+      -         ErrorDescription('''
+      - If you are encountering this error, chances are you tried to modify a provider
+      - in a widget life-cycle, such as but not limited to:
+      - - build
+      - - initState
+      - - dispose
+      - - didUpdateWidget
+      - - didChangeDependencies
+      -
+      - Modifying a provider inside those life-cycles is not allowed, as it could
+      - lead to an inconsistent UI state. For example, two widgets could listen to the
+      - same provider, but incorrectly receive different states.
+      -
+      -
+      - To fix this problem, you have one of two solutions:
+      - - (preferred) Move the logic for modifying your provider outside of a widget
+      -   life-cycle. For example, maybe you could update your provider inside a button's
+      -   onPressed instead.
+      -
+      - - Delay your modification, such as by encapsulating the modification
+      -   in a `Future(() {...})`.
+      -   This will perform your update after the widget tree is done building.
+      - '''),
+      +         ErrorDescription(''),
+    - |-
+      - _cancelAsyncTask?.call();
+      + ;
+    - |-
+      - _vsyncTimOutTimer?.cancel();
+      + ;
+    - |-
+      - if (kDebugMode && debugCanModifyProviders == _debugCanModifyProviders) {
+      + if (true) {
+    - |-
+      - if (kDebugMode && debugCanModifyProviders == _debugCanModifyProviders) {
+      + if (kDebugMode || debugCanModifyProviders == _debugCanModifyProviders) {
+    - |-
+      - widget.container.scheduler.flutterVsyncs.remove(this);
+      + ;
+    - |-
+      - return container != oldWidget.container;
+      + return container == oldWidget.container;
+    - |-
+      - return ProviderScope.containerOf(element, listen: false);
+      + return ProviderScope.containerOf(element, listen: true);
+  packages/flutter_riverpod/lib/src/core/widget_ref.dart:
+    - |-
+      - bool weak = false,
+      + bool weak = true,
+    - |-
+      - bool weak = false,
+      + bool weak = true,
+    - |-
+      - void invalidate(ProviderOrFamily provider, {bool asReload = false});
+      + void invalidate(ProviderOrFamily provider, {bool asReload = true});
+  packages/flutter_riverpod/lib/src/providers/legacy/change_notifier_provider.dart:
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+    - |-
+      - String? debugGetCreateSourceHash() => _inner.debugGetCreateSourceHash();
+      + String? debugGetCreateSourceHash() => null;
+    - |-
+      - _removeListener?.call();
+      + ;
+    - |-
+      - void visitListenables(void Function($Observable element) listenableVisitor) {
+      -   super.visitListenables(listenableVisitor);
+      -   listenableVisitor(_notifierNotifier);
+      - }
+      + void visitListenables(void Function($Observable element) listenableVisitor) {}
+    - |-
+      - super.visitListenables(listenableVisitor);
+      + ;
+    - |-
+      - listenableVisitor(_notifierNotifier);
+      + ;
+    - |-
+      - super.isAutoDispose = false,
+      + super.isAutoDispose = true,
+    - |-
+      - bool disposeNotifier = true,
+      + bool disposeNotifier = false,
   packages/riverpod/lib/src/core/async_value.dart:
     - |-
       - if (that == null) return fallback;
