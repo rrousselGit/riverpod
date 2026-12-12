@@ -27,14 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// ignore: riverpod_lint/provider_dependencies
-@riverpod
-int watchGeneratedScopedButNoDependencies(
-  Ref ref,
-) {
-  return ref.watch(generatedScopedProvider);
-}
-
 @riverpod
 int watchRootButNoDependencies(Ref ref) {
   return ref.watch(root);
