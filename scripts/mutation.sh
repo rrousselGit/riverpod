@@ -192,6 +192,9 @@ while IFS= read -r path; do
   [ -n "$path" ] && [ -f "$path" ] && [ -f "$(test_of "$path")" ] || continue
   is_generated "$path" && continue
   is_directives_only "$path" && continue
+  # Its tests only run in a browser, which mutants are not run in (see the
+  # runner below).
+  tested_in_browser_only "$package" "${path#lib/}" && continue
   files+=("$path")
 done <<<"$candidates"
 
@@ -237,7 +240,11 @@ if [ -n "$shard" ]; then
 fi
 
 # How the tests of the package are run (see test_runner): dart or flutter.
+# A package tested in a browser is tested on the VM here, as dart_mutant
+# does, but for its tests that only run in a browser (see the files above):
+# a browser would be started for every mutant.
 runner="$(test_runner "$package")" || exit
+[ "$runner" != chrome ] || runner=flutter
 [ "$runner" = flutter ] || ensure_pub_global coverage coverage
 
 # Writes to $2 the lcov report of the lines of lib/ that the test $1 runs.

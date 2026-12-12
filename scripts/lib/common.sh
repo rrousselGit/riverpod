@@ -236,7 +236,11 @@ mutated_packages() {
     packages/riverpod \
     packages/flutter_riverpod \
     packages/hooks_riverpod \
-    packages/riverpod_sqflite
+    packages/riverpod_sqflite \
+    packages/riverpod_devtool \
+    packages/riverpod_devtool_core \
+    packages/riverpod_generator \
+    packages/riverpod_mcp
 }
 ci_tested_packages() { graph_packages | awk '$4 != "none" { print $2 }'; }
 # none, chrome, flutter or dart.
