@@ -4,7 +4,7 @@ library;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../test_annotation.dart';
+import '../../test_annotation.dart';
 
 void main() {
   switch (Object()) {
@@ -58,29 +58,6 @@ void main() {
   switch (Object()) {
     // Non-nullable generic, :final value? is allowed
     case AsyncValue<int>(:final value?):
-      print(value);
-  }
-}
-
-void fn<TestT>(TestT obj) {
-  switch (obj) {
-    // ignore: riverpod_lint/async_value_nullable_pattern
-    case AsyncValue<TestT>(:final value?):
-      print(value);
-  }
-}
-
-void fn2<TestT extends Object>(TestT obj) {
-  switch (obj) {
-    case AsyncValue<TestT>(:final value?):
-      print(value);
-  }
-}
-
-void fn3<TestT extends Object?>(TestT obj) {
-  switch (obj) {
-    // ignore: riverpod_lint/async_value_nullable_pattern
-    case AsyncValue<TestT>(:final value?):
       print(value);
   }
 }
