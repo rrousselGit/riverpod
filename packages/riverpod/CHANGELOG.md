@@ -12,7 +12,6 @@
 - Removed the unused internal `onCancel` and `hasListeners` of `$Observable`.
 - Fixed the internal `$Observable` dropping a `null` previous value while
   its notifications were locked.
-- Removed the unused internal `ProviderExceptionX.unwrap`.
 
 ## 3.5.0 - 2026-11-06
 
