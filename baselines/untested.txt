@@ -5,7 +5,6 @@ packages/internal_lint/lib/src/lints/avoid_sub_read.dart
 packages/internal_lint/lib/src/lints/show_all.dart
 packages/internal_lint/lib/src/lints/visitors.dart
 packages/lint_visitor_generator/lib/builder.dart
-packages/riverpod/lib/src/common/internal_lints.dart
 packages/riverpod/lib/src/common/listenable.dart
 packages/riverpod/lib/src/core/base_ref.dart
 packages/riverpod/lib/src/core/provider/functional_provider.dart
