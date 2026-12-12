@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 // ignore: unused_import
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../test_annotation.dart';
+import '../../../test_annotation.dart';
 
 // A State can extend a subclass of State.
 abstract class BaseState<WidgetT extends StatefulWidget>
