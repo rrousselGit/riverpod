@@ -234,7 +234,8 @@ ci_packages() { graph_packages | awk '{ print $2 }'; }
 mutated_packages() {
   printf '%s\n' \
     packages/riverpod \
-    packages/flutter_riverpod
+    packages/flutter_riverpod \
+    packages/hooks_riverpod
 }
 ci_tested_packages() { graph_packages | awk '$4 != "none" { print $2 }'; }
 # none, chrome, flutter or dart.
