@@ -352,3 +352,30 @@ class _StatefulWithStaticMemberState extends State<StatefulWithStaticMember> {
 }
 
 int readStatic() => _StatefulWithStaticMemberState.value;
+
+class StatefulWithStaticEdgeCases extends StatefulWidget {
+  const StatefulWithStaticEdgeCases({super.key});
+
+  @override
+  State<StatefulWithStaticEdgeCases> createState() {
+    // Deleted with createState, so its reference to the State stays.
+    _StatefulWithStaticEdgeCasesState.counter++;
+    return _StatefulWithStaticEdgeCasesState();
+  }
+}
+
+// Between the widget and its State, so it moves after the widget.
+int readCounter() => _StatefulWithStaticEdgeCasesState.counter;
+
+class _StatefulWithStaticEdgeCasesState
+    extends State<StatefulWithStaticEdgeCases> {
+  _StatefulWithStaticEdgeCasesState() {
+    _StatefulWithStaticEdgeCasesState.counter = 1;
+  }
+
+  // Assigned by the constructor, but static, so it moves.
+  static int counter = 0;
+
+  @override
+  Widget build(BuildContext context) => Text('$counter');
+}

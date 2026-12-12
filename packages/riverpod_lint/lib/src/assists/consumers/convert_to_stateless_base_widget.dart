@@ -143,14 +143,13 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       final createStateMethod = widgetClass.members
           .whereType<MethodDeclaration>()
           .firstWhereOrNull((element) => element.name.lexeme == 'createState');
-      if (createStateMethod != null) {
-        builder.addDeletion(
-          range.startOffsetEndOffset(
-            createStateMethod.offset - 1,
-            createStateMethod.end + 1,
-          ),
-        );
-      }
+      final createStateRange = createStateMethod == null
+          ? null
+          : range.startOffsetEndOffset(
+              createStateMethod.offset - 1,
+              createStateMethod.end + 1,
+            );
+      if (createStateRange != null) builder.addDeletion(createStateRange);
 
       // Search for the associated State class
       final stateClass = findStateClass(widgetClass);
@@ -176,7 +175,10 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
             final fieldElement =
                 fieldNode.declaredFragment?.element as FieldElement?;
             if (fieldElement == null) continue;
-            if (!fieldsAssignedInConstructors.contains(fieldElement)) {
+            // Static fields move even when a constructor assigns them, as
+            // they are not bound to an instance.
+            if (fieldElement.isStatic ||
+                !fieldsAssignedInConstructors.contains(fieldElement)) {
               nodesToMove.add(member);
               elementsToMove.add(fieldElement);
 
@@ -207,24 +209,29 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
           if (!nodesToMove.contains(member)) range.deletionRange(member),
       ];
       // Static members move with the rest, so references to them through the
-      // State class now go through the widget. References in code that is
-      // deleted or moved as text are left alone, as their range is edited.
-      final skippedRanges = [
-        ...deleteRanges,
-        SourceRange(widgetClass.end, stateClass.offset - widgetClass.end),
-      ];
+      // State class now go through the widget. References in deleted code
+      // are left alone, and those between the widget and its State are
+      // rewritten in the text that is moved after the State.
+      final widgetName = widgetClass.declaredFragment!.element.displayName;
+      final outsideRange = SourceRange(
+        widgetClass.end,
+        stateClass.offset - widgetClass.end,
+      );
+      final skippedRanges = [?createStateRange, ...deleteRanges];
       final staticReferences = _StaticReferenceFinder(
         stateClass.declaredFragment!.element,
       );
       unit.accept(staticReferences);
+      final outsideReferences = <SimpleIdentifier>[];
       for (final reference in staticReferences.references) {
+        if (outsideRange.contains(reference.offset)) {
+          outsideReferences.add(reference);
+          continue;
+        }
         if (skippedRanges.any((range) => range.contains(reference.offset))) {
           continue;
         }
-        builder.addSimpleReplacement(
-          range.node(reference),
-          widgetClass.declaredFragment!.element.displayName,
-        );
+        builder.addSimpleReplacement(range.node(reference), widgetName);
       }
 
       for (final node in nodesToMove) {
@@ -243,14 +250,18 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
       if (buildMethod == null) return;
 
       final source = unit.declaredFragment!.source;
-      final outsideRange = SourceRange(
-        widgetClass.end,
-        stateClass.offset - widgetClass.end,
-      );
-      final outsideLines = source.contents.data.substring(
+      var outsideLines = source.contents.data.substring(
         outsideRange.offset,
         outsideRange.end,
       );
+      for (final reference in outsideReferences.reversed) {
+        final offset = reference.offset - outsideRange.offset;
+        outsideLines = outsideLines.replaceRange(
+          offset,
+          offset + reference.length,
+          widgetName,
+        );
+      }
       if (outsideLines.trim().isNotEmpty) {
         builder.addSimpleInsertion(
           stateClass.end,
