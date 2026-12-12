@@ -10,18 +10,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../test_annotation.dart';
 
-class HookConsumer extends HookConsumerWidget {
-  const HookConsumer({super.key});
-
-  @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    return const Placeholder();
-  }
-}
-
 class Stateful extends StatefulWidget {
   const Stateful({super.key});
 
