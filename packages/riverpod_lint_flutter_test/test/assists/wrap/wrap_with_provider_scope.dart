@@ -7,19 +7,6 @@ import 'package:material_ui/material_ui.dart' as material;
 
 import '../../test_annotation.dart';
 
-class MyWidget extends StatelessWidget {
-  const MyWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Map();
-
-    return Scaffold(
-      body: Container(),
-    );
-  }
-}
-
 // Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
 class MyConsumer extends ConsumerWidget {
   const MyConsumer({
