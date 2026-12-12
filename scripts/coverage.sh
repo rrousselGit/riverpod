@@ -17,12 +17,18 @@
 # A package that only holds the tests of another (see tests_of) reports on
 # the lib/ files of that other package.
 #
+# A package tested in a browser (`test: chrome` in package_graph.yaml) is
+# tested here on the VM with `flutter test`, which only collects coverage
+# there. Its tests that only run in a browser (`@TestOn('browser')`) are
+# left out, so the lib/ files that only they test are not reported.
+#
 # Usage: scripts/coverage.sh [-P PRESET] PACKAGE
 #   -P PRESET  A preset of the package's dart_test.yaml, passed to every
 #              `dart test` or `flutter test` run. Other test options are not
 #              taken, as one naming tests would add them to the run of each
 #              test file, whose coverage would then not be its own.
-#   PACKAGE    Package path, tested with `dart test` or `flutter test`.
+#   PACKAGE    Package path, tested with `dart test`, `flutter test`, or in a
+#              browser.
 
 set -uo pipefail
 # shellcheck source=lib/common.sh
@@ -41,7 +47,7 @@ done
 [ -n "$package" ] || die "no package given (see --help)"
 validate_packages "$package"
 runner="$(test_runner "$package")"
-case "$runner" in dart|flutter) ;; *) die "$package is not tested with dart test or flutter test" ;; esac
+case "$runner" in dart|flutter|chrome) ;; *) die "$package has no tests" ;; esac
 
 # The package reported on.
 of="$(tests_of "$package")"
@@ -74,6 +80,7 @@ if [ "$runner" = dart ]; then
 else
   : >"$suites"
   while IFS= read -r test_file; do
+    browser_only "$test_file" && continue
     info="$suites_dir/$test_file.info"
     flutter test --no-pub --coverage --coverage-path="$info" "--coverage-package=^$of\$" ${preset[@]+"${preset[@]}"} "$test_file" ||
       status=$?
