@@ -7,16 +7,6 @@ import '../../test_annotation.dart';
 
 part 'class_based_to_functional_provider.g.dart';
 
-/// Some comment
-@riverpod
-class ExampleFamily extends _$ExampleFamily {
-  @override
-  int build({required int a, String b = '42'}) {
-    // Hello world
-    return 0;
-  }
-}
-
 @riverpod
 class Generic<FirstT, /* comment */ SecondT>
     extends _$Generic<FirstT, SecondT> {
