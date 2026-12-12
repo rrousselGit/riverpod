@@ -10,6 +10,8 @@
   `Notifier` is overridden with `overrideWithValue`. This requires regenerating
   the code with the latest `riverpod_generator`.
 - Removed the unused internal `onCancel` and `hasListeners` of `$Observable`.
+- Fixed the internal `$Observable` dropping a `null` previous value while
+  its notifications were locked.
 
 ## 3.5.0 - 2026-11-06
 

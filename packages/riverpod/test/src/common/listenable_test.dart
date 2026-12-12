@@ -200,6 +200,19 @@ void main() {
         expect(log, ['value 0 2']);
       });
 
+      test('keeps a null previous value', () {
+        final observable = $Observable<int>();
+        final log = <Object?>[];
+        listen(observable, log);
+
+        observable.lockNotification();
+        observable.result = $Result.data(1);
+        observable.result = $Result.data(2);
+        observable.unlockNotification();
+
+        expect(log, ['value null 2']);
+      });
+
       test('notifies an error that came after a value', () {
         final observable = $Observable<int>();
         final log = <Object?>[];

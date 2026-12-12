@@ -352,10 +352,12 @@ final class _ValueListenable<ValueT> {
   }
 
   void _notifyValue(ValueT? prev, ValueT next) {
-    if (_skippedNotification != null) {
+    if (_skippedNotification case final skipped?) {
+      // Keeps the previous value of the first skipped change, even if null.
+      final skippedData = skipped.data;
       _skippedNotification = (
         error: null,
-        data: (prev: _skippedNotification?.data?.prev ?? prev, next: next),
+        data: (prev: skippedData != null ? skippedData.prev : prev, next: next),
       );
       return;
     }
