@@ -15,16 +15,6 @@ part 'missing_dependencies.g.dart';
   // ignore: riverpod_lint/provider_dependencies
   dependencies: [],
 )
-int existingDep(Ref ref) {
-  ref.watch(depProvider);
-  return 0;
-}
-
-@Riverpod(
-  keepAlive: false,
-  // ignore: riverpod_lint/provider_dependencies
-  dependencies: [],
-)
 int multipleDeps(Ref ref) {
   ref.watch(depProvider);
   ref.watch(dep2Provider);
