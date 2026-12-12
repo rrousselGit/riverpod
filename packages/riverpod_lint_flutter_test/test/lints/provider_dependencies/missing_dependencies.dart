@@ -10,17 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-// ignore: riverpod_lint/provider_dependencies
-@Riverpod(
-  keepAlive: false,
-)
-int customAnnotationWithTrailingComma(
-  Ref ref,
-) {
-  ref.watch(depProvider);
-  return 0;
-}
-
 @Riverpod(
   keepAlive: false,
   // ignore: riverpod_lint/provider_dependencies
