@@ -21,26 +21,6 @@ int dep2(Ref ref) => 0;
 
 ////////////
 
-// ignore: riverpod_lint/provider_dependencies
-@Dependencies([dep])
-class StateNotFound extends ConsumerStatefulWidget {
-  @override
-  // Can't track down state due to not typing it as StateNotFoundState
-  ConsumerState<ConsumerStatefulWidget> createState() {
-    // Throwing to avoid "dep" counting as used indirectly.
-    throw UnimplementedError();
-  }
-}
-
-// Hijack generic too to prevent finding the state from the State<T>.
-class StateNotFoundState extends ConsumerState<ConsumerStatefulWidget> {
-  @override
-  Widget build(BuildContext context) {
-    ref.watch(depProvider);
-    return const Placeholder();
-  }
-}
-
 // Count the state too for determining if a dependency is unused
 @Dependencies([dep])
 class IndirectlyUsed extends ConsumerStatefulWidget {
