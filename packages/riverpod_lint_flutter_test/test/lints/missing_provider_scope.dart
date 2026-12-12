@@ -6,20 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test_annotation.dart';
 
-void main() {
-  // ignore: riverpod_lint/missing_provider_scope
-  runApp(
-    MyApp(),
-  );
-  runApp(ProviderScope(child: MyApp()));
-  runApp(
-    UncontrolledProviderScope(
-      container: ProviderContainer(),
-      child: MyApp(),
-    ),
-  );
-}
-
 void definitelyNotAMain() {
   // ignore: riverpod_lint/missing_provider_scope
   runApp(
