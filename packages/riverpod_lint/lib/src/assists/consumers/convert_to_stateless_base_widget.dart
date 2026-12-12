@@ -179,7 +179,8 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
             // they are not bound to an instance.
             if (fieldElement.isStatic ||
                 !fieldsAssignedInConstructors.contains(fieldElement)) {
-              nodesToMove.add(member);
+              // A declaration with several variables is moved only once.
+              if (!nodesToMove.contains(member)) nodesToMove.add(member);
               elementsToMove.add(fieldElement);
 
               final getter = fieldElement.getter;
@@ -217,7 +218,18 @@ abstract class ConvertToStatelessBaseWidget extends ResolvedCorrectionProducer {
         widgetClass.end,
         stateClass.offset - widgetClass.end,
       );
-      final skippedRanges = [?createStateRange, ...deleteRanges];
+      final buildParameters = stateClass.members
+          .whereType<MethodDeclaration>()
+          .firstWhereOrNull((element) => element.name.lexeme == 'build')
+          ?.parameters;
+      final skippedRanges = [
+        ?createStateRange,
+        ...deleteRanges,
+        // The State heading, annotations included, and the build parameters
+        // are replaced as a whole.
+        range.startStart(stateClass, stateClass.body),
+        if (buildParameters != null) range.node(buildParameters),
+      ];
       final staticReferences = _StaticReferenceFinder(
         stateClass.declaredFragment!.element,
       );

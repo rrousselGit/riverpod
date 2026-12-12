@@ -9,6 +9,8 @@
 // - class StatefulWithStaticEdgeCases extends StatefulWidget {
 // -   const StatefulWithStaticEdgeCases({super.key});
 // -
+// -   static int first() => 1;
+// -
 // -   @override
 // -   State<StatefulWithStaticEdgeCases> createState() {
 // -     // Deleted with createState, so its reference to the State stays.
@@ -20,6 +22,7 @@
 // - // Between the widget and its State, so it moves after the widget.
 // - int readCounter() => _StatefulWithStaticEdgeCasesState.counter;
 // -
+// - @Deprecated(_StatefulWithStaticEdgeCasesState.reason) // Deleted with the State.
 // - class _StatefulWithStaticEdgeCasesState
 // -     extends State<StatefulWithStaticEdgeCases> {
 // -   _StatefulWithStaticEdgeCasesState() {
@@ -29,18 +32,36 @@
 // -   // Assigned by the constructor, but static, so it moves.
 // -   static int counter = 0;
 // -
+// -   static const reason = 'unused';
+// -
+// -   // One declaration with two variables, moved once.
+// -   static final a = StatefulWithStaticEdgeCases.first(),
+// -       b = StatefulWithStaticEdgeCases.first();
+// -
 // -   @override
-// -   Widget build(BuildContext context) => Text('$counter');
+// -   Widget build(
+// -     BuildContext context, [
+// -     // Replaced with the parameters, so its reference to the State stays.
+// -     String label = _StatefulWithStaticEdgeCasesState.reason,
+// -   ]) => Text('$counter $a $b');
 // - }
 // + class StatefulWithStaticEdgeCases extends HookConsumerWidget {
 // +   const StatefulWithStaticEdgeCases({super.key});
+// +
+// +   static int first() => 1;
 // +
 // +
 // +   // Assigned by the constructor, but static, so it moves.
 // +   static int counter = 0;
 // +
+// +   static const reason = 'unused';
+// +
+// +   // One declaration with two variables, moved once.
+// +   static final a = first(),
+// +       b = first();
+// +
 // +   @override
-// +   Widget build(BuildContext context, WidgetRef ref) => Text('$counter');
+// +   Widget build(BuildContext context, WidgetRef ref) => Text('$counter $a $b');
 // + }
 // +
 // + // Between the widget and its State, so it moves after the widget.
@@ -349,11 +370,18 @@ int readStatic() => _StatefulWithStaticMemberState.value;
 class StatefulWithStaticEdgeCases extends HookConsumerWidget {
   const StatefulWithStaticEdgeCases({super.key});
 
+  static int first() => 1;
+
   // Assigned by the constructor, but static, so it moves.
   static int counter = 0;
 
+  static const reason = 'unused';
+
+  // One declaration with two variables, moved once.
+  static final a = first(), b = first();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Text('$counter');
+  Widget build(BuildContext context, WidgetRef ref) => Text('$counter $a $b');
 }
 
 // Between the widget and its State, so it moves after the widget.
