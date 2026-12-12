@@ -6,11 +6,12 @@ import 'package:analyzer/dart/element/type_provider.dart';
 import 'package:analyzer/dart/element/type_system.dart';
 
 import 'mutant.dart';
+import 'remove_widget.dart';
 
 /// Changes whenever the mutators (the syntax ones or the ones here) would
 /// produce other mutants for the same source. A result of an earlier run is
 /// only reused for the same number.
-const mutatorsVersion = 2;
+const mutatorsVersion = 3;
 
 /// The names of the mutators in this file. None of them is a name of a
 /// syntax mutator.
@@ -22,6 +23,7 @@ const guardThrows = 'GuardThrows';
 const guardResultSwapped = 'GuardResultSwapped';
 const branchCopied = 'BranchCopied';
 const returnValue = 'ReturnValue';
+const removeWidget = 'RemoveWidget';
 
 /// Members that can stand in for one another on the same receiver type.
 /// `null` as the replacement: the call is taken away and the receiver stays.
@@ -289,6 +291,17 @@ class _Finder extends RecursiveAstVisitor<void> {
     _member(node, node.prefix, node.identifier, called: false);
   }
 
+  // ---- widgets ----------------------------------------------------------
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    // What the "Remove this widget" assist of the IDE does to it.
+    if (removeWidgetOf(node, source) case final removal?) {
+      _add(removeWidget, removal.offset, removal.end, removal.replacement);
+    }
+    super.visitInstanceCreationExpression(node);
+  }
+
   // ---- numbers ----------------------------------------------------------
 
   /// The mutator for a number at [node]: one of its own for the value of a
@@ -516,6 +529,8 @@ class _Finder extends RecursiveAstVisitor<void> {
 ///   promotion the code after it relies on.
 /// - A function that may return `null` returns `null`, or a value in place
 ///   of `null`.
+/// - A Flutter widget is removed the way the "Remove this widget" assist of
+///   the IDE removes it.
 ///
 /// Whether a mutant compiles is not decided here: every mutant is checked by
 /// the analyzer before a test is run on it.

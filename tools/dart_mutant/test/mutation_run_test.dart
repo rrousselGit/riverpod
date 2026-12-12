@@ -135,7 +135,7 @@ void main() {
         'schemaVersion': '2',
         'thresholds': {'high': 100, 'low': 100},
         'framework': {'name': 'dart_mutant', 'version': packageVersion},
-        'config': {'mutatorsVersion': 2},
+        'config': {'mutatorsVersion': 3},
         'files': {
           'lib/a.dart': {
             'language': 'dart',
@@ -183,7 +183,7 @@ void main() {
         notTested: ['lib/b.dart'],
       );
       expect(report['config'], {
-        'mutatorsVersion': 2,
+        'mutatorsVersion': 3,
         'shard': {
           'index': 2,
           'count': 2,
@@ -201,7 +201,7 @@ void main() {
       );
       // The files that could not be tested are only named in a part.
       expect(buildReport(const {}, notTested: ['lib/b.dart'])['config'], {
-        'mutatorsVersion': 2,
+        'mutatorsVersion': 3,
       });
     });
 
@@ -348,7 +348,7 @@ void main() {
     test('what is kept of the input, key by key', () {
       expect(input.toJson(), {
         'toolVersion': packageVersion,
-        'mutatorsVersion': 2,
+        'mutatorsVersion': 3,
         'command': ['dart', 'test'],
         'sharedStart': true,
         'source': source,

@@ -116,14 +116,14 @@ void main() {
           'Survived',
           'CompileError',
         });
-        expect(whole['config'], {'mutatorsVersion': 2});
+        expect(whole['config'], {'mutatorsVersion': 3});
 
         final names = await runParts(count, jobs: jobs);
         final total = mutantsOf(whole, 'lib/a.dart').length;
         for (final (index, name) in names.indexed) {
           final part = read(name);
           expect(part['config'], {
-            'mutatorsVersion': 2,
+            'mutatorsVersion': 3,
             'shard': {
               'index': index + 1,
               'count': count,
@@ -479,7 +479,7 @@ void main() {
         package.out.last,
         startsWith('dart_mutant merge: OK (2 part(s) merged: '),
       );
-      expect(read('c.json')['config'], {'mutatorsVersion': 2});
+      expect(read('c.json')['config'], {'mutatorsVersion': 3});
     });
 
     test('--html: the page holds the merged report', () async {
