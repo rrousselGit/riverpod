@@ -10,20 +10,6 @@ import '../../test_annotation.dart';
 
 part 'missing_dependencies.g.dart';
 
-@Dependencies([dep])
-class NotFoundWidget extends ConsumerStatefulWidget {
-  @override
-  _NotFoundWidgetState createState() => _NotFoundWidgetState();
-}
-
-class _NotFoundWidgetState extends ConsumerState<ConsumerStatefulWidget> {
-  @override
-  Widget build(BuildContext context) {
-    ref.watch(depProvider);
-    return const Placeholder();
-  }
-}
-
 /// Random doc to test that identifiers in docs don't trigger the lint.
 /// [dep], [DepWidget], [depProvider]
 @Riverpod(dependencies: [])
