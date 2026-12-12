@@ -4,7 +4,7 @@ import 'json.dart';
 
 /// One file to mutate, and the test files that are run on its mutants.
 class Target {
-  const Target(this.file, this.tests);
+  const Target(this.file, this.tests, {this.name});
 
   /// Relative to the package, with `/`.
   final String file;
@@ -12,6 +12,11 @@ class Target {
   /// Relative to the package, with `/`. May be empty: the run then fails for
   /// this file, because nothing could judge its mutants.
   final List<String> tests;
+
+  /// A regular expression: only the tests of [tests] whose name matches it
+  /// are run on the mutants of [file] (`--name` of the test runner), or
+  /// `null` for all of them. For a test file that many files share.
+  final String? name;
 }
 
 /// Thrown by [parsePlan] when the text is not a plan.
@@ -51,6 +56,9 @@ final _leadingDots = RegExp(r'^(\./)+');
 /// }
 /// ```
 ///
+/// A target may have a `"name"` as well, a regular expression, see
+/// [Target.name].
+///
 /// The order of `targets` is the order of the run and of the report. A file
 /// may be listed once. A key that is not one of these is refused: a
 /// misspelt key must not be a plan that says less than was meant.
@@ -84,7 +92,7 @@ List<Target> parsePlan(String text) {
     final target = asObject(item);
     // First: `"test"` for `"tests"` is then named, not just missed.
     for (final key in (target ?? const {}).keys) {
-      if (key != 'file' && key != 'tests') {
+      if (key != 'file' && key != 'tests' && key != 'name') {
         throw PlanError('$at: unknown key ${jsonEncode(key)}');
       }
     }
@@ -112,7 +120,20 @@ List<Target> parsePlan(String text) {
     if (tests.toSet().length != tests.length) {
       throw PlanError('$at: a test is listed twice');
     }
-    targets.add(Target(file, tests));
+    final name = target?['name'];
+    if (name != null) {
+      if (name is! String) {
+        throw PlanError('$at: "name" must be a string');
+      }
+      try {
+        RegExp(name);
+      } on FormatException catch (error) {
+        throw PlanError(
+          '$at: "name" is not a regular expression (${error.message})',
+        );
+      }
+    }
+    targets.add(Target(file, tests, name: name as String?));
   }
   return targets;
 }

@@ -20,6 +20,18 @@ void main() {
         },
       );
       expect(targets.first.file, 'lib/b.dart');
+      expect(targets.first.name, isNull);
+    });
+
+    test('a target may have a name', () {
+      final [target] = parsePlan('''
+{
+  "version": 1,
+  "targets": [
+    {"file": "lib/a.dart", "tests": ["test/all_test.dart"], "name": "^a "}
+  ]
+}''');
+      expect(target.name, '^a ');
     });
 
     for (final (name, text, message) in [
@@ -90,6 +102,18 @@ void main() {
         '{"version": 1, "targets": [{"file": "lib/a.dart", "tests": []}, '
             '{"file": "lib/a.dart", "tests": []}]}',
         'targets[1]: "lib/a.dart" is listed twice',
+      ),
+      (
+        'a name that is no string',
+        '{"version": 1, "targets": [{"file": "lib/a.dart", "tests": [], '
+            '"name": 1}]}',
+        'targets[0]: "name" must be a string',
+      ),
+      (
+        'a name that is no regular expression',
+        '{"version": 1, "targets": [{"file": "lib/a.dart", "tests": [], '
+            '"name": "("}]}',
+        'targets[0]: "name" is not a regular expression',
       ),
       (
         'a test twice',

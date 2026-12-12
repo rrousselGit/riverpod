@@ -238,9 +238,10 @@ String? _writeReport(
 );
 
 /// The files to mutate and their tests, from the plan or from the arguments.
-/// Throws [UsageError] when the arguments name nothing that can be run, and
-/// [PlanError] when the plan cannot be read or is none.
-List<Target> _targetsOf(RunArgs args, String root) {
+/// The tests are looked for in [testRoot]. Throws [UsageError] when the
+/// arguments name nothing that can be run, and [PlanError] when the plan
+/// cannot be read or is none.
+List<Target> _targetsOf(RunArgs args, String root, String testRoot) {
   final planPath = args.plan;
   if (planPath != null) {
     final String text;
@@ -287,7 +288,7 @@ List<Target> _targetsOf(RunArgs args, String root) {
     for (final file in files.toSet())
       Target(file, [
         for (final candidate in defaultTestCandidates(file))
-          if (existsExact(root, candidate)) candidate,
+          if (existsExact(testRoot, candidate)) candidate,
       ]),
   ];
 }
@@ -611,7 +612,13 @@ Future<int> runMutation(
     throw UsageError('--dir ${args.dir} is not a directory');
   }
   final root = p.normalize(p.absolute(args.dir));
-  final targets = _targetsOf(args, root);
+  final testsIn = args.testsIn;
+  if (testsIn != null && !Directory(testsIn).existsSync()) {
+    throw UsageError('--tests-in $testsIn is not a directory');
+  }
+  // Where the tests are, and where the test command is started.
+  final testRoot = testsIn == null ? root : p.normalize(p.absolute(testsIn));
+  final targets = _targetsOf(args, root, testRoot);
   final selection = selectTargets([
     for (final target in targets) target.file,
   ], args.only);
@@ -646,6 +653,7 @@ Future<int> runMutation(
       args,
       io,
       root: root,
+      testRoot: testRoot,
       state: state,
       targets: targets,
       selected: selected,
@@ -666,6 +674,7 @@ Future<int> _locked(
   RunArgs args,
   Io io, {
   required String root,
+  required String testRoot,
   required _State state,
   required List<Target> targets,
   required List<String> selected,
@@ -715,7 +724,12 @@ Future<int> _locked(
   var pubspec = '';
   try {
     pubspec = readText(_inPackage(root, 'pubspec.yaml'));
-    flutter = usesFlutter(pubspec);
+    // The test command is the one of the package that holds the tests.
+    flutter = usesFlutter(
+      testRoot == root
+          ? pubspec
+          : readText(_inPackage(testRoot, 'pubspec.yaml')),
+    );
   } on FileSystemException {
     // No pubspec: `dart test` says what is wrong.
   }
@@ -768,6 +782,18 @@ Future<int> _locked(
       !schemata &&
       flutterTestLibrary != null &&
       flutterCommand != null;
+  if (testRoot != root) {
+    // The tests of another package import the package itself, not a copy
+    // of it.
+    io.err(
+      '$executable run: the tests are in another package (--tests-in), so '
+      'the mutants are run one at a time, in place (--jobs 1), each with a '
+      'start of the test runner of its own',
+    );
+    jobs = 1;
+    schemata = false;
+    batch = false;
+  }
   if (jobs > 1 || schemata || batch) {
     final obstacle = copyObstacle(
       root: root,
@@ -840,7 +866,7 @@ Future<int> _locked(
       }
       final missing = [
         for (final test in target.tests)
-          if (!existsExact(root, test)) test,
+          if (!existsExact(testRoot, test)) test,
       ];
       if (missing.isNotEmpty) {
         failures[path] =
@@ -858,7 +884,7 @@ Future<int> _locked(
         original = file.readAsBytesSync();
         testTexts = {
           for (final test in target.tests)
-            test: readText(_inPackage(root, test)),
+            test: readText(_inPackage(testRoot, test)),
         };
       } on FileSystemException catch (error) {
         failures[path] = 'cannot read the file or its test (${_reason(error)})';
@@ -875,10 +901,13 @@ Future<int> _locked(
         continue;
       }
 
+      // With a name in the plan, only the tests of that name.
+      final name = target.name;
+      final ownCommand = name == null ? command : [...command, '--name=$name'];
       final input = FileInput(
         source: source,
         tests: testTexts,
-        command: command,
+        command: ownCommand,
         sharedStart: schemata || batch,
       );
       final watch = Stopwatch()..start();
@@ -939,6 +968,10 @@ Future<int> _locked(
               few = compiling.length;
             } else {
               notBuilt =
+                  (name == null
+                      ? null
+                      : 'has a "name" in the plan, which only the test '
+                            'runner reads') ??
                   fileObstacle(source) ??
                   targetObstacle(source) ??
                   (batch
@@ -1147,7 +1180,7 @@ Future<int> _locked(
               // Test files that only pass in one process together pass in
               // the driver, and are no tests to judge a mutant by.
               final usual = await runCommand(
-                mutantCommand(command, target.tests),
+                mutantCommand(ownCommand, target.tests),
                 workingDirectory: used.first,
                 capture: true,
                 signals: signals,
@@ -1178,7 +1211,7 @@ Future<int> _locked(
           final workers = pending.length < copies.jobs
               ? pending.length
               : copies.jobs;
-          final run = mutantCommand(command, target.tests);
+          final run = mutantCommand(ownCommand, target.tests);
           io.out(
             '  $path: ${pending.length} of ${mutants.length} mutant(s) with '
             '"${run.join(' ')}", $workers at a time'
@@ -1238,7 +1271,7 @@ Future<int> _locked(
 
       if (remaining.isNotEmpty) {
         inPlace = true;
-        final run = mutantCommand(command, target.tests);
+        final run = mutantCommand(ownCommand, target.tests);
         final refused = own
             .where((index) => statuses[index] == compileError)
             .length;
@@ -1253,7 +1286,7 @@ Future<int> _locked(
         final baselineMemory = MemoryWatch();
         final baseline = await runCommand(
           run,
-          workingDirectory: root,
+          workingDirectory: testRoot,
           capture: true,
           signals: signals,
           timeout: baselineLimit,
@@ -1316,7 +1349,7 @@ Future<int> _locked(
               state.put(file, bytes);
               final result = await runCommand(
                 run,
-                workingDirectory: root,
+                workingDirectory: testRoot,
                 capture: true,
                 signals: signals,
                 timeout: limit,

@@ -9,6 +9,7 @@ void main() {
       'run',
       '--dir',
       'app',
+      '--tests-in=app_test',
       'lib/a.dart',
       '--report=out.json',
       '--html',
@@ -25,6 +26,7 @@ void main() {
       '--force',
     ]);
     expect(args.dir, 'app');
+    expect(args.testsIn, 'app_test');
     expect(args.plan, isNull);
     expect(args.report, 'out.json');
     expect(args.html, 'out.html');
@@ -37,6 +39,7 @@ void main() {
   test('the defaults', () {
     final args = runArgs(['run', '--plan', 'plan.json']);
     expect(args.dir, '.');
+    expect(args.testsIn, isNull);
     expect(args.plan, 'plan.json');
     expect(args.report, isNull);
     expect(args.html, isNull);

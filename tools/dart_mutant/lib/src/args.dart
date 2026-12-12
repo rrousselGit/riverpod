@@ -18,6 +18,7 @@ const schemataWithdrawn =
 class RunArgs {
   const RunArgs({
     this.dir = '.',
+    this.testsIn,
     this.plan,
     this.report,
     this.html,
@@ -32,6 +33,10 @@ class RunArgs {
 
   /// `--dir`: the package to mutate.
   final String dir;
+
+  /// `--tests-in`: the package that holds the tests, when it is another
+  /// than the one that is mutated.
+  final String? testsIn;
 
   /// `--plan`: the plan file.
   final String? plan;
@@ -122,6 +127,7 @@ class UsageError implements Exception {
 
 const _valueOptions = [
   '--dir',
+  '--tests-in',
   '--plan',
   '--report',
   '--html',
@@ -171,6 +177,7 @@ ParsedArgs parseArgs(List<String> argv) {
   }
 
   var dir = '.';
+  String? testsIn;
   String? plan;
   String? report;
   String? html;
@@ -231,6 +238,8 @@ ParsedArgs parseArgs(List<String> argv) {
     switch (name) {
       case '--dir':
         dir = value;
+      case '--tests-in':
+        testsIn = value;
       case '--plan':
         plan = value;
       case '--report':
@@ -285,6 +294,7 @@ ParsedArgs parseArgs(List<String> argv) {
   return RunCommandArgs(
     RunArgs(
       dir: dir,
+      testsIn: testsIn,
       plan: plan,
       report: report,
       html: html,
@@ -319,11 +329,20 @@ are changed in place and put back.
 Options:
   --dir <package>  The package to mutate (default: .). The files and
                    globs, and the paths inside a plan, are relative to it.
+  --tests-in <package>
+                   The package that holds the tests, when it is another than
+                   the one that is mutated (a path as your shell sees it).
+                   The test files, also those of a plan, are relative to it,
+                   and the test command is started in it. The mutants are
+                   then run one at a time, in place.
   --plan <file>    A JSON file (a path as your shell sees it) that lists the
                    files to mutate and, for each, the test files to run:
                      {"version": 1, "targets": [
                        {"file": "lib/a.dart", "tests": ["test/a_test.dart"]}]}
-                   A key it does not know is refused (exit code 2). Without a
+                   A target may also have a "name", a regular expression:
+                   only the tests whose name matches it are run (--name of
+                   the test runner). A key it does not know is refused
+                   (exit code 2). Without a
                    plan the tests of lib/a.dart are lib/a_test.dart and
                    test/a_test.dart, whichever exist.
   --only <file>    Limit the run to this file of the plan or of the arguments.
