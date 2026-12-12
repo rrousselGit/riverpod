@@ -51,17 +51,51 @@ class TestApp {
   }
 }
 
+final _kernels = <String, Future<String>>{};
+
+/// Compiles the application named [name] in `test/fixtures`, once per test
+/// file, so that each test does not pay for compiling it from source.
+Future<String> _kernelOf(String name) {
+  return _kernels[name] ??= () async {
+    final directory = Directory('.dart_tool/riverpod_mcp/fixtures');
+    await directory.create(recursive: true);
+    final output = '${directory.path}/$name.dill';
+    // Test files run at once and compile the same fixtures. Each compiles in
+    // its own directory and moves the result into place, so none runs a
+    // partly written file.
+    final temp = await directory.createTemp();
+    final compiled = '${temp.path}/$name.dill';
+    // Not `dart compile kernel`, which compiles in release mode.
+    final result = await Process.run(Platform.resolvedExecutable, [
+      '--enable-asserts',
+      '--snapshot-kind=kernel',
+      '--snapshot=$compiled',
+      'test/fixtures/$name.dart',
+    ]);
+    if (result.exitCode != 0) {
+      throw StateError(
+        'Failed to compile test/fixtures/$name.dart:\n'
+        '${result.stdout}${result.stderr}',
+      );
+    }
+    await File(compiled).rename(output);
+    await temp.delete();
+    return output;
+  }();
+}
+
 /// Starts the application named [name] in `test/fixtures`.
 ///
 /// The application is stopped once the current test or group is done.
 Future<TestApp> startApp([String name = 'app']) async {
+  final kernel = await _kernelOf(name);
   final process = await Process.start(Platform.resolvedExecutable, [
     '--enable-vm-service=0',
     '--no-dds',
     '--disable-service-auth-codes',
     '--no-serve-devtools',
     '--enable-asserts',
-    'test/fixtures/$name.dart',
+    kernel,
   ]);
   // Before anything can fail, or the application would outlive the tests.
   addTearDown(() async {
@@ -73,9 +107,12 @@ Future<TestApp> startApp([String name = 'app']) async {
   );
   final listening = RegExp(r'listening on (http://127\.0\.0\.1:\d+/)');
   String? uri;
-  // The application prints "ready" once its providers exist.
-  while (await lines.moveNext() && lines.current != 'ready') {
+  var ready = false;
+  // The application prints "ready" once its providers exist. The VM service
+  // may announce itself after that, as the application starts quickly.
+  while ((uri == null || !ready) && await lines.moveNext()) {
     uri ??= listening.firstMatch(lines.current)?.group(1);
+    ready = ready || lines.current == 'ready';
   }
 
   return TestApp._(process, uri!);
