@@ -7,24 +7,6 @@ import 'package:material_ui/material_ui.dart' as material;
 
 import '../../test_annotation.dart';
 
-// Regression test for https://github.com/rrousselGit/riverpod/discussions/2168#discussioncomment-4957220
-class MyConsumer extends ConsumerWidget {
-  const MyConsumer({
-    super.key,
-    this.onSaved,
-  });
-
-  final VoidCallback? onSaved;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ElevatedButton(
-      onPressed: () => onSaved?.call(),
-      child: const Placeholder(),
-    );
-  }
-}
-
 class NamedAndPrefixed extends StatelessWidget {
   const NamedAndPrefixed({super.key});
 
