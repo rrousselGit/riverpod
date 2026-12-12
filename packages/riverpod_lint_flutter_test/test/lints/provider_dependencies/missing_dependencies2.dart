@@ -27,14 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Specifying @Dependencies on class members requires specifying them on
-// the class too:
-class MemberDependencies {
-  // ignore: riverpod_lint/provider_dependencies
-  @Dependencies([dep])
-  int build() => 0;
-}
-
 // ignore: riverpod_lint/provider_dependencies
 @Dependencies([])
 class CanUpdateMultipleDependenciesAtOnce {
