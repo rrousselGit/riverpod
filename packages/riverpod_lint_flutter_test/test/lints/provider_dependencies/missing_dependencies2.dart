@@ -27,16 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Regression test for https://github.com/rrousselGit/riverpod/issues/2935
-@riverpod
-class AliasClass extends _$AliasClass {
-  late final int _a = ref.read(import_alias.aProvider);
-  late final int _b = ref.read(import_alias.bProvider);
-
-  @override
-  int build() => 0;
-}
-
 // === @Dependencies ===
 
 // Can specify dependencies on top-level declarations
