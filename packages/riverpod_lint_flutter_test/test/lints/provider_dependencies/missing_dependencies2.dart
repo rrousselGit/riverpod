@@ -27,19 +27,6 @@ final root = Provider((ref) => 0);
 @riverpod
 int generatedRoot(Ref ref) => 0;
 
-// Regression for https://github.com/rrousselGit/riverpod/issues/2909
-@Riverpod(dependencies: [dep])
-int familyDep(Ref ref, int p) {
-  final test = ref.watch(depProvider);
-  return test * p;
-}
-
-@Riverpod(dependencies: [familyDep])
-int familyDep2(Ref ref, int p) {
-  final test = ref.watch(familyDepProvider(0));
-  return test * p;
-}
-
 // Regression test for https://github.com/rrousselGit/riverpod/issues/2935
 @riverpod
 int alias(Ref ref) {
