@@ -1886,6 +1886,7 @@ void main() {
             container.invalidate(middle);
             sub.read();
             expect(sub.isPaused, pauseAgain);
+            expect(isStreamPaused(), pauseAgain);
             if (pauseAgain) sub.resume();
             expect(isStreamPaused(), isFalse);
 
