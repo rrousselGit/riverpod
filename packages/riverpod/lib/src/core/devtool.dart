@@ -422,7 +422,11 @@ final class _Snapshot {
           providers.remove(provider.elementId);
           dependencies.remove(provider.elementId);
         case ProviderDependencyChangeEvent(:final elementId):
-          dependencies[elementId] = event;
+          // Only for a mounted element: that of another would never be
+          // removed.
+          if (providers.containsKey(elementId)) {
+            dependencies[elementId] = event;
+          }
       }
     }
   }
@@ -442,9 +446,7 @@ final class _SnapshotFrame extends Frame {
   List<Event> get events => _events ??= [
     ..._snapshot.containers.values,
     ..._snapshot.providers.values,
-    ..._snapshot.dependencies.entries
-        .where((entry) => _snapshot.providers.containsKey(entry.key))
-        .map((entry) => entry.value),
+    ..._snapshot.dependencies.values,
   ];
 }
 
