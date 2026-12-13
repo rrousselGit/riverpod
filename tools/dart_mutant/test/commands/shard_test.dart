@@ -373,6 +373,38 @@ void main() {
       expect(package.out, contains(contains('(10 from the last run, ')));
     });
 
+    test('a part that has none of the mutants leaves them all to the next '
+        'run, which compiles and runs them as a whole run does', () async {
+      expect(await mutate(['--report', at('whole.json')]), 1);
+      final whole = timeless(read('whole.json'));
+      final runsOfWhole = package.runs.length;
+
+      // As `scripts/mutation.sh --diff` lists the mutants: none is compiled
+      // or run.
+      File(at('runs.log')).deleteSync();
+      await mutate(['--shard', '1000000/1000000', '--report', at('none.json')]);
+      expect(package.runs, isEmpty);
+      expect(await mutate(['--report', at('next.json')], force: false), 1);
+      expect(package.runs, hasLength(runsOfWhole));
+      expect(timeless(read('next.json')), whole);
+
+      // The mutants that are given a status in between, as the script does
+      // for those on no changed line, are not run.
+      File(at('runs.log')).deleteSync();
+      await mutate(['--shard', '1000000/1000000', '--report', at('none.json')]);
+      final state = File(at('.dart_tool/dart_mutant/incremental.json'));
+      final json = jsonDecode(state.readAsStringSync()) as Json;
+      final mutants =
+          ((json['files']! as Json)['lib/b.dart']! as Json)['mutants']!
+              as List<Object?>;
+      for (final mutant in mutants.cast<Json>()) {
+        mutant['status'] = 'CompileError';
+      }
+      state.writeAsStringSync(jsonEncode(json));
+      await mutate(['--report', at('next.json')], force: false);
+      expect(package.runs, hasLength(runsOfWhole - 1 - mutants.length));
+    });
+
     test('a part says how many of its own results are from the last '
         'run', () async {
       expect(await mutate([], files: ['lib/b.dart']), 1);

@@ -922,21 +922,49 @@ Future<int> _locked(
       // them in.
       int? few;
       bool isOwn(int index) => shard == null || shard.has(index);
-      final last = reusableResults(carried[path], input);
-      // A mutant that the last run left to another part was not compiled
-      // either: when it is one of this run, the mutants of this run are
-      // looked at again.
-      final reusable =
-          last != null &&
-              !last.indexed.any(
-                (entry) => entry.$2.status == notRun && isOwn(entry.$1),
-              )
-          ? last
-          : null;
+      final reusable = reusableResults(carried[path], input);
+      // How many mutants of the last run this one found not to compile.
+      var refusedNow = 0;
       if (reusable != null) {
         mutants = [for (final result in reusable) result.mutant];
         statuses = [for (final result in reusable) result.status];
         reasons = [for (final result in reusable) result.reason];
+        // A mutant that the last run left to another part was not compiled
+        // by it: those of this run are, before their tests run.
+        final unchecked = [
+          for (final (index, status) in statuses.indexed)
+            if (status == notRun && isOwn(index)) index,
+        ];
+        if (unchecked.isNotEmpty) {
+          try {
+            analysis ??= PackageAnalysis.open(root);
+          } on AnalysisUnavailable catch (error) {
+            aborted = error.message;
+            break;
+          }
+          try {
+            await analysis.typedMutantsOf(path, source);
+            for (final index in unchecked) {
+              if (signals.signal != null) {
+                break;
+              }
+              final reason = await analysis.compileErrorOf(
+                path,
+                mutants[index].applyTo(source),
+              );
+              statuses[index] = reason == null ? null : compileError;
+              reasons[index] = reason;
+              if (reason != null) {
+                refusedNow++;
+              }
+            }
+            await analysis.release(path);
+          } catch (error) {
+            failures[path] =
+                'cannot be analyzed (${'$error'.split('\n').first})';
+            continue;
+          }
+        }
       } else {
         final syntax = findSyntaxMutants(source);
         if (syntax.syntaxErrors) {
@@ -1026,16 +1054,6 @@ Future<int> _locked(
         statuses = [
           for (final reason in reasons) reason == null ? null : compileError,
         ];
-        // What the last run found of the mutants of the other parts stays
-        // known, for a later run.
-        if (last != null && last.length == mutants.length) {
-          for (final (index, result) in last.indexed) {
-            if (!isOwn(index)) {
-              statuses[index] = result.status;
-              reasons[index] = result.reason;
-            }
-          }
-        }
       }
       if (signals.signal != null) {
         break;
@@ -1051,7 +1069,9 @@ Future<int> _locked(
         for (final index in own)
           if (statuses[index] == null) index,
       ];
-      final reused = reusable == null ? 0 : own.length - pending.length;
+      final reused = reusable == null
+          ? 0
+          : own.length - pending.length - refusedNow;
       tested += pending.length;
 
       var remaining = pending;
