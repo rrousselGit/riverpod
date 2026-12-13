@@ -2,6 +2,8 @@
 
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - Fix the devtool failing to refresh when several tools inspect an application at the same time.
+- Fix debug builds slowing down as more providers are mounted: each devtool
+  event re-scanned the snapshot of every mounted provider.
 - Fix an `autoDispose` provider being disposed while still listened to or kept
   alive, when a `KeepAliveLink` obtained before the provider was invalidated
   and disposed is closed after the provider was created again. Its listeners
