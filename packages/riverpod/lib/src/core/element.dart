@@ -239,7 +239,7 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   void onCancel() {
     super.onCancel();
 
-    _cancelSubscription?.pause?.call();
+    if (!isActive) _cancelSubscription?.pause?.call();
   }
 
   @override
@@ -1079,7 +1079,8 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
 
   void onCancel() {
     subscriptions?.forEach((sub) {
-      sub.impl.deactivate();
+      // An onCancel callback may have resumed this provider.
+      if (!isActive) sub.impl.deactivate();
     });
   }
 
@@ -1255,8 +1256,7 @@ $this''',
   void _notifyCancel() {
     _didCancelOnce = true;
     _runCallbacks(container, ref?._onCancelListeners);
-    // A callback may have resumed the listener.
-    if (!isActive) onCancel();
+    onCancel();
   }
 
   void _onChangeSubscription(ProviderSubscription sub, void Function() apply) {
