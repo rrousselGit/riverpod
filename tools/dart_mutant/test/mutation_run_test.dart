@@ -398,17 +398,18 @@ void main() {
       ]);
       expect(reused(jsonDecode(jsonEncode(withReason)), input), [
         'ArithmeticOperator null null',
-        'NumberLiteral null kept',
+        'NumberLiteral Pending kept',
       ]);
     });
 
-    test('a mutant that was left to another part has no status yet', () {
+    test('a mutant that was left to another part is still pending: it was '
+        'neither compiled nor run', () {
       final part = incrementalEntry(input, const [
         MutantResult(plus, notRun),
         MutantResult(one, killed),
       ]);
       expect(reused(jsonDecode(jsonEncode(part)), input), [
-        'ArithmeticOperator null null',
+        'ArithmeticOperator Pending null',
         'NumberLiteral Killed null',
       ]);
     });

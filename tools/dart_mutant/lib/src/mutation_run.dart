@@ -344,9 +344,9 @@ JsonObject incrementalEntry(FileInput input, List<MutantResult> results) => {
 /// on something else.
 ///
 /// The status of a `Timeout` is given as `null`, and so is its reason: it
-/// can come from the load of the machine, so it is measured again. So is
-/// the status of a mutant that run left to another part (`--shard`): it has
-/// none yet.
+/// can come from the load of the machine, so it is measured again. A mutant
+/// that run left to another part (`--shard`) keeps its status, [notRun]:
+/// that run did not compile it either.
 List<({Mutant mutant, String? status, String? reason})>? reusableResults(
   Object? entry,
   FileInput input,
@@ -380,7 +380,7 @@ List<({Mutant mutant, String? status, String? reason})>? reusableResults(
     }
     found.add((
       mutant: Mutant(mutator, offset, end, replacement),
-      status: status == timeout || status == notRun ? null : status,
+      status: status == timeout ? null : status,
       // Why a run was ended is true of that run only.
       reason: status == timeout ? null : reason as String?,
     ));
