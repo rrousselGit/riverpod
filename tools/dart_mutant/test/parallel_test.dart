@@ -333,5 +333,39 @@ void main() {
         'lib/',
       );
     });
+
+    test('a package that is moved is found where it is moved to: the copy '
+        'of the package that the tests of this one import', () {
+      final copied =
+          jsonDecode(
+                copyPackageConfig(
+                  config: jsonEncode({
+                    'configVersion': 2,
+                    'packages': [
+                      {'name': 'tests', 'rootUri': '../packages/tests'},
+                      {'name': 'lint', 'rootUri': '../packages/lint'},
+                      {'name': 'other', 'rootUri': '../packages/other'},
+                    ],
+                  }),
+                  configDirectory: '/work/.dart_tool',
+                  root: '/work/packages/tests',
+                  movedTo: {
+                    '/work/packages/lint': '/work/packages/lint/.dart_tool/1',
+                  },
+                ),
+              )
+              as Map<String, Object?>;
+      expect(
+        [
+          for (final package in copied['packages']! as List<Object?>)
+            (package! as Map<String, Object?>)['rootUri'],
+        ],
+        [
+          '../',
+          'file:///work/packages/lint/.dart_tool/1',
+          'file:///work/packages/other',
+        ],
+      );
+    }, testOn: '!windows');
   });
 }

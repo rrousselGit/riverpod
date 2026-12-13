@@ -6,7 +6,10 @@
 //
 // A "test file" says what it checks in comments, one rule per line:
 //
-//   // file: lib/a.dart            the file under test
+//   // file: lib/a.dart            the file under test; a package: URI is
+//                                  found through the package configuration
+//                                  of the directory the run is started in,
+//                                  as the tests of another package find it
 //   // expect: a + 1               the file must contain this text, or the
 //                                  run fails (exit 1): the mutant is killed
 //   // compile-error-if: a / 1     with this text in the file the run fails
@@ -36,6 +39,7 @@
 // was started in to a file "run.<pid>" of its own in that directory instead, and one that hangs
 // writes "started.<pid>": the runs of a parallel `dart_mutant run` are each
 // started in a copy of the package, at the same time.
+import 'dart:convert';
 import 'dart:io';
 
 Future<void> main(List<String> arguments) async {
@@ -58,7 +62,9 @@ Future<void> main(List<String> arguments) async {
     ];
     String? value(String rule, String name) =>
         rule.startsWith('$name: ') ? rule.substring(name.length + 2) : null;
-    final path = rules.map((rule) => value(rule, 'file')).nonNulls.first;
+    final path = resolve(
+      rules.map((rule) => value(rule, 'file')).nonNulls.first,
+    );
     final content = File(path).readAsStringSync();
     for (final rule in rules) {
       if (rule == 'fail') {
@@ -137,4 +143,25 @@ Future<void> main(List<String> arguments) async {
     }
   }
   stdout.writeln('00:00 +1: All tests passed!');
+}
+
+/// The file [path] names: itself, or for `package:<name>/<path>` the file
+/// of that package that `.dart_tool/package_config.json` gives.
+String resolve(String path) {
+  if (!path.startsWith('package:')) {
+    return path;
+  }
+  final name = path.substring(8, path.indexOf('/'));
+  final config = File('.dart_tool/package_config.json');
+  final packages =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  final package = packages.cast<Map>().singleWhere((p) => p['name'] == name);
+  final rootUri = package['rootUri'] as String;
+  final root = config.parent.absolute.uri.resolve(
+    rootUri.endsWith('/') ? rootUri : '$rootUri/',
+  );
+  return root
+      .resolve(package['packageUri'] as String)
+      .resolve(path.substring(path.indexOf('/') + 1))
+      .toFilePath();
 }

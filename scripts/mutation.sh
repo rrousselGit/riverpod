@@ -23,10 +23,12 @@
 # directives-only files, and files without a test, are skipped.
 #
 # dart_mutant runs the mutants in working copies of the package, inside its
-# .dart_tool. Those of a package whose tests are in another one
-# (riverpod_lint) are run IN PLACE, one mutant at a time: do not edit, commit
-# or switch branches while it runs, nor run other checks. An interrupted run
-# puts the files back; one that was killed is put back by the next run.
+# .dart_tool; those of a package whose tests are in another one
+# (riverpod_lint) with a copy of that one next to each. On a machine with a
+# single processor, those are run IN PLACE, one mutant at a time: do not
+# edit, commit or switch branches while it runs, nor run other checks. An
+# interrupted run puts the files back; one that was killed is put back by
+# the next run.
 #
 # A run can be divided over several machines: each runs its part with
 # --shard, and one more puts the parts together with --merge and checks them.
@@ -329,9 +331,10 @@ mutate() {
   dart_mutant run "${jobs[@]}" "$@" "${targets[@]}"
 }
 
-# Tests in another package import this one, not a copy of it.
+# With one job, tests in another package import this one, not a copy of it.
 where="in working copies"
-[ -n "$tests_in" ] && where="in place; leave them alone until the run ends"
+[ -n "$tests_in" ] && [ "$(cpu_count)" -eq 1 ] &&
+  where="in place; leave them alone until the run ends"
 if [ -n "$shard" ]; then
   # At the root, so that the parts of every package are in one folder.
   part="$ROOT/.dart_tool/mutation/parts/$name-part-${shard%/*}.json"

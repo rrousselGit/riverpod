@@ -60,10 +60,12 @@ void copyPackage(String root, String destination) {
 ///
 /// The configuration is written last, so that it is newer than the pubspec
 /// and the lock file: the packages are then resolved for `dart test`.
+/// [movedTo] is given to [copyPackageConfig].
 void detachFromWorkspace(
   String root,
   String destination, {
   required String configDirectory,
+  Map<String, String> movedTo = const {},
 }) {
   final pubspec = File(p.join(root, 'pubspec.yaml'));
   File(p.join(destination, 'pubspec.yaml'))
@@ -94,6 +96,31 @@ void detachFromWorkspace(
       ).readAsStringSync(),
       configDirectory: configDirectory,
       root: root,
+      movedTo: movedTo,
+    ),
+  );
+}
+
+/// Gives the copy in [destination] of [root], a package that is not a
+/// member of a pub workspace, a package configuration of its own
+/// ([copyPackageConfig], with [movedTo]), from the one of [root]. Written
+/// now, it is newer than the pubspec and the lock file of the copy.
+void reresolveCopy(
+  String root,
+  String destination, {
+  required Map<String, String> movedTo,
+}) {
+  final configDirectory = p.join(root, '.dart_tool');
+  final config = File(p.join(destination, '.dart_tool', 'package_config.json'))
+    ..parent.createSync(recursive: true);
+  config.writeAsStringSync(
+    copyPackageConfig(
+      config: File(
+        p.join(configDirectory, 'package_config.json'),
+      ).readAsStringSync(),
+      configDirectory: configDirectory,
+      root: root,
+      movedTo: movedTo,
     ),
   );
 }

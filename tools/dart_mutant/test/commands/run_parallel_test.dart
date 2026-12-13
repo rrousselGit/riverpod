@@ -95,7 +95,11 @@ void main() {
       reason: 'a test was run outside the working copies',
     );
     for (final kept in ['$stateDir/backup', '$stateDir/placed', work]) {
-      expect(Directory('${package.path}/$kept').existsSync(), isFalse);
+      expect(
+        Directory('${package.path}/$kept').existsSync(),
+        isFalse,
+        reason: kept,
+      );
     }
   }
 
@@ -427,6 +431,57 @@ void main() {
     );
     expect(package.read('$member/lib/a.dart'), source);
     expect(Directory('$app/$work').existsSync(), isFalse);
+  });
+
+  test('--tests-in: each copy of the package has a copy of the package '
+      'with the tests next to it, which imports the copy', () async {
+    final tests = PackageFixture(name: 'tests');
+    addTearDown(tests.delete);
+    // The package with the tests finds the package where it is, as a
+    // `path:` dependency does.
+    tests.write(
+      '.dart_tool/package_config.json',
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+          {
+            'name': 'fixture',
+            'rootUri': package.dir.uri.toString(),
+            'packageUri': 'lib/',
+          },
+        ],
+      }),
+    );
+    tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+    final arguments = ['--tests-in', tests.path, 'lib/a.dart'];
+
+    expect(await mutate(2, arguments: arguments), 1);
+    expect(package.err, isNot(contains(contains('in place'))));
+    expect(package.out.first, contains('2 at a time'));
+    final name = tests.path.split('/').last;
+    expect(
+      package.sharedRunDirectories,
+      everyElement(
+        allOf(startsWith('${package.path}/$work/'), endsWith('-tests/$name')),
+      ),
+      reason:
+          'a test was run outside the copies of the package with the '
+          'tests',
+    );
+    expectPackageUntouched();
+    final inCopies = report();
+    expect(statuses('lib/a.dart').toSet(), {
+      'Killed',
+      'Survived',
+      'CompileError',
+    });
+
+    // The same as in place.
+    package.err.clear();
+    expect(await mutate(1, arguments: arguments), 1);
+    expect(package.err.first, endsWith(', in place'));
+    expect(report(), inCopies);
   });
 
   group('what cannot be run from a copy is run in place', () {
