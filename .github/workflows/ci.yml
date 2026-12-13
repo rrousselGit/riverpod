@@ -110,6 +110,8 @@ jobs:
 
   mutation:
     name: The test of each riverpod file kills its mutants
+    # The daily run updates the baseline instead (mutation-baseline).
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     needs: mutation-shard
     timeout-minutes: 30
@@ -126,9 +128,40 @@ jobs:
           pattern: mutation-part-*
           merge-multiple: true
           path: mutation-parts
-      - run: >-
-          scripts/check.sh mutation --mutation-parts mutation-parts
-          ${{ github.event_name == 'schedule' && '--mutate-all' || '--base $BASE' }}
+      - run: scripts/check.sh mutation --mutation-parts mutation-parts --base $BASE
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: packages/*/.dart_tool/mutation/mutation.*
+          if-no-files-found: ignore
+
+  mutation-baseline:
+    name: The baseline of the surviving mutants is up to date
+    # The daily run of every mutant: its survivors are written into
+    # baselines/mutation.yaml, and a change is proposed in a pull request.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    needs: mutation-shard
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: master
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-part-*
+          merge-multiple: true
+          path: mutation-parts
+      - run: scripts/mutation.sh --all --merge mutation-parts --update-baseline
+      - run: scripts/baseline_pr.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
