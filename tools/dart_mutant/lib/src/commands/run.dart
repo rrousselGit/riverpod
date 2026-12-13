@@ -36,6 +36,18 @@ const defaultReport = 'reports/mutation/mutation.json';
 String _inPackage(String root, String relativePath) =>
     p.joinAll([root, ...relativePath.split('/')]);
 
+/// How many syntax mutants the file [path] of the package in [root] has,
+/// for [ShardPlan]: 0 when it cannot be read.
+int _syntaxMutantsIn(String root, String path) {
+  try {
+    return findSyntaxMutants(readText(_inPackage(root, path))).mutants.length;
+  } on FileSystemException {
+    return 0;
+  } on FormatException {
+    return 0;
+  }
+}
+
 bool _sameBytes(List<int> a, List<int> b) {
   if (a.length != b.length) {
     return false;
@@ -228,10 +240,17 @@ String? _writeReport(
   JsonObject others, {
   Shard? shard,
   List<String> notTested = const [],
+  Map<String, int> whole = const {},
 }) => writeReportFiles(
   path,
   htmlPath,
-  buildReport(runs, others: others, shard: shard, notTested: notTested),
+  buildReport(
+    runs,
+    others: others,
+    shard: shard,
+    notTested: notTested,
+    whole: whole,
+  ),
   title: shard == null
       ? 'Mutation report'
       : 'Mutation report, shard ${shard.label}',
@@ -879,6 +898,15 @@ Future<int> _locked(
       ? mutantsToBatch
       : buildInFrom;
 
+  // Which part runs the mutants of each file.
+  final plan = shard == null
+      ? null
+      : ShardPlan(shard, {
+          for (final target in targets)
+            if (selected.contains(target.file))
+              target.file: _syntaxMutantsIn(root, target.file),
+        });
+
   final runs = <String, FileRun>{};
   final failures = <String, String>{};
   String? aborted;
@@ -965,7 +993,7 @@ Future<int> _locked(
       // How many mutants there are to run, when that is too few to build
       // them in.
       int? few;
-      bool isOwn(int index) => shard == null || shard.has(index);
+      bool isOwn(int index) => plan == null || plan.has(path, index);
       final reusable = reusableResults(carried[path], input);
       // How many mutants of the last run this one found not to compile.
       var refusedNow = 0;
@@ -1499,9 +1527,7 @@ Future<int> _locked(
         for (final (index, mutant) in mutants.indexed)
           MutantResult(
             mutant,
-            shard == null || shard.has(index)
-                ? statuses[index]!
-                : statuses[index] ?? notRun,
+            isOwn(index) ? statuses[index]! : statuses[index] ?? notRun,
             milliseconds: milliseconds[index],
             reason: reasons[index],
           ),
@@ -1510,9 +1536,7 @@ Future<int> _locked(
         source: source,
         results: [
           for (final (index, result) in known.indexed)
-            shard == null || shard.has(index)
-                ? result
-                : MutantResult(result.mutant, notRun),
+            isOwn(index) ? result : MutantResult(result.mutant, notRun),
         ],
       );
       runs[path] = run;
@@ -1562,6 +1586,7 @@ Future<int> _locked(
     others,
     shard: shard,
     notTested: failures.keys.toList(),
+    whole: plan?.whole ?? const {},
   );
   final survivors = survivorLines(runs);
   if (survivors.isNotEmpty) {

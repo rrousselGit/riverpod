@@ -48,6 +48,7 @@ JsonObject partReport(
   Shard shard, {
   Map<String, FileRun> files = whole,
   List<String> notTested = const [],
+  Map<String, int> given = const {},
 }) =>
     jsonDecode(
           jsonEncode(
@@ -58,7 +59,7 @@ JsonObject partReport(
                     source: run.source,
                     results: [
                       for (final (index, result) in run.results.indexed)
-                        shard.has(index)
+                        ShardPlan.of(shard, given).has(path, index)
                             ? result
                             : MutantResult(result.mutant, notRun),
                     ],
@@ -66,16 +67,21 @@ JsonObject partReport(
               },
               shard: shard,
               notTested: notTested,
+              whole: given,
             ),
           ),
         )
         as JsonObject;
 
-List<PartFile> partsOf(int count, {Map<String, FileRun> files = whole}) => [
+List<PartFile> partsOf(
+  int count, {
+  Map<String, FileRun> files = whole,
+  Map<String, int> given = const {},
+}) => [
   for (var index = 1; index <= count; index++)
     (
       name: 'part-$index.json',
-      content: partReport(Shard(index, count), files: files),
+      content: partReport(Shard(index, count), files: files, given: given),
     ),
 ];
 
@@ -96,6 +102,26 @@ void main() {
         expect(merged.files.keys, ['lib/a.dart', 'lib/b.dart']);
       });
     }
+
+    test('with files given whole to one part', () {
+      for (final given in [
+        {'lib/b.dart': 2},
+        {'lib/a.dart': 1, 'lib/b.dart': 3},
+      ]) {
+        final parts = partsOf(3, given: given);
+        final merged = mergeParts(parts);
+        expect(merged.problems, isEmpty);
+        expect(buildReport(merged.files), buildReport(whole));
+        // The mutants of lib/b.dart are all in the part that has it.
+        final owner = given['lib/b.dart']!;
+        for (final (index, part) in parts.indexed) {
+          expect(
+            mutantOf(part, 'lib/b.dart', 0)['status'] == notRun,
+            index + 1 != owner,
+          );
+        }
+      }
+    });
 
     test('in any order', () {
       final merged = mergeParts(partsOf(3).reversed.toList());
@@ -523,6 +549,17 @@ void main() {
         ]).problems,
         hasLength(1),
       );
+    });
+
+    test('the parts give other files whole to one part', () {
+      final parts = [
+        ...partsOf(2, given: {'lib/b.dart': 1}).take(1),
+        ...partsOf(2).skip(1),
+      ];
+      expect(mergeParts(parts).problems, [
+        'shard 2/2 (part-2.json) gives other files whole to one part than '
+            'shard 1/2 (part-1.json)',
+      ]);
     });
 
     test('a file has another source in a part', () {

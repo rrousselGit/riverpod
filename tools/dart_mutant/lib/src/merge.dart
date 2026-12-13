@@ -24,10 +24,14 @@ class _File {
 }
 
 class _Part {
-  _Part(this.name, this.shard, this.notTested, this.writer, this.files);
+  _Part(this.name, this.plan, this.notTested, this.writer, this.files);
 
   final String name;
-  final Shard shard;
+
+  /// Which part it is, and which files are given whole to one part.
+  final ShardPlan plan;
+
+  Shard get shard => plan.shard;
   final List<String> notTested;
 
   /// The tool and the mutators that wrote the part.
@@ -136,7 +140,7 @@ _Part? _readPart(PartFile file) {
     }
     read[path] = _File(source, found);
   }
-  return _Part(file.name, part.shard, part.notTested, writerOf(report), read);
+  return _Part(file.name, part.plan, part.notTested, writerOf(report), read);
 }
 
 /// Why the [file] at [path] of [part] is not the one [first] mutated, or
@@ -157,7 +161,7 @@ String? _mismatch(String path, _Part part, _File file, _Part first) {
       return '$at: mutant $index is not the one of ${first.shown}';
     }
     final evaluated = mutant.result.status != notRun;
-    if (evaluated != part.shard.has(index)) {
+    if (evaluated != part.plan.has(path, index)) {
       return evaluated
           ? '$at: mutant $index has a status (${mutant.result.status}), '
                 'and belongs to another part'
@@ -261,6 +265,13 @@ const _shownMissing = 20;
     for (final path in part.notTested) {
       problems.add('${part.shown}: $path could not be mutation tested');
     }
+    if (!sameJson(part.plan.whole, first.plan.whole)) {
+      problems.add(
+        '${part.shown} gives other files whole to one part than '
+        '${first.shown}',
+      );
+      continue;
+    }
     final paths = part.files.keys.toList();
     if (!sameJson(paths, first.files.keys.toList())) {
       problems.add(
@@ -288,7 +299,7 @@ const _shownMissing = 20;
           results: [
             for (var index = 0; index < file.mutants.length; index++)
               parts
-                  .singleWhere((part) => part.shard.has(index))
+                  .singleWhere((part) => part.plan.has(path, index))
                   .files[path]!
                   .mutants[index]
                   .result,
