@@ -296,8 +296,26 @@ List<Target> _targetsOf(RunArgs args, String root, String testRoot) {
 /// The working copies of a run with more than one job: copies of the package
 /// below [dir], made when the first file needs them and removed with the
 /// run.
+/// The `.dart_tool` directory of the pub workspace that the package in
+/// [root] is a member of: the nearest one above it that has a package
+/// configuration, as pub and the analyzer find it. `null` when there is none.
+String? _workspaceConfigDirectory(String root) {
+  var directory = p.dirname(p.absolute(root));
+  while (true) {
+    final dartTool = p.join(directory, '.dart_tool');
+    if (File(p.join(dartTool, 'package_config.json')).existsSync()) {
+      return dartTool;
+    }
+    final parent = p.dirname(directory);
+    if (parent == directory) {
+      return null;
+    }
+    directory = parent;
+  }
+}
+
 class _Copies {
-  _Copies(this.root, this.dir, this.jobs);
+  _Copies(this.root, this.dir, this.jobs, {this.workspaceConfig});
 
   /// The package, without symbolic links: a link in it is told from one
   /// out of it by this path.
@@ -310,6 +328,10 @@ class _Copies {
   /// How many test runs are started at a time.
   final int jobs;
 
+  /// The directory of the package configuration of the pub workspace that
+  /// the package is a member of, if it is one.
+  final String? workspaceConfig;
+
   final _made = <String>[];
 
   /// The first [count] copies, made now when they are not there yet.
@@ -319,7 +341,7 @@ class _Copies {
       try {
         // Not into what a failed attempt left.
         removeDirectory(copy);
-        copyPackage(root, copy);
+        _make(copy);
       } on FileSystemException {
         failed = true;
         rethrow;
@@ -332,7 +354,15 @@ class _Copies {
   /// Makes [copy] again, from the package as it is now.
   void refresh(String copy) {
     removeDirectory(copy);
+    _make(copy);
+  }
+
+  void _make(String copy) {
     copyPackage(root, copy);
+    final workspaceConfig = this.workspaceConfig;
+    if (workspaceConfig != null) {
+      detachFromWorkspace(root, copy, configDirectory: workspaceConfig);
+    }
   }
 
   void remove() => removeDirectory(dir);
@@ -734,9 +764,16 @@ Future<int> _locked(
     // No pubspec: `dart test` says what is wrong.
   }
   var jobs = args.jobs ?? defaultJobs(Platform.numberOfProcessors);
+  // A member of a pub workspace has the configuration of the workspace,
+  // above it.
+  final configDirectory = isWorkspaceMember(pubspec)
+      ? _workspaceConfigDirectory(root)
+      : _inPackage(root, '.dart_tool');
   String? packageConfig;
   try {
-    packageConfig = readText(_inPackage(root, packageConfigPath));
+    if (configDirectory != null) {
+      packageConfig = readText(p.join(configDirectory, 'package_config.json'));
+    }
   } on FileSystemException {
     // The obstacle below.
   }
@@ -813,7 +850,14 @@ Future<int> _locked(
     }
   }
   final copies = jobs > 1 || schemata || batch
-      ? _Copies(Directory(root).resolveSymbolicLinksSync(), state.work, jobs)
+      ? _Copies(
+          Directory(root).resolveSymbolicLinksSync(),
+          state.work,
+          jobs,
+          workspaceConfig: isWorkspaceMember(pubspec)
+              ? Directory(configDirectory!).resolveSymbolicLinksSync()
+              : null,
+        )
       : null;
   // True once a file of the package was written by this run.
   var inPlace = false;

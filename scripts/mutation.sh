@@ -22,9 +22,10 @@
 # daily run of --all checks every file that way. Generated and
 # directives-only files, and files without a test, are skipped.
 #
-# The packages are in a pub workspace, which dart_mutant cannot copy, so it
-# mutates the files IN PLACE, one mutant at a time: do not edit, commit or
-# switch branches while it runs, nor run other checks. An interrupted run
+# dart_mutant runs the mutants in working copies of the package, inside its
+# .dart_tool. Those of a package whose tests are in another one
+# (riverpod_lint) are run IN PLACE, one mutant at a time: do not edit, commit
+# or switch branches while it runs, nor run other checks. An interrupted run
 # puts the files back; one that was killed is put back by the next run.
 #
 # A run can be divided over several machines: each runs its part with
@@ -114,8 +115,8 @@ for package in "${packages[@]}"; do
 $(sed "s/^/  /" <<<"$known")"
 done
 if [ ${#packages[@]} -gt 1 ]; then
-  # One after the other, as each changes its files in place, which the
-  # tests of the next may read.
+  # One after the other: a run uses every processor it is given, and one in
+  # place changes its files, which the tests of the next may read.
   failed=""
   for package in "${packages[@]}"; do
     echo "==> $package"
@@ -322,11 +323,14 @@ mutate() {
   dart_mutant run "$@" "${targets[@]}"
 }
 
+# Tests in another package import this one, not a copy of it.
+where="in working copies"
+[ -n "$tests_in" ] && where="in place; leave them alone until the run ends"
 if [ -n "$shard" ]; then
   # At the root, so that the parts of every package are in one folder.
   part="$ROOT/.dart_tool/mutation/parts/$name-part-${shard%/*}.json"
   mkdir -p "$(dirname "$part")"
-  echo "Mutating part $shard of ${#files[@]} file(s) of $package in place; leave them alone until the run ends."
+  echo "Mutating part $shard of ${#files[@]} file(s) of $package $where."
   mutate --shard "$shard" --report "$part"
   # 1 is a survivor, or a file that could not be tested: --merge judges.
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac
@@ -388,7 +392,7 @@ if [ -n "$merge" ]; then
   # It fails without a report when the parts are not those of one run.
   case $? in 0|1) ;; *) die "dart_mutant merge failed" ;; esac
 else
-  echo "Mutating ${#files[@]} file(s) of $package in place; leave them alone until the run ends."
+  echo "Mutating ${#files[@]} file(s) of $package $where."
   mutate --report "$out/mutation.json" --html "$out/mutation.html"
   # 1 is a survivor, or a file that could not be tested: check_mutation judges.
   case $? in 0|1) ;; *) die "dart_mutant failed" ;; esac

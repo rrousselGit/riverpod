@@ -196,20 +196,28 @@ void main() {
       expect(linked('file:///private/tmp/other'), isNull);
     });
 
-    test('a pub workspace: a member and the root', () {
+    test('a pub workspace: a member is copied with a configuration of its '
+        'own, the root is not copied', () {
+      // The configuration of the workspace, with the other members next to
+      // the package.
       expect(
         obstacle(
           pubspec: '${pubspec}resolution: workspace\n',
-          packages: [('app', '../')],
+          packages: [('app', '../packages/app'), ('other', '../packages/b')],
         ),
-        'the package is part of a pub workspace',
+        isNull,
+      );
+      expect(
+        obstacle(pubspec: '${pubspec}resolution: workspace\n'),
+        'the package is part of a pub workspace that has no '
+        '.dart_tool/package_config.json',
       );
       expect(
         obstacle(
           pubspec: 'name: app\r\nworkspace:\r\n  - packages/a\r\n',
           packages: [('app', '../')],
         ),
-        'the package is part of a pub workspace',
+        'the package is the root of a pub workspace',
       );
       // Not a key at the top.
       expect(
@@ -237,6 +245,92 @@ void main() {
       expect(
         obstacle(packageConfig: '{"packages": [1, {"name": "a"}]}'),
         isNull,
+      );
+    });
+  });
+
+  group('a working copy of a member of a pub workspace', () {
+    test('isWorkspaceMember', () {
+      expect(isWorkspaceMember('name: app\nresolution: workspace\n'), isTrue);
+      expect(isWorkspaceMember('name: app\r\nresolution:  workspace'), isTrue);
+      expect(isWorkspaceMember('name: app\nworkspace:\n  - a\n'), isFalse);
+      expect(
+        isWorkspaceMember('name: app\n  resolution: workspace\n'),
+        isFalse,
+      );
+    });
+
+    test('its pubspec has no "resolution: workspace", and nothing else '
+        'changes', () {
+      expect(
+        standalonePubspec(
+          'name: app\nresolution: workspace\ndependencies:\n  a: ^1.0.0\n',
+        ),
+        'name: app\ndependencies:\n  a: ^1.0.0\n',
+      );
+      expect(
+        standalonePubspec('name: app\r\nresolution: workspace # why\r\n'),
+        'name: app\r\n',
+      );
+      expect(
+        standalonePubspec('name: app\nresolution: workspace'),
+        'name: app\n',
+      );
+    });
+
+    test('its package configuration has the package in the copy, and every '
+        'other package where it is', () {
+      final copied =
+          jsonDecode(
+                copyPackageConfig(
+                  config: jsonEncode({
+                    'configVersion': 2,
+                    'packages': [
+                      {
+                        'name': 'app',
+                        'rootUri': '../packages/app',
+                        'packageUri': 'lib/',
+                      },
+                      {
+                        'name': 'nested',
+                        'rootUri': '../packages/app/tool/nested',
+                        'packageUri': 'lib/',
+                      },
+                      {'name': 'other', 'rootUri': '../packages/other'},
+                      {'name': 'linked', 'rootUri': 'file:///linked/app/'},
+                      {'name': 'path', 'rootUri': 'file:///cache/path-1.9.0'},
+                      {
+                        'name': 'hosted',
+                        'rootUri': 'https://example.com/package',
+                      },
+                    ],
+                    'generator': 'pub',
+                  }),
+                  configDirectory: '/work/.dart_tool',
+                  root: '/work/packages/app',
+                  resolvedRoot: '/linked/app',
+                ),
+              )
+              as Map<String, Object?>;
+      expect(copied['generator'], 'pub');
+      expect(
+        [
+          for (final package in copied['packages']! as List<Object?>)
+            (package! as Map<String, Object?>)['rootUri'],
+        ],
+        [
+          '../',
+          '../tool/nested',
+          'file:///work/packages/other',
+          '../',
+          'file:///cache/path-1.9.0',
+          'https://example.com/package',
+        ],
+      );
+      expect(
+        ((copied['packages']! as List<Object?>).first!
+            as Map<String, Object?>)['packageUri'],
+        'lib/',
       );
     });
   });

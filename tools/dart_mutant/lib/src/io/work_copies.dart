@@ -50,6 +50,54 @@ void copyPackage(String root, String destination) {
   visit(Directory(root), destination, '');
 }
 
+/// Makes the copy in [destination] of [root], a member of a pub workspace
+/// whose package configuration is in [configDirectory] (all absolute,
+/// without symbolic links), a package of its own, resolved as the
+/// workspace is: its pubspec without `resolution: workspace`
+/// ([standalonePubspec]), the lock file and the package graph of the
+/// workspace, and a package configuration that finds the package in the copy
+/// ([copyPackageConfig]).
+///
+/// The configuration is written last, so that it is newer than the pubspec
+/// and the lock file: the packages are then resolved for `dart test`.
+void detachFromWorkspace(
+  String root,
+  String destination, {
+  required String configDirectory,
+}) {
+  final pubspec = File(p.join(root, 'pubspec.yaml'));
+  File(p.join(destination, 'pubspec.yaml'))
+    ..writeAsStringSync(standalonePubspec(pubspec.readAsStringSync()))
+    ..setLastModifiedSync(pubspec.lastModifiedSync());
+  final lock = File(p.join(p.dirname(configDirectory), 'pubspec.lock'));
+  if (lock.existsSync()) {
+    final target = p.join(destination, 'pubspec.lock');
+    lock.copySync(target);
+    File(target).setLastModifiedSync(lock.lastModifiedSync());
+  }
+  final dartTool = p.join(destination, '.dart_tool');
+  Directory(dartTool).createSync(recursive: true);
+  // Where the member finds its workspace: the copy has none.
+  final reference = File(p.join(dartTool, 'pub', 'workspace_ref.json'));
+  if (reference.existsSync()) {
+    reference.deleteSync();
+  }
+  // `flutter test` reads it next to the configuration.
+  final graph = File(p.join(configDirectory, 'package_graph.json'));
+  if (graph.existsSync()) {
+    graph.copySync(p.join(dartTool, 'package_graph.json'));
+  }
+  File(p.join(dartTool, 'package_config.json')).writeAsStringSync(
+    copyPackageConfig(
+      config: File(
+        p.join(configDirectory, 'package_config.json'),
+      ).readAsStringSync(),
+      configDirectory: configDirectory,
+      root: root,
+    ),
+  );
+}
+
 /// Removes [directory] with everything in it, if it is there.
 void removeDirectory(String directory) {
   final found = Directory(directory);
