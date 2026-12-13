@@ -1856,7 +1856,11 @@ void main() {
         final container = ProviderContainer.test();
         var builds = 0;
         final leaf = Provider.autoDispose((ref) => ++builds);
-        final middle = Provider.autoDispose((ref) => ref.watch(leaf));
+        var cancellations = 0;
+        final middle = Provider.autoDispose((ref) {
+          ref.onCancel(() => cancellations++);
+          return ref.watch(leaf);
+        });
         final sub = container.listen(middle, (_, _) {});
 
         sub.pause();
@@ -1873,9 +1877,11 @@ void main() {
 
         sub.resume();
         expect(sub.read(), 3);
+        final cancellationsAtResume = cancellations;
         container.invalidate(leaf);
         await container.pump();
         expect(builds, 4);
+        expect(cancellations, cancellationsAtResume);
       });
 
       test(
