@@ -690,6 +690,10 @@ depending on itself.
     try {
       buildState(ref);
 
+      // Reading a paused provider can rebuild it without adding a listener.
+      // Its new subscriptions must follow the existing listeners' pause state.
+      _maybeCancelAfterBuild();
+
       visitListenables((listenable) {
         listenable.unlockNotification();
       });
@@ -1102,12 +1106,11 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
       }
     });
 
-    // The provider was initialized with a paused subscription. As such, we
-    // need to immediately call onCancel to respect life-cycles.
-    if (!sub.weak &&
-        !_didCancelOnce &&
-        !isActive &&
-        (sub.isPaused || !sub.impl.active)) {
+    if (!sub.weak) _maybeCancelAfterBuild();
+  }
+
+  void _maybeCancelAfterBuild() {
+    if (!_didCancelOnce && hasNonWeakListeners && !isActive) {
       _didCancelOnce = true;
       _runCallbacks(container, ref?._onCancelListeners);
       onCancel();

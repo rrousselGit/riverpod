@@ -1828,6 +1828,32 @@ void main() {
     });
 
     group('rebuild', () {
+      test('keeps new dependencies paused when read while paused', () async {
+        final container = ProviderContainer.test();
+        var builds = 0;
+        final leaf = Provider.autoDispose((ref) => ++builds);
+        final middle = Provider.autoDispose((ref) => ref.watch(leaf));
+        final sub = container.listen(middle, (_, _) {});
+
+        sub.pause();
+        container.invalidate(leaf);
+        await container.pump();
+        expect(builds, 1);
+
+        container.invalidate(middle);
+        expect(sub.read(), 2);
+
+        container.invalidate(leaf);
+        await container.pump();
+        expect(builds, 2);
+
+        sub.resume();
+        expect(sub.read(), 3);
+        container.invalidate(leaf);
+        await container.pump();
+        expect(builds, 4);
+      });
+
       test(
         'Providers still rethrow error if dependency rebuilt but did not change',
         () {
