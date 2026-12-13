@@ -1828,6 +1828,30 @@ void main() {
     });
 
     group('rebuild', () {
+      test(
+        'keeps dependencies active if onCancel resumes the listener',
+        () async {
+          final container = ProviderContainer.test();
+          var builds = 0;
+          final leaf = Provider.autoDispose((ref) => ++builds);
+          late ProviderSubscription<int> sub;
+          final middle = Provider.autoDispose((ref) {
+            if (!ref.isFirstBuild) ref.onCancel(sub.resume);
+            return ref.watch(leaf);
+          });
+          sub = container.listen(middle, (_, _) {});
+
+          sub.pause();
+          container.invalidate(middle);
+          sub.read();
+          expect(sub.isPaused, isFalse);
+
+          container.invalidate(leaf);
+          await container.pump();
+          expect(builds, 2);
+        },
+      );
+
       test('keeps new dependencies paused when read while paused', () async {
         final container = ProviderContainer.test();
         var builds = 0;
