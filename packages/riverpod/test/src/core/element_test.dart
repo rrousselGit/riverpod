@@ -1852,42 +1852,49 @@ void main() {
         },
       );
 
-      test(
-        'stops cancelling dependencies when a watch resumes the listener',
-        () async {
-          final container = ProviderContainer.test();
-          late ProviderSubscription<AsyncValue<int>> sub;
-          late bool Function() isStreamPaused;
-          final first = Provider.autoDispose((ref) {
-            ref.onCancel(() {
-              if (sub.isPaused) sub.resume();
+      for (final pauseAgain in [false, true]) {
+        test(
+          'resumes watches and streams after a dependency resumes the listener (pause again: $pauseAgain)',
+          () async {
+            final container = ProviderContainer.test();
+            late ProviderSubscription<AsyncValue<int>> sub;
+            late bool Function() isStreamPaused;
+            var resumed = false;
+            final first = Provider.autoDispose((ref) {
+              ref.onCancel(() {
+                if (!sub.isPaused || resumed) return;
+                resumed = true;
+                sub.resume();
+                if (pauseAgain) sub.pause();
+              });
+              return 0;
             });
-            return 0;
-          });
-          var builds = 0;
-          final second = Provider.autoDispose((ref) => ++builds);
-          final middle = StreamProvider.autoDispose<int>((ref) {
-            if (!ref.isFirstBuild) ref.watch(first);
-            ref.watch(second);
-            final current = StreamController<int>();
-            isStreamPaused = () => current.isPaused;
-            ref.onDispose(current.close);
-            return current.stream;
-          });
-          sub = container.listen(middle, (_, _) {});
+            var builds = 0;
+            final second = Provider.autoDispose((ref) => ++builds);
+            final middle = StreamProvider.autoDispose<int>((ref) {
+              if (!ref.isFirstBuild) ref.watch(first);
+              ref.watch(second);
+              final current = StreamController<int>();
+              isStreamPaused = () => current.isPaused;
+              ref.onDispose(current.close);
+              return current.stream;
+            });
+            sub = container.listen(middle, (_, _) {});
 
-          sub.pause();
-          expect(isStreamPaused(), isTrue);
-          container.invalidate(middle);
-          sub.read();
-          expect(sub.isPaused, isFalse);
-          expect(isStreamPaused(), isFalse);
+            sub.pause();
+            expect(isStreamPaused(), isTrue);
+            container.invalidate(middle);
+            sub.read();
+            expect(sub.isPaused, pauseAgain);
+            if (pauseAgain) sub.resume();
+            expect(isStreamPaused(), isFalse);
 
-          container.invalidate(second);
-          await container.pump();
-          expect(builds, 2);
-        },
-      );
+            container.invalidate(second);
+            await container.pump();
+            expect(builds, 2);
+          },
+        );
+      }
 
       test('keeps new dependencies paused when read while paused', () async {
         final container = ProviderContainer.test();

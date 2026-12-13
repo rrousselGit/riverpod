@@ -226,7 +226,9 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
 
       final asyncSub = (
         cancel: subscription.cancel,
-        pause: subscription.pause,
+        pause: () {
+          if (!subscription.isPaused) subscription.pause();
+        },
         resume: subscription.resume,
         abort: subscription.cancel,
       );
@@ -1079,8 +1081,8 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
 
   void onCancel() {
     subscriptions?.forEach((sub) {
-      // An onCancel callback may have resumed this provider.
-      if (!isActive) sub.impl.deactivate();
+      // A callback may have resumed the provider, or even paused it again.
+      if (!isActive && sub.impl.active) sub.impl.deactivate();
     });
   }
 
