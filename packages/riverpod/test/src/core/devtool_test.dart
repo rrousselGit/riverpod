@@ -373,6 +373,70 @@ void main() {
       expect(devtool.frames.single.events, isEmpty);
     });
 
+    test('folds each frame into the snapshot once', () async {
+      // Folding the whole snapshot again at each frame would take minutes
+      // here, one frame per disposed container, instead of about a second.
+      final a = Provider((ref) => 0);
+      final b = Provider((ref) => ref.watch(a));
+      final c = Provider((ref) => ref.watch(b));
+      final containers = [
+        for (var i = 0; i < 10000; i++) ProviderContainer()..read(c),
+      ];
+      await _waitForDevtoolEvent();
+      expect(devtool.frames.single.events, hasLength(4 * containers.length));
+
+      for (final container in containers) {
+        container.dispose();
+        await _waitForDevtoolEvent();
+      }
+      expect(devtool.frames.single.events, isEmpty);
+    });
+
+    test('lists the events of a snapshot once', () async {
+      final container = ProviderContainer.test();
+      container.read(Provider((ref) => 0));
+      await _waitForDevtoolEvent();
+
+      final snapshot = devtool.frames.single;
+      expect(snapshot.events, same(snapshot.events));
+    });
+
+    test('dates a snapshot with its last frame', () {
+      devtool.frames.addAll([
+        Frame(timestamp: DateTime(2000))..index = 0,
+        Frame(timestamp: DateTime(2001))..index = 1,
+      ]);
+      debugTrackProviderHistory = true;
+      debugTrackProviderHistory = false;
+      expect(devtool.frames.single.timestamp, DateTime(2001));
+    });
+
+    test('keeps the dependencies of mounted providers only', () async {
+      final provider = Provider((ref) => 0);
+      final container = ProviderContainer.test();
+      container.read(provider);
+      final other = ProviderContainer.test();
+      other.read(provider);
+      final element = container.readProviderElement(provider);
+      final otherElement = other.readProviderElement(provider);
+      await _waitForDevtoolEvent();
+      other.dispose();
+      await _waitForDevtoolEvent();
+
+      final dependencies = ProviderDependencyChangeEvent(element);
+      devtool.addEvent(container, dependencies);
+      devtool.addEvent(other, ProviderDependencyChangeEvent(otherElement));
+      await _waitForDevtoolEvent();
+      expect(
+        devtool.frames.single.events.whereType<ProviderDependencyChangeEvent>(),
+        [same(dependencies)],
+      );
+
+      container.dispose();
+      await _waitForDevtoolEvent();
+      expect(devtool.frames.single.events, isEmpty);
+    });
+
     test('can enable history and release it immediately', () async {
       final container = ProviderContainer.test();
       final provider = NotifierProvider<_TestNotifier, int>(_TestNotifier.new);
