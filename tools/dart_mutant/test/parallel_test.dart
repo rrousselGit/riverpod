@@ -367,5 +367,39 @@ void main() {
         ],
       );
     }, testOn: '!windows');
+
+    test('a package inside a package that is moved, or named by another '
+        'spelling of it, is found at the same place in the copy', () {
+      final copied =
+          jsonDecode(
+                copyPackageConfig(
+                  config: jsonEncode({
+                    'configVersion': 2,
+                    'packages': [
+                      {'name': 'tests', 'rootUri': '../'},
+                      {'name': 'lint', 'rootUri': 'file:///link/lint'},
+                      {'name': 'api', 'rootUri': '../../lint/packages/api'},
+                      {'name': 'other', 'rootUri': '../../other'},
+                    ],
+                  }),
+                  configDirectory: '/work/tests/.dart_tool',
+                  root: '/work/tests',
+                  movedTo: {'/work/lint': '/copy/1', '/link/lint': '/copy/1'},
+                ),
+              )
+              as Map<String, Object?>;
+      expect(
+        [
+          for (final package in copied['packages']! as List<Object?>)
+            (package! as Map<String, Object?>)['rootUri'],
+        ],
+        [
+          '../',
+          'file:///copy/1',
+          'file:///copy/1/packages/api',
+          'file:///work/other',
+        ],
+      );
+    }, testOn: '!windows');
   });
 }

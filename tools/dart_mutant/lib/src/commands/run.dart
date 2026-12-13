@@ -58,9 +58,22 @@ String? _testsCopyObstacle(
   if (isWorkspaceRoot(pubspec)) {
     return 'the package with the tests is the root of a pub workspace';
   }
-  if (configDirectory == null ||
-      !File(p.join(configDirectory, 'package_config.json')).existsSync()) {
+  final config = configDirectory == null
+      ? null
+      : File(p.join(configDirectory, 'package_config.json'));
+  if (config == null || !config.existsSync()) {
     return 'the package with the tests has no .dart_tool/package_config.json';
+  }
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(readText(config.path));
+  } on FormatException {
+    return 'the .dart_tool/package_config.json of the package with the tests '
+        'is not valid JSON';
+  }
+  if (asObject(decoded)?['packages'] is! List) {
+    return 'the .dart_tool/package_config.json of the package with the tests '
+        'lists no packages';
   }
   return null;
 }
@@ -348,6 +361,7 @@ class _Copies {
     this.root,
     this.dir,
     this.jobs, {
+    this.givenRoot,
     this.workspaceConfig,
     this.testRoot,
     this.testWorkspaceConfig,
@@ -356,6 +370,10 @@ class _Copies {
   /// The package, without symbolic links: a link in it is told from one
   /// out of it by this path.
   final String root;
+
+  /// [root] as it was given, when that has symbolic links: the package
+  /// configuration of [testRoot] can name the package by either.
+  final String? givenRoot;
   final String dir;
 
   /// True when a copy could not be made. No file after that is tried.
@@ -423,7 +441,7 @@ class _Copies {
       final tests = testsOf(copy);
       removeDirectory(p.dirname(tests));
       copyPackage(testRoot, tests);
-      final movedTo = {root: copy};
+      final movedTo = {root: copy, ?givenRoot: copy};
       final testWorkspaceConfig = this.testWorkspaceConfig;
       if (testWorkspaceConfig != null) {
         detachFromWorkspace(
@@ -913,11 +931,12 @@ Future<int> _locked(
     schemata = false;
     batch = false;
   }
+  final resolvedRoot = Directory(root).resolveSymbolicLinksSync();
   if (jobs > 1 || schemata || batch) {
     final obstacle =
         copyObstacle(
           root: root,
-          resolvedRoot: Directory(root).resolveSymbolicLinksSync(),
+          resolvedRoot: resolvedRoot,
           pubspec: pubspec,
           packageConfig: packageConfig,
         ) ??
@@ -937,9 +956,10 @@ Future<int> _locked(
   }
   final copies = jobs > 1 || schemata || batch
       ? _Copies(
-          Directory(root).resolveSymbolicLinksSync(),
+          resolvedRoot,
           state.work,
           jobs,
+          givenRoot: resolvedRoot == root ? null : root,
           workspaceConfig: isWorkspaceMember(pubspec)
               ? Directory(configDirectory!).resolveSymbolicLinksSync()
               : null,

@@ -113,11 +113,11 @@ String standalonePubspec(String pubspec) => pubspec.replaceAll(
 /// [configDirectory] (absolute).
 ///
 /// A package in [root] is in the copy, at the same place: it is given
-/// relative to the `.dart_tool` of the copy. A package whose directory is
-/// a key of [movedTo] (absolute) is given at the absolute path it maps to:
-/// the copy of the package that is mutated, for the copy of the package
-/// that holds its tests. Every other package is given at its absolute path,
-/// which is the same from anywhere.
+/// relative to the `.dart_tool` of the copy. A package in a directory that
+/// is a key of [movedTo] (absolute) is given at the same place in the
+/// absolute path it maps to: the copy of the package that is mutated, for
+/// the copy of the package that holds its tests. Every other package is
+/// given at its absolute path, which is the same from anywhere.
 String copyPackageConfig({
   required String config,
   required String configDirectory,
@@ -146,9 +146,16 @@ String copyPackageConfig({
       (root) => location == root || p.isWithin(root, location),
       orElse: () => '',
     );
-    final moved = movedTo[location];
-    if (moved != null) {
-      entry['rootUri'] = p.toUri(moved).toString();
+    final from = movedTo.keys.firstWhere(
+      (from) => location == from || p.isWithin(from, location),
+      orElse: () => '',
+    );
+    if (from.isNotEmpty) {
+      final relative = p.relative(location, from: from);
+      final moved = movedTo[from]!;
+      entry['rootUri'] = p
+          .toUri(relative == '.' ? moved : p.join(moved, relative))
+          .toString();
       continue;
     }
     final relative = p.relative(location, from: inside);

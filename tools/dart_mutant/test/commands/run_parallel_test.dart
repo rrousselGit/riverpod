@@ -484,6 +484,54 @@ void main() {
     expect(report(), inCopies);
   });
 
+  test('--tests-in: the copies of the package with the tests import the '
+      'copy when they name the package through a symbolic link', () async {
+    final links = Directory.systemTemp.createTempSync('dart_mutant_link_');
+    addTearDown(() => links.deleteSync(recursive: true));
+    final link = Link('${links.path}/fixture')..createSync(package.path);
+    final tests = PackageFixture(name: 'tests');
+    addTearDown(tests.delete);
+    tests.write(
+      '.dart_tool/package_config.json',
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+          {
+            'name': 'fixture',
+            'rootUri': Directory(link.path).uri.toString(),
+            'packageUri': 'lib/',
+          },
+        ],
+      }),
+    );
+    tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+
+    expect(
+      await run([
+        'run',
+        '--dir',
+        link.path,
+        '--jobs',
+        '2',
+        '--force',
+        '--tests-in',
+        tests.path,
+        'lib/a.dart',
+        '--',
+        ...package.sharedFake,
+      ], package.io),
+      1,
+    );
+    expect(package.err, isNot(contains(contains('in place'))));
+    expect(statuses('lib/a.dart').toSet(), {
+      'Killed',
+      'Survived',
+      'CompileError',
+    });
+    expectPackageUntouched();
+  }, testOn: '!windows');
+
   group('what cannot be run from a copy is run in place', () {
     test('tests that only pass in the package itself', () async {
       package.fakeTest('lib/a.dart', ['fail-below: $work/', ...rules]);
@@ -512,6 +560,28 @@ void main() {
         startsWith('  - lib/a.dart: the tests fail without a mutant (exit 1'),
         startsWith('dart_mutant run: FAILED (0 mutants '),
       ]);
+      expect(package.read('lib/a.dart'), source);
+    });
+
+    test('--tests-in: a package with the tests whose package '
+        'configuration is not valid JSON', () async {
+      final tests = PackageFixture(name: 'tests');
+      addTearDown(tests.delete);
+      tests.write('.dart_tool/package_config.json', '{');
+      tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+      expect(
+        await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+        1,
+      );
+      expect(
+        package.err,
+        contains(
+          'dart_mutant run: the .dart_tool/package_config.json of the '
+          'package with the tests is not valid JSON, so it cannot be run '
+          'from working copies. The mutants are run one at a time, in place '
+          '(--jobs 1)',
+        ),
+      );
       expect(package.read('lib/a.dart'), source);
     });
 
