@@ -304,11 +304,17 @@ if [ -n "$tests_in" ]; then
   targets=(--tests-in "$ROOT/$tests_in" --plan "$out/plan.json" -- dart test)
 fi
 
+# A test run per processor. dart_mutant starts a quarter as many by
+# default, to leave room for other work; a run here has the machine to
+# itself, and the tests of a mutant mostly wait on one processor (a part of
+# provider_container.dart on 4 processors: 76 s with 1 job, 50 s with 4).
+jobs=(--jobs "$(cpu_count)")
+
 # Runs dart_mutant on the files, with the options $@: on every mutant, or
 # with $diff, on those on its lines.
 mutate() {
   if [ -z "$diff" ]; then
-    dart_mutant run --force "$@" "${targets[@]}"
+    dart_mutant run --force "${jobs[@]}" "$@" "${targets[@]}"
     return
   fi
   echo "Finding the mutants of ${#files[@]} file(s) on the lines changed since $base..."
@@ -320,7 +326,7 @@ mutate() {
   scope mark "$diff" "$PWD/.dart_tool/dart_mutant/incremental.json" ||
     die "could not limit the mutants to the changed lines"
   # Without --force: the mutants marked as done are not run.
-  dart_mutant run "$@" "${targets[@]}"
+  dart_mutant run "${jobs[@]}" "$@" "${targets[@]}"
 }
 
 # Tests in another package import this one, not a copy of it.
