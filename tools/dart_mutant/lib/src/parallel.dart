@@ -85,10 +85,68 @@ bool skippedInCopy(String path) {
   return false;
 }
 
-final _workspace = RegExp(
-  r'^(resolution:\s*workspace|workspace:)',
-  multiLine: true,
+final _member = RegExp(r'^resolution:\s*workspace', multiLine: true);
+final _workspaceRoot = RegExp(r'^workspace:', multiLine: true);
+
+/// True when [pubspec] makes its package a member of a pub workspace
+/// (`resolution: workspace`): its package configuration is the one of the
+/// workspace, in a directory above it.
+bool isWorkspaceMember(String pubspec) =>
+    _member.hasMatch(pubspec.replaceAll('\r\n', '\n'));
+
+/// [pubspec] of a member of a pub workspace, for a working copy of it: a
+/// package of its own, which the workspace does not list. Without
+/// `resolution: workspace`, `dart test` does not look for the workspace
+/// above the copy.
+String standalonePubspec(String pubspec) => pubspec.replaceAll(
+  RegExp(r'^resolution:\s*workspace[^\r\n]*(\r?\n)?', multiLine: true),
+  '',
 );
+
+/// The package configuration of a working copy of the package in [root]
+/// (absolute; [resolvedRoot] is it without symbolic links, when that is
+/// another path), from its package configuration [config], which is in
+/// [configDirectory] (absolute).
+///
+/// A package in [root] is in the copy, at the same place: it is given
+/// relative to the `.dart_tool` of the copy. Every other package is given
+/// at its absolute path, which is the same from anywhere.
+String copyPackageConfig({
+  required String config,
+  required String configDirectory,
+  required String root,
+  String? resolvedRoot,
+}) {
+  final decoded = asObject(jsonDecode(config))!;
+  final packages = decoded['packages']! as List<Object?>;
+  for (final package in packages) {
+    final entry = asObject(package);
+    final rootUri = entry?['rootUri'];
+    if (entry == null || rootUri is! String) {
+      continue;
+    }
+    final uri = Uri.parse(rootUri);
+    if (uri.hasScheme && !uri.isScheme('file')) {
+      continue;
+    }
+    final location = p.normalize(
+      uri.hasScheme
+          ? uri.toFilePath()
+          : p.join(configDirectory, p.fromUri(Uri(path: uri.path))),
+    );
+    final inside = [root, ?resolvedRoot].firstWhere(
+      (root) => location == root || p.isWithin(root, location),
+      orElse: () => '',
+    );
+    final relative = p.relative(location, from: inside);
+    entry['rootUri'] = inside.isEmpty
+        ? p.toUri(location).toString()
+        : relative == '.'
+        ? '../'
+        : '../${p.toUri(relative)}';
+  }
+  return const JsonEncoder.withIndent('  ').convert(decoded);
+}
 
 /// Why the package in [root] (absolute) cannot be run from a copy of its
 /// directory, or `null` when it can. [resolvedRoot] is [root] without
@@ -100,7 +158,7 @@ final _workspace = RegExp(
 /// directory somewhere else, so it only works when nothing in the package
 /// configuration depends on where the package is:
 ///
-/// - a pub workspace keeps one configuration above its packages;
+/// - the root of a pub workspace has its members in it;
 /// - a `path:` dependency outside the package (`../shared`) is written
 ///   relative to the package, and would point somewhere else from the copy;
 /// - a package inside the package that is written as an absolute path would
@@ -109,6 +167,10 @@ final _workspace = RegExp(
 ///
 /// A `path:` dependency inside the package (`packages/api`) is written
 /// relative and is copied with the package.
+///
+/// A member of a pub workspace has no configuration of its own:
+/// [packageConfig] is the one of the workspace. Its copies get one of
+/// their own ([copyPackageConfig]), where every package is where it is.
 String? copyObstacle({
   required String root,
   required String pubspec,
@@ -120,11 +182,15 @@ String? copyObstacle({
     ?resolvedRoot,
   ].any((root) => location == root || p.isWithin(root, location));
 
-  if (_workspace.hasMatch(pubspec.replaceAll('\r\n', '\n'))) {
-    return 'the package is part of a pub workspace';
+  if (_workspaceRoot.hasMatch(pubspec.replaceAll('\r\n', '\n'))) {
+    return 'the package is the root of a pub workspace';
   }
+  final member = isWorkspaceMember(pubspec);
   if (packageConfig == null) {
-    return 'the package has no .dart_tool/package_config.json of its own';
+    return member
+        ? 'the package is part of a pub workspace that has no '
+              '.dart_tool/package_config.json'
+        : 'the package has no .dart_tool/package_config.json of its own';
   }
   final Object? decoded;
   try {
@@ -135,6 +201,9 @@ String? copyObstacle({
   final packages = asObject(decoded)?['packages'];
   if (packages is! List) {
     return '.dart_tool/package_config.json lists no packages';
+  }
+  if (member) {
+    return null;
   }
   final configDirectory = p.join(root, '.dart_tool');
   for (final package in packages) {

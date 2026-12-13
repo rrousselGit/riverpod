@@ -273,12 +273,14 @@ The copies are inside `.dart_tool`, so the analyzer of your editor, `dart analyz
 
 **What cannot be run from a copy is run in place**, one mutant at a time, each with a start of the test runner of its own, as with `--one-by-one --jobs 1`, and a line on stderr says why:
 
-- a **pub workspace** (`resolution: workspace`, or the `workspace:` root): its one package configuration is above the package;
+- the **root of a pub workspace** (`workspace:`): its members are in it;
 - a **`path:` dependency outside the package** (`path: ../shared`): it is written relative to the package, and a copy is somewhere else. A `path:` dependency inside the package (`path: packages/api`) is copied with it and is fine;
 - a package inside the package that the package configuration names by an absolute path: a copy would still read it from the package, where no mutant is;
 - a **file behind a symbolic link** (only that file): it would be written where the link points to;
 - a file whose **tests do not pass in a copy** (only that file): they read a path that is not copied, or an absolute one. The run in place then says whether they pass at all;
 - a package that **cannot be copied** (a file that cannot be read, a full disk): that file and the ones after it.
+
+**A member of a pub workspace** (`resolution: workspace`) has no package configuration of its own: the workspace has one, above it. Its copies are made packages of their own, resolved as the workspace is: the pubspec without `resolution: workspace` (so that `dart test` does not look for a workspace above the copy), the `pubspec.lock` and `package_graph.json` of the workspace, and a package configuration in which the package is the copy and every other package is at its absolute path.
 
 **It costs** one copy of the package per job (without `build/`: a few megabytes to a few tens, well under a second each), and one run of the tests without a mutant per copy and file instead of one per file.
 
@@ -348,7 +350,7 @@ Run with a start of the test runner of their own, and counted in the line of the
   - a package whose test command does not end in `dart test` (for a Flutter package see [below](#a-flutter-package-a-test-file-per-mutant-in-one-start-of-flutter-test));
   - one whose `dart_test.yaml` says more than the names of tags (a timeout, `retry`, a tag with settings, platforms: the test runner would apply that to a mutant, and a program does not read the file). A line on stderr says so;
   - one whose package configuration does not have `test` and `test_api`;
-  - one that cannot be run from a working copy (a pub workspace, a `path:` dependency outside the package).
+  - one that cannot be run from a working copy (the root of a pub workspace, a `path:` dependency outside the package).
 - A file whose results are taken from the last run. Only its `Timeout`s are measured again, each with a start of the test runner of its own.
 
 The initializer of a top-level variable or of a `static` field is no exception: it runs once in a process, and every mutant has its own.
@@ -666,7 +668,7 @@ What connects the two is the report, and the exit code of this tool is not the v
 - **The analyzer has to know the SDK of the package.** This version uses `analyzer` 14.5. A package on an SDK with language features that analyzer does not know yet cannot be analyzed until this tool is updated.
 - **Windows, and systems without `ps`.** The tool is developed and tested on macOS and Linux. On Windows only SIGINT is delivered, and the command is started through a shell. The processes a test run started are found with `ps`; where there is none (and on Windows) only the test runner itself is ended at a timeout or on a signal, and a test process that it started can be left behind, still running. The memory of a test run is measured with `ps` as well: there it is not limited, see [Memory limit](#memory-limit).
 - **A start of the test runner for a mutant that is not killed in a process of its own.** The mutants that cannot be built into their file, and the ones no test fails on, cost a start of the test runner each. See [above](#the-tests-of-a-file-compiled-once-and-a-process-per-mutant).
-- **Working copies.** Tests that depend on where the package is (an absolute path, a file in a directory that is not copied, a `path:` dependency outside the package, a pub workspace) are run in place, one at a time, see [above](#several-mutants-at-a-time---jobs). The test runs of a run that was killed outright (SIGKILL) can go on until they end by themselves; the copies they run in are removed by the next run.
+- **Working copies.** Tests that depend on where the package is (an absolute path, a file in a directory that is not copied, a `path:` dependency outside the package, the root of a pub workspace) are run in place, one at a time, see [above](#several-mutants-at-a-time---jobs). The test runs of a run that was killed outright (SIGKILL) can go on until they end by themselves; the copies they run in are removed by the next run.
 - **A test that is slow because the machine is busy fails like any other.** A test gets 10 seconds; with many jobs on a machine that is busy with other work, a test that needs seconds already can reach that, and its mutant is `Killed` although it would have survived. The time limit of a whole test run is guarded against this (the mutant is run again alone); the limit of one test is the test runner's. Use fewer jobs if the statuses differ between two runs.
 
 ## How long it takes

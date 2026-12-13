@@ -376,6 +376,59 @@ void main() {
     });
   });
 
+  test('a member of a pub workspace: its copies have a package '
+      'configuration of their own', () async {
+    // The fixture is the root of the workspace, the package one of its
+    // members.
+    const member = 'packages/app';
+    package.write(
+      'pubspec.yaml',
+      'name: root\nenvironment:\n  sdk: ^3.11.0\nworkspace:\n'
+          '  - $member\n',
+    );
+    package.write(
+      '.dart_tool/package_config.json',
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {'name': 'fixture', 'rootUri': '../$member', 'packageUri': 'lib/'},
+        ],
+      }),
+    );
+    package.write(
+      '$member/pubspec.yaml',
+      'name: fixture\nenvironment:\n  sdk: ^3.11.0\n'
+          'resolution: workspace\n',
+    );
+    package.write('$member/lib/a.dart', source);
+    package.fakeTest('lib/a.dart', rules, at: '$member/test/a_test.dart');
+    final app = '${package.path}/$member';
+
+    expect(
+      await run([
+        'run',
+        '--dir',
+        app,
+        '--jobs',
+        '2',
+        '--force',
+        'lib/a.dart',
+        '--',
+        ...package.sharedFake,
+      ], package.io),
+      1,
+    );
+    expect(package.err, isNot(contains(contains('in place'))));
+    expect(package.out.first, contains('2 at a time'));
+    expect(
+      package.sharedRunDirectories,
+      everyElement(startsWith('$app/$work/')),
+      reason: 'a test was run outside the working copies',
+    );
+    expect(package.read('$member/lib/a.dart'), source);
+    expect(Directory('$app/$work').existsSync(), isFalse);
+  });
+
   group('what cannot be run from a copy is run in place', () {
     test('tests that only pass in the package itself', () async {
       package.fakeTest('lib/a.dart', ['fail-below: $work/', ...rules]);

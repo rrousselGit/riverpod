@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dart_mutant/src/io/work_copies.dart';
@@ -128,5 +129,73 @@ void main() {
     removeDirectory('$root/a');
     expect(Directory('$root/a').existsSync(), isFalse);
     removeDirectory('$root/a');
+  });
+
+  test('a copy of a member of a pub workspace is a package of its own, '
+      'resolved as the workspace is', () {
+    final workspace = temp.path;
+    root = '$workspace/packages/app';
+    copy = '$root/.dart_tool/dart_mutant/work/1';
+    void at(String path, String content) => File('$workspace/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
+    at('pubspec.yaml', 'name: root\nworkspace:\n  - packages/app\n');
+    at('pubspec.lock', 'packages: {}\n');
+    at(
+      '.dart_tool/package_config.json',
+      '{"configVersion": 2, "packages": ['
+          '{"name": "app", "rootUri": "../packages/app", "packageUri": "lib/"},'
+          '{"name": "b", "rootUri": "../packages/b", "packageUri": "lib/"}'
+          ']}',
+    );
+    at('.dart_tool/package_graph.json', '{"roots": ["app"]}');
+    at('packages/app/pubspec.yaml', 'name: app\nresolution: workspace\n');
+    at('packages/app/lib/a.dart', 'a');
+    at(
+      'packages/app/.dart_tool/pub/workspace_ref.json',
+      '{"workspaceRoot": "../../../.."}',
+    );
+    final old = DateTime(2020);
+    File('$workspace/pubspec.lock').setLastModifiedSync(old);
+    File('$root/pubspec.yaml').setLastModifiedSync(old);
+
+    copyPackage(root, copy);
+    detachFromWorkspace(root, copy, configDirectory: '$workspace/.dart_tool');
+
+    expect(copied(), [
+      '.dart_tool/package_config.json',
+      '.dart_tool/package_graph.json',
+      'lib/a.dart',
+      'pubspec.lock',
+      'pubspec.yaml',
+    ]);
+    expect(File('$copy/pubspec.yaml').readAsStringSync(), 'name: app\n');
+    expect(File('$copy/pubspec.lock').readAsStringSync(), 'packages: {}\n');
+    expect(
+      File('$copy/.dart_tool/package_graph.json').readAsStringSync(),
+      '{"roots": ["app"]}',
+    );
+    final config =
+        jsonDecode(
+              File('$copy/.dart_tool/package_config.json').readAsStringSync(),
+            )
+            as Map<String, Object?>;
+    expect(
+      [
+        for (final package in config['packages']! as List<Object?>)
+          (package! as Map<String, Object?>)['rootUri'],
+      ],
+      ['../', Uri.file('$workspace/packages/b').toString()],
+    );
+    // Newer than the pubspec and the lock file, which keep their times:
+    // the packages are resolved.
+    final configTime = File(
+      '$copy/.dart_tool/package_config.json',
+    ).lastModifiedSync();
+    for (final name in ['pubspec.yaml', 'pubspec.lock']) {
+      final time = File('$copy/$name').lastModifiedSync();
+      expect(time, old, reason: name);
+      expect(configTime.isAfter(time), isTrue, reason: name);
+    }
   });
 }
