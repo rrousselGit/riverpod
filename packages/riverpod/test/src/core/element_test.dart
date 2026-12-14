@@ -1908,16 +1908,21 @@ void main() {
         });
         var resumes = 0;
         final second = Provider((ref) => ref.onResume(() => resumes++));
-        final controller = StreamController<int>();
+        late StreamController<int> controller;
         final middle = StreamProvider<int>((ref) {
-          ref.watch(first);
-          ref.watch(second);
+          controller = StreamController<int>();
+          if (!ref.isFirstBuild) {
+            ref.watch(first);
+            ref.watch(second);
+          }
           ref.onDispose(controller.close);
           return controller.stream;
         });
         sub = container.listen(middle, (_, _) {});
 
         sub.pause();
+        container.invalidate(middle);
+        sub.read();
         sub.resume();
         expect(sub.isPaused, isTrue);
         expect(resumes, 0);
