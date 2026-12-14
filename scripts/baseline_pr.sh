@@ -3,6 +3,7 @@
 # scripts/mutation.sh --update-baseline) in a pull request: the file is
 # committed on the branch mutation/baseline, which is pushed over what it
 # held, and a pull request is opened from it unless one is already open.
+# The script then fails, so that the run that found the change is red too.
 # Nothing is done when the file did not change.
 #
 # Used by the daily CI run, with GH_TOKEN set to a token that may push and
@@ -34,14 +35,13 @@ git push --force origin "$branch" || die "cannot push $branch"
 
 open="$(gh pr list --head "$branch" --base "$base" --state open \
   --json url --jq '.[0].url')" || die "cannot list the pull requests"
-if [ -n "$open" ]; then
-  echo "Updated $open"
-  exit 0
-fi
-gh pr create --base "$base" --head "$branch" \
-  --title "Update the baseline of the surviving mutants" \
-  --body "The daily mutation run found other survivors than $file lists:
+if [ -z "$open" ]; then
+  open="$(gh pr create --base "$base" --head "$branch" \
+    --title "Update the baseline of the surviving mutants" \
+    --body "The daily mutation run found other survivors than $file lists:
 this sets the entries of the files that changed to what it found.
 
-$(git diff --stat HEAD^ HEAD -- "$file")" ||
-  die "cannot open the pull request"
+$(git diff --stat HEAD^ HEAD -- "$file")")" ||
+    die "cannot open the pull request"
+fi
+die "the surviving mutants differ from $file: see $open"
