@@ -248,7 +248,7 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   void onResume() {
     super.onResume();
 
-    _cancelSubscription?.resume?.call();
+    if (isActive) _cancelSubscription?.resume?.call();
   }
 
   ProviderDisposedException _missingLastValueError() {
@@ -1080,15 +1080,15 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
   }
 
   void onCancel() {
-    subscriptions?.forEach((sub) {
+    subscriptions?.toList().forEach((sub) {
       // A callback may have resumed the provider, or even paused it again.
-      if (!isActive && sub.impl.active) sub.impl.deactivate();
+      if (!isActive && !sub.closed && sub.impl.active) sub.impl.deactivate();
     });
   }
 
   void onResume() {
-    subscriptions?.forEach((sub) {
-      sub.impl.reactivate();
+    subscriptions?.toList().forEach((sub) {
+      if (isActive && !sub.closed && !sub.impl.active) sub.impl.reactivate();
     });
   }
 

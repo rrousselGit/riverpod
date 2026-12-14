@@ -1897,6 +1897,58 @@ void main() {
         );
       }
 
+      test('keeps watches and stream paused if onResume pauses again', () {
+        final container = ProviderContainer.test();
+        late ProviderSubscription<AsyncValue<int>> sub;
+        var pauseAgain = true;
+        final first = Provider((ref) {
+          ref.onResume(() {
+            if (pauseAgain) sub.pause();
+          });
+        });
+        var resumes = 0;
+        final second = Provider((ref) => ref.onResume(() => resumes++));
+        final controller = StreamController<int>();
+        final middle = StreamProvider<int>((ref) {
+          ref.watch(first);
+          ref.watch(second);
+          ref.onDispose(controller.close);
+          return controller.stream;
+        });
+        sub = container.listen(middle, (_, _) {});
+
+        sub.pause();
+        sub.resume();
+        expect(sub.isPaused, isTrue);
+        expect(resumes, 0);
+        expect(controller.isPaused, isTrue);
+
+        pauseAgain = false;
+        sub.resume();
+        expect(resumes, 1);
+        expect(controller.isPaused, isFalse);
+      });
+
+      test('allows onCancel to close another subscription during rebuild', () {
+        final container = ProviderContainer.test();
+        late ProviderSubscription<int> other;
+        final first = Provider((ref) {
+          ref.onCancel(() => other.close());
+        });
+        final second = Provider((ref) => 0);
+        final middle = Provider((ref) {
+          if (ref.isFirstBuild) return;
+          ref.watch(first);
+          other = ref.listen(second, (_, _) {});
+        });
+        final sub = container.listen(middle, (_, _) {});
+
+        sub.pause();
+        container.invalidate(middle);
+        sub.read();
+        expect(other.closed, isTrue);
+      });
+
       test('keeps new dependencies paused when read while paused', () async {
         final container = ProviderContainer.test();
         var builds = 0;
