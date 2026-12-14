@@ -40,17 +40,13 @@ class Shard {
 class ShardPlan {
   factory ShardPlan(Shard shard, Map<String, int> weights) {
     final total = weights.values.fold(0, (sum, weight) => sum + weight);
-    // What every part gets of the mutants of the files that are dealt out.
-    final loads = List<double>.filled(shard.count, 0);
-    final dealt = <String>{};
-    for (final MapEntry(key: path, value: weight) in weights.entries) {
-      if (weight * shard.count > total) {
-        dealt.add(path);
-        for (var part = 0; part < shard.count; part++) {
-          loads[part] += weight / shard.count;
-        }
-      }
-    }
+    // The files that are dealt out give every part the same share, so only
+    // the files given whole make one part more loaded than another.
+    final loads = List<int>.filled(shard.count, 0);
+    final dealt = {
+      for (final MapEntry(key: path, value: weight) in weights.entries)
+        if (weight * shard.count > total) path,
+    };
     final whole =
         [
           for (final (order, path) in weights.keys.indexed)
