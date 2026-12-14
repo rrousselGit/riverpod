@@ -532,6 +532,29 @@ void main() {
     expectPackageUntouched();
   }, testOn: '!windows');
 
+  test('--tests-in that names the package itself by another path is the '
+      'package itself', () async {
+    final links = Directory.systemTemp.createTempSync('dart_mutant_link_');
+    addTearDown(() => links.deleteSync(recursive: true));
+    final link = Link('${links.path}/fixture')..createSync(package.path);
+
+    expect(
+      await mutate(2, arguments: ['--tests-in', link.path, 'lib/a.dart']),
+      1,
+    );
+    expect(package.err, isNot(contains(contains('tests are in another'))));
+    expect(
+      package.sharedRunDirectories,
+      everyElement(isNot(contains('-tests'))),
+    );
+    expect(statuses('lib/a.dart').toSet(), {
+      'Killed',
+      'Survived',
+      'CompileError',
+    });
+    expectPackageUntouched();
+  }, testOn: '!windows');
+
   group('what cannot be run from a copy is run in place', () {
     test('tests that only pass in the package itself', () async {
       package.fakeTest('lib/a.dart', ['fail-below: $work/', ...rules]);
@@ -584,6 +607,51 @@ void main() {
       );
       expect(package.read('lib/a.dart'), source);
     });
+
+    test(
+      '--tests-in: a file to mutate in the package with the tests',
+      () async {
+        package.write('packages/tests/lib/a.dart', source);
+        package.write(
+          'packages/tests/pubspec.yaml',
+          'name: tests\nenvironment:\n  sdk: ^3.11.0\n',
+        );
+        package.write(
+          'packages/tests/.dart_tool/package_config.json',
+          jsonEncode({
+            'configVersion': 2,
+            'packages': [
+              {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+            ],
+          }),
+        );
+        package.fakeTest(
+          'package:tests/a.dart',
+          rules,
+          at: 'packages/tests/test/a_test.dart',
+        );
+        expect(
+          await mutate(
+            2,
+            arguments: [
+              '--tests-in',
+              '${package.path}/packages/tests',
+              'packages/tests/lib/a.dart',
+            ],
+          ),
+          1,
+        );
+        expect(
+          package.err,
+          contains(
+            'dart_mutant run: packages/tests/lib/a.dart is in the package with '
+            'the tests, so it cannot be run from working copies. The mutants '
+            'are run one at a time, in place (--jobs 1)',
+          ),
+        );
+        expect(package.read('packages/tests/lib/a.dart'), source);
+      },
+    );
 
     test('a dependency at a path relative to the package', () async {
       package.write(

@@ -81,6 +81,32 @@ String? _testsCopyObstacle(
   return null;
 }
 
+/// True when [other] is the directory [root], named by another path.
+bool _samePackage(String root, String other) {
+  try {
+    return Directory(root).resolveSymbolicLinksSync() ==
+        Directory(other).resolveSymbolicLinksSync();
+  } on FileSystemException {
+    return false;
+  }
+}
+
+/// Why the mutants of [targets] (in [root]) cannot be run from copies when
+/// one of them is in the package with the tests, [testRoot], or `null`. The
+/// tests import that file from the copy of [testRoot], where no mutant is
+/// written.
+String? _targetWithTests(String root, String testRoot, List<Target> targets) {
+  final package = Directory(root).resolveSymbolicLinksSync();
+  final tests = Directory(testRoot).resolveSymbolicLinksSync();
+  for (final target in targets) {
+    final file = p.normalize(p.join(package, target.file));
+    if (p.isWithin(tests, file)) {
+      return '${target.file} is in the package with the tests';
+    }
+  }
+  return null;
+}
+
 bool _sameBytes(List<int> a, List<int> b) {
   if (a.length != b.length) {
     return false;
@@ -743,8 +769,11 @@ Future<int> runMutation(
   if (testsIn != null && !Directory(testsIn).existsSync()) {
     throw UsageError('--tests-in $testsIn is not a directory');
   }
-  // Where the tests are, and where the test command is started.
-  final testRoot = testsIn == null ? root : p.normalize(p.absolute(testsIn));
+  // Where the tests are, and where the test command is started: the
+  // package itself when --tests-in names it, by any path.
+  final testRoot = testsIn == null || _samePackage(root, testsIn)
+      ? root
+      : p.normalize(p.absolute(testsIn));
   final targets = _targetsOf(args, root, testRoot);
   final selection = selectTargets([
     for (final target in targets) target.file,
@@ -945,7 +974,8 @@ Future<int> _locked(
         ) ??
         (testRoot == root
             ? null
-            : _testsCopyObstacle(testRoot, testPubspec, testConfigDirectory));
+            : _testsCopyObstacle(testRoot, testPubspec, testConfigDirectory) ??
+                  _targetWithTests(root, testRoot, targets));
     if (obstacle != null) {
       io.err(
         '$executable run: $obstacle, so it cannot be run from working copies. '
