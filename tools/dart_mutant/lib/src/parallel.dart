@@ -114,8 +114,8 @@ String standalonePubspec(String pubspec) => pubspec.replaceAll(
 ///
 /// A package in [root] is in the copy, at the same place: it is given
 /// relative to the `.dart_tool` of the copy. A package in a directory that
-/// is a key of [movedTo] (absolute) is given at the same place in the
-/// absolute path it maps to: the copy of the package that is mutated, for
+/// is a key of [movedTo] (absolute), and not in [root] inside it, is given
+/// at the same place in the absolute path it maps to: the copy of the package that is mutated, for
 /// the copy of the package that holds its tests. Every other package is
 /// given at its absolute path, which is the same from anywhere.
 String copyPackageConfig({
@@ -146,11 +146,19 @@ String copyPackageConfig({
       (root) => location == root || p.isWithin(root, location),
       orElse: () => '',
     );
-    final from = movedTo.keys.firstWhere(
-      (from) => location == from || p.isWithin(from, location),
-      orElse: () => '',
-    );
-    if (from.isNotEmpty) {
+    int depth(String from) {
+      final relative = p.relative(location, from: from);
+      return relative == '.' ? 0 : p.split(relative).length;
+    }
+
+    // The closest directory that holds the package: the package with the
+    // tests can be inside a package that is moved, or hold one.
+    final holders = [
+      for (final from in movedTo.keys)
+        if (location == from || p.isWithin(from, location)) from,
+    ]..sort((a, b) => depth(a) - depth(b));
+    final from = holders.firstOrNull ?? '';
+    if (from.isNotEmpty && (inside.isEmpty || depth(from) < depth(inside))) {
       final relative = p.relative(location, from: from);
       final moved = movedTo[from]!;
       entry['rootUri'] = p

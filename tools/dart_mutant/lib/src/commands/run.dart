@@ -70,6 +70,9 @@ String? _testsCopyObstacle(
   } on FormatException {
     return 'the .dart_tool/package_config.json of the package with the tests '
         'is not valid JSON';
+  } on FileSystemException {
+    return 'the .dart_tool/package_config.json of the package with the tests '
+        'cannot be read';
   }
   if (asObject(decoded)?['packages'] is! List) {
     return 'the .dart_tool/package_config.json of the package with the tests '

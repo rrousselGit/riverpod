@@ -401,5 +401,40 @@ void main() {
         ],
       );
     }, testOn: '!windows');
+
+    test(
+      'the package with the tests inside the package that is moved stays '
+      'where its copy is, and a package inside it that is moved is moved',
+      () {
+        final copied =
+            jsonDecode(
+                  copyPackageConfig(
+                    config: jsonEncode({
+                      'configVersion': 2,
+                      'packages': [
+                        {'name': 'tests', 'rootUri': '../'},
+                        {'name': 'app', 'rootUri': '../..'},
+                        {'name': 'inner', 'rootUri': '../inner'},
+                      ],
+                    }),
+                    configDirectory: '/work/app/tests/.dart_tool',
+                    root: '/work/app/tests',
+                    movedTo: {
+                      '/work/app': '/copy/1',
+                      '/work/app/tests/inner': '/copy/2',
+                    },
+                  ),
+                )
+                as Map<String, Object?>;
+        expect(
+          [
+            for (final package in copied['packages']! as List<Object?>)
+              (package! as Map<String, Object?>)['rootUri'],
+          ],
+          ['../', 'file:///copy/1', 'file:///copy/2'],
+        );
+      },
+      testOn: '!windows',
+    );
   });
 }
