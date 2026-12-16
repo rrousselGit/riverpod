@@ -198,4 +198,55 @@ void main() {
       expect(configTime.isAfter(time), isTrue, reason: name);
     }
   });
+
+  test('a copy whose package configuration finds another package in a '
+      'copy of it: of a member of a pub workspace, and of a package of its '
+      'own', () {
+    final workspace = temp.path;
+    root = '$workspace/packages/tests';
+    copy = '$workspace/copy/tests';
+    void at(String path, String content) => File('$workspace/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(content);
+    List<Object?> rootUris() => [
+      for (final package
+          in (jsonDecode(
+                    File(
+                      '$copy/.dart_tool/package_config.json',
+                    ).readAsStringSync(),
+                  )
+                  as Map<String, Object?>)['packages']!
+              as List<Object?>)
+        (package! as Map<String, Object?>)['rootUri'],
+    ];
+    const packages =
+        '{"name": "tests", "rootUri": "../packages/tests"},'
+        '{"name": "lint", "rootUri": "../packages/lint"}';
+    at('.dart_tool/package_config.json', '{"packages": [$packages]}');
+    at('packages/tests/pubspec.yaml', 'name: tests\nresolution: workspace\n');
+    at('packages/tests/test/a_test.dart', '');
+    final movedTo = {'$workspace/packages/lint': '$workspace/copy/lint'};
+
+    copyPackage(root, copy);
+    detachFromWorkspace(
+      root,
+      copy,
+      configDirectory: '$workspace/.dart_tool',
+      movedTo: movedTo,
+    );
+    expect(rootUris(), ['../', Uri.file('$workspace/copy/lint').toString()]);
+
+    // A package of its own: its configuration, with the place of the
+    // other package changed.
+    removeDirectory(copy);
+    at('packages/tests/pubspec.yaml', 'name: tests\n');
+    at(
+      'packages/tests/.dart_tool/package_config.json',
+      '{"packages": [{"name": "tests", "rootUri": "../"},'
+          '{"name": "lint", "rootUri": "../../lint"}]}',
+    );
+    copyPackage(root, copy);
+    reresolveCopy(root, copy, movedTo: movedTo);
+    expect(rootUris(), ['../', Uri.file('$workspace/copy/lint').toString()]);
+  });
 }
