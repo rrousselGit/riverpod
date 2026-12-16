@@ -333,5 +333,108 @@ void main() {
         'lib/',
       );
     });
+
+    test('a package that is moved is found where it is moved to: the copy '
+        'of the package that the tests of this one import', () {
+      final copied =
+          jsonDecode(
+                copyPackageConfig(
+                  config: jsonEncode({
+                    'configVersion': 2,
+                    'packages': [
+                      {'name': 'tests', 'rootUri': '../packages/tests'},
+                      {'name': 'lint', 'rootUri': '../packages/lint'},
+                      {'name': 'other', 'rootUri': '../packages/other'},
+                    ],
+                  }),
+                  configDirectory: '/work/.dart_tool',
+                  root: '/work/packages/tests',
+                  movedTo: {
+                    '/work/packages/lint': '/work/packages/lint/.dart_tool/1',
+                  },
+                ),
+              )
+              as Map<String, Object?>;
+      expect(
+        [
+          for (final package in copied['packages']! as List<Object?>)
+            (package! as Map<String, Object?>)['rootUri'],
+        ],
+        [
+          '../',
+          'file:///work/packages/lint/.dart_tool/1',
+          'file:///work/packages/other',
+        ],
+      );
+    }, testOn: '!windows');
+
+    test('a package inside a package that is moved, or named by another '
+        'spelling of it, is found at the same place in the copy', () {
+      final copied =
+          jsonDecode(
+                copyPackageConfig(
+                  config: jsonEncode({
+                    'configVersion': 2,
+                    'packages': [
+                      {'name': 'tests', 'rootUri': '../'},
+                      {'name': 'lint', 'rootUri': 'file:///link/lint'},
+                      {'name': 'api', 'rootUri': '../../lint/packages/api'},
+                      {'name': 'other', 'rootUri': '../../other'},
+                    ],
+                  }),
+                  configDirectory: '/work/tests/.dart_tool',
+                  root: '/work/tests',
+                  movedTo: {'/work/lint': '/copy/1', '/link/lint': '/copy/1'},
+                ),
+              )
+              as Map<String, Object?>;
+      expect(
+        [
+          for (final package in copied['packages']! as List<Object?>)
+            (package! as Map<String, Object?>)['rootUri'],
+        ],
+        [
+          '../',
+          'file:///copy/1',
+          'file:///copy/1/packages/api',
+          'file:///work/other',
+        ],
+      );
+    }, testOn: '!windows');
+
+    test(
+      'the package with the tests inside the package that is moved stays '
+      'where its copy is, and a package inside it that is moved is moved',
+      () {
+        final copied =
+            jsonDecode(
+                  copyPackageConfig(
+                    config: jsonEncode({
+                      'configVersion': 2,
+                      'packages': [
+                        {'name': 'tests', 'rootUri': '../'},
+                        {'name': 'app', 'rootUri': '../..'},
+                        {'name': 'inner', 'rootUri': '../inner'},
+                      ],
+                    }),
+                    configDirectory: '/work/app/tests/.dart_tool',
+                    root: '/work/app/tests',
+                    movedTo: {
+                      '/work/app': '/copy/1',
+                      '/work/app/tests/inner': '/copy/2',
+                    },
+                  ),
+                )
+                as Map<String, Object?>;
+        expect(
+          [
+            for (final package in copied['packages']! as List<Object?>)
+              (package! as Map<String, Object?>)['rootUri'],
+          ],
+          ['../', 'file:///copy/1', 'file:///copy/2'],
+        );
+      },
+      testOn: '!windows',
+    );
   });
 }

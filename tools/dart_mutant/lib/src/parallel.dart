@@ -88,6 +88,10 @@ bool skippedInCopy(String path) {
 final _member = RegExp(r'^resolution:\s*workspace', multiLine: true);
 final _workspaceRoot = RegExp(r'^workspace:', multiLine: true);
 
+/// True when [pubspec] is the one of the root of a pub workspace.
+bool isWorkspaceRoot(String pubspec) =>
+    _workspaceRoot.hasMatch(pubspec.replaceAll('\r\n', '\n'));
+
 /// True when [pubspec] makes its package a member of a pub workspace
 /// (`resolution: workspace`): its package configuration is the one of the
 /// workspace, in a directory above it.
@@ -109,13 +113,17 @@ String standalonePubspec(String pubspec) => pubspec.replaceAll(
 /// [configDirectory] (absolute).
 ///
 /// A package in [root] is in the copy, at the same place: it is given
-/// relative to the `.dart_tool` of the copy. Every other package is given
-/// at its absolute path, which is the same from anywhere.
+/// relative to the `.dart_tool` of the copy. A package in a directory that
+/// is a key of [movedTo] (absolute), and not in [root] inside it, is given
+/// at the same place in the absolute path it maps to: the copy of the package that is mutated, for
+/// the copy of the package that holds its tests. Every other package is
+/// given at its absolute path, which is the same from anywhere.
 String copyPackageConfig({
   required String config,
   required String configDirectory,
   required String root,
   String? resolvedRoot,
+  Map<String, String> movedTo = const {},
 }) {
   final decoded = asObject(jsonDecode(config))!;
   final packages = decoded['packages']! as List<Object?>;
@@ -138,6 +146,26 @@ String copyPackageConfig({
       (root) => location == root || p.isWithin(root, location),
       orElse: () => '',
     );
+    int depth(String from) {
+      final relative = p.relative(location, from: from);
+      return relative == '.' ? 0 : p.split(relative).length;
+    }
+
+    // The closest directory that holds the package: the package with the
+    // tests can be inside a package that is moved, or hold one.
+    final holders = [
+      for (final from in movedTo.keys)
+        if (location == from || p.isWithin(from, location)) from,
+    ]..sort((a, b) => depth(a) - depth(b));
+    final from = holders.firstOrNull ?? '';
+    if (from.isNotEmpty && (inside.isEmpty || depth(from) < depth(inside))) {
+      final relative = p.relative(location, from: from);
+      final moved = movedTo[from]!;
+      entry['rootUri'] = p
+          .toUri(relative == '.' ? moved : p.join(moved, relative))
+          .toString();
+      continue;
+    }
     final relative = p.relative(location, from: inside);
     entry['rootUri'] = inside.isEmpty
         ? p.toUri(location).toString()
@@ -182,7 +210,7 @@ String? copyObstacle({
     ?resolvedRoot,
   ].any((root) => location == root || p.isWithin(root, location));
 
-  if (_workspaceRoot.hasMatch(pubspec.replaceAll('\r\n', '\n'))) {
+  if (isWorkspaceRoot(pubspec)) {
     return 'the package is the root of a pub workspace';
   }
   final member = isWorkspaceMember(pubspec);
