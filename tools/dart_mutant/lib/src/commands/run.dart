@@ -107,6 +107,35 @@ String? _targetWithTests(String root, String testRoot, List<Target> targets) {
   return null;
 }
 
+/// Why the package with the tests, [testRoot], cannot be copied when a
+/// symbolic link in it leads into the package that is mutated, [root], or
+/// `null`. The copy of the link would still lead to the package, where no
+/// mutant is written.
+String? _linkIntoPackage(String root, String testRoot) {
+  final package = Directory(root).resolveSymbolicLinksSync();
+  final pending = [Directory(testRoot)];
+  while (pending.isNotEmpty) {
+    for (final entity in pending.removeLast().listSync(followLinks: false)) {
+      final name = p.basename(entity.path);
+      if (entity is Link) {
+        final String target;
+        try {
+          target = File(entity.path).resolveSymbolicLinksSync();
+        } on FileSystemException {
+          continue;
+        }
+        if (target == package || p.isWithin(package, target)) {
+          return '${p.relative(entity.path, from: testRoot)} in the package '
+              'with the tests is a link into the package';
+        }
+      } else if (entity is Directory && name != '.dart_tool') {
+        pending.add(entity);
+      }
+    }
+  }
+  return null;
+}
+
 bool _sameBytes(List<int> a, List<int> b) {
   if (a.length != b.length) {
     return false;
@@ -975,7 +1004,8 @@ Future<int> _locked(
         (testRoot == root
             ? null
             : _testsCopyObstacle(testRoot, testPubspec, testConfigDirectory) ??
-                  _targetWithTests(root, testRoot, targets));
+                  _targetWithTests(root, testRoot, targets) ??
+                  _linkIntoPackage(root, testRoot));
     if (obstacle != null) {
       io.err(
         '$executable run: $obstacle, so it cannot be run from working copies. '

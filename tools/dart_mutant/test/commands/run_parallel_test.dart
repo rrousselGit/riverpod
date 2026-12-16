@@ -630,13 +630,26 @@ void main() {
           rules,
           at: 'packages/tests/test/a_test.dart',
         );
+        package.write(
+          'plan.json',
+          jsonEncode({
+            'version': 1,
+            'targets': [
+              {
+                'file': 'packages/tests/lib/a.dart',
+                'tests': ['test/a_test.dart'],
+              },
+            ],
+          }),
+        );
         expect(
           await mutate(
             2,
             arguments: [
               '--tests-in',
               '${package.path}/packages/tests',
-              'packages/tests/lib/a.dart',
+              '--plan',
+              '${package.path}/plan.json',
             ],
           ),
           1,
@@ -649,9 +662,49 @@ void main() {
             'are run one at a time, in place (--jobs 1)',
           ),
         );
+        expect(statuses('packages/tests/lib/a.dart').toSet(), {
+          'Killed',
+          'Survived',
+          'CompileError',
+        });
         expect(package.read('packages/tests/lib/a.dart'), source);
       },
     );
+
+    test('--tests-in: a link in the package with the tests into the '
+        'package', () async {
+      final tests = PackageFixture(name: 'tests');
+      addTearDown(tests.delete);
+      tests.write(
+        '.dart_tool/package_config.json',
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+          ],
+        }),
+      );
+      Directory('${tests.path}/lib').createSync(recursive: true);
+      Link('${tests.path}/lib/a.dart').createSync('${package.path}/lib/a.dart');
+      tests.fakeTest('package:tests/a.dart', rules, at: 'test/a_test.dart');
+      expect(
+        await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+        1,
+      );
+      expect(
+        package.err,
+        contains(
+          'dart_mutant run: lib/a.dart in the package with the tests is a '
+          'link into the package, so it cannot be run from working copies. '
+          'The mutants are run one at a time, in place (--jobs 1)',
+        ),
+      );
+      expect(statuses('lib/a.dart').toSet(), {
+        'Killed',
+        'Survived',
+        'CompileError',
+      });
+    }, testOn: '!windows');
 
     test('a dependency at a path relative to the package', () async {
       package.write(
