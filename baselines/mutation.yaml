@@ -10658,6 +10658,9 @@ baseline:
       - 'search': Schema.string(
       + '': Schema.string(
     - |-
+      - 'Only lists providers whose name or argument fuzzy-match.',
+      + '',
+    - |-
       - 'frame': _frameSchema,
       + '': _frameSchema,
     - |-
@@ -10725,9 +10728,6 @@ baseline:
     - |-
       - properties: {'id': _idSchema},
       + properties: {'': _idSchema},
-    - |-
-      - required: ['id'],
-      + required: [],
     - |-
       - 'Evaluates a Dart expression in the application, within the '
       - 'library that defines the state of a provider. The expression '
