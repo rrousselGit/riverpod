@@ -89,7 +89,7 @@ void detachFromWorkspace(
   if (graph.existsSync()) {
     graph.copySync(p.join(dartTool, 'package_graph.json'));
   }
-  File(p.join(dartTool, 'package_config.json')).writeAsStringSync(
+  _ownFile(p.join(dartTool, 'package_config.json')).writeAsStringSync(
     copyPackageConfig(
       config: File(
         p.join(configDirectory, 'package_config.json'),
@@ -111,8 +111,9 @@ void reresolveCopy(
   required Map<String, String> movedTo,
 }) {
   final configDirectory = p.join(root, '.dart_tool');
-  final config = File(p.join(destination, '.dart_tool', 'package_config.json'))
-    ..parent.createSync(recursive: true);
+  final config = _ownFile(
+    p.join(destination, '.dart_tool', 'package_config.json'),
+  )..parent.createSync(recursive: true);
   config.writeAsStringSync(
     copyPackageConfig(
       config: File(
@@ -123,6 +124,17 @@ void reresolveCopy(
       movedTo: movedTo,
     ),
   );
+}
+
+/// The file at [path] in a copy, where a link that the copy kept is removed
+/// first: writing through it would change the file that it leads to, outside
+/// the copy.
+File _ownFile(String path) {
+  final link = Link(path);
+  if (link.existsSync()) {
+    link.deleteSync();
+  }
+  return File(path);
 }
 
 /// Removes [directory] with everything in it, if it is there.

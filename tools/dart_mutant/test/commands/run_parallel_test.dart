@@ -38,6 +38,10 @@ const work = '$stateDir/work';
 
 /// `dart_mutant run --jobs N` with N above one: the mutants are put into
 /// copies of the package.
+final _isRoot =
+    !Platform.isWindows &&
+    (Process.runSync('id', ['-u']).stdout as String).trim() == '0';
+
 void main() {
   late PackageFixture package;
 
@@ -532,6 +536,83 @@ void main() {
     expectPackageUntouched();
   }, testOn: '!windows');
 
+  test('--tests-in: the copies of the package with the tests import the '
+      'copy when only their configuration names the package through a '
+      'symbolic link', () async {
+    final links = Directory.systemTemp.createTempSync('dart_mutant_link_');
+    addTearDown(() => links.deleteSync(recursive: true));
+    final link = Link('${links.path}/fixture')..createSync(package.path);
+    final tests = PackageFixture(name: 'tests');
+    addTearDown(tests.delete);
+    tests.write(
+      '.dart_tool/package_config.json',
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+          {
+            'name': 'fixture',
+            'rootUri': Directory(link.path).uri.toString(),
+            'packageUri': 'lib/',
+          },
+        ],
+      }),
+    );
+    tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+
+    expect(
+      await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+      1,
+    );
+    expect(package.err, isNot(contains(contains('in place'))));
+    expect(statuses('lib/a.dart').toSet(), {
+      'Killed',
+      'Survived',
+      'CompileError',
+    });
+    expectPackageUntouched();
+  }, testOn: '!windows');
+
+  test('--tests-in: the configuration of a copy of the package with the '
+      'tests is its own when the package links to its configuration', () async {
+    final elsewhere = Directory.systemTemp.createTempSync('dart_mutant_cfg_');
+    addTearDown(() => elsewhere.deleteSync(recursive: true));
+    final config = File('${elsewhere.path}/package_config.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+            {
+              'name': 'fixture',
+              'rootUri': package.dir.uri.toString(),
+              'packageUri': 'lib/',
+            },
+          ],
+        }),
+      );
+    final original = config.readAsStringSync();
+    final tests = PackageFixture(name: 'tests');
+    addTearDown(tests.delete);
+    File('${tests.path}/.dart_tool/package_config.json').deleteSync();
+    Link(
+      '${tests.path}/.dart_tool/package_config.json',
+    ).createSync(config.path);
+    tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+
+    expect(
+      await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+      1,
+    );
+    expect(package.err, isNot(contains(contains('in place'))));
+    expect(config.readAsStringSync(), original);
+    expect(statuses('lib/a.dart').toSet(), {
+      'Killed',
+      'Survived',
+      'CompileError',
+    });
+  }, testOn: '!windows');
+
   test('--tests-in that names the package itself by another path is the '
       'package itself', () async {
     final links = Directory.systemTemp.createTempSync('dart_mutant_link_');
@@ -705,6 +786,93 @@ void main() {
         'CompileError',
       });
     }, testOn: '!windows');
+
+    test('--tests-in: a package with the tests whose .dart_tool is a '
+        'link', () async {
+      final elsewhere = Directory.systemTemp.createTempSync('dart_mutant_dt_');
+      addTearDown(() => elsewhere.deleteSync(recursive: true));
+      File('${elsewhere.path}/package_config.json').writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+            {
+              'name': 'fixture',
+              'rootUri': package.dir.uri.toString(),
+              'packageUri': 'lib/',
+            },
+          ],
+        }),
+      );
+      final tests = PackageFixture(name: 'tests');
+      addTearDown(tests.delete);
+      final dartTool = Directory('${tests.path}/.dart_tool');
+      if (dartTool.existsSync()) {
+        dartTool.deleteSync(recursive: true);
+      }
+      Link(dartTool.path).createSync(elsewhere.path);
+      tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+      expect(
+        await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+        1,
+      );
+      expect(
+        package.err,
+        contains(
+          'dart_mutant run: the .dart_tool of the package with the tests is '
+          'a link, so it cannot be run from working copies. The mutants are '
+          'run one at a time, in place (--jobs 1)',
+        ),
+      );
+    }, testOn: '!windows');
+
+    test(
+      '--tests-in: a directory in the package with the tests that cannot be '
+      'read',
+      () async {
+        final tests = PackageFixture(name: 'tests');
+        addTearDown(tests.delete);
+        tests.write(
+          '.dart_tool/package_config.json',
+          jsonEncode({
+            'configVersion': 2,
+            'packages': [
+              {'name': 'tests', 'rootUri': '../', 'packageUri': 'lib/'},
+              {
+                'name': 'fixture',
+                'rootUri': package.dir.uri.toString(),
+                'packageUri': 'lib/',
+              },
+            ],
+          }),
+        );
+        tests.fakeTest('package:fixture/a.dart', rules, at: 'test/a_test.dart');
+        final private = Directory('${tests.path}/build/private')
+          ..createSync(recursive: true);
+        Process.runSync('chmod', ['000', private.path]);
+        addTearDown(() => Process.runSync('chmod', ['755', private.path]));
+        expect(
+          await mutate(2, arguments: ['--tests-in', tests.path, 'lib/a.dart']),
+          1,
+        );
+        expect(
+          package.err,
+          contains(
+            'dart_mutant run: build/private in the package with the tests '
+            'cannot be read, so it cannot be run from working copies. The '
+            'mutants are run one at a time, in place (--jobs 1)',
+          ),
+        );
+        expect(statuses('lib/a.dart').toSet(), {
+          'Killed',
+          'Survived',
+          'CompileError',
+        });
+      },
+      testOn: '!windows',
+      // Every directory can be read by root.
+      skip: _isRoot ? 'run as root' : false,
+    );
 
     test('a dependency at a path relative to the package', () async {
       package.write(

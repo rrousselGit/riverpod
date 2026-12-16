@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
@@ -137,11 +138,18 @@ String copyPackageConfig({
     if (uri.hasScheme && !uri.isScheme('file')) {
       continue;
     }
-    final location = p.normalize(
+    final written = p.normalize(
       uri.hasScheme
           ? uri.toFilePath()
           : p.join(configDirectory, p.fromUri(Uri(path: uri.path))),
     );
+    // A package named through a link to a package that is moved (`/alias`
+    // to the package that is mutated) is moved too.
+    bool moved(String location) => movedTo.keys.any(
+      (from) => location == from || p.isWithin(from, location),
+    );
+    final resolved = _resolved(written);
+    final location = !moved(written) && moved(resolved) ? resolved : written;
     final inside = [root, ?resolvedRoot].firstWhere(
       (root) => location == root || p.isWithin(root, location),
       orElse: () => '',
@@ -174,6 +182,15 @@ String copyPackageConfig({
         : '../${p.toUri(relative)}';
   }
   return const JsonEncoder.withIndent('  ').convert(decoded);
+}
+
+/// [path] without symbolic links, or [path] when it is not there.
+String _resolved(String path) {
+  try {
+    return Directory(path).resolveSymbolicLinksSync();
+  } on FileSystemException {
+    return path;
+  }
 }
 
 /// Why the package in [root] (absolute) cannot be run from a copy of its

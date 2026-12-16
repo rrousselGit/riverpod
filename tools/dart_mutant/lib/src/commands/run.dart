@@ -58,6 +58,11 @@ String? _testsCopyObstacle(
   if (isWorkspaceRoot(pubspec)) {
     return 'the package with the tests is the root of a pub workspace';
   }
+  // Its copies would share the directory that the link leads to, and their
+  // configurations would be written there.
+  if (Link(p.join(testRoot, '.dart_tool')).existsSync()) {
+    return 'the .dart_tool of the package with the tests is a link';
+  }
   final config = configDirectory == null
       ? null
       : File(p.join(configDirectory, 'package_config.json'));
@@ -115,7 +120,15 @@ String? _linkIntoPackage(String root, String testRoot) {
   final package = Directory(root).resolveSymbolicLinksSync();
   final pending = [Directory(testRoot)];
   while (pending.isNotEmpty) {
-    for (final entity in pending.removeLast().listSync(followLinks: false)) {
+    final directory = pending.removeLast();
+    final List<FileSystemEntity> entities;
+    try {
+      entities = directory.listSync(followLinks: false);
+    } on FileSystemException {
+      return '${p.relative(directory.path, from: testRoot)} in the package '
+          'with the tests cannot be read';
+    }
+    for (final entity in entities) {
       final name = p.basename(entity.path);
       if (entity is Link) {
         final String target;
