@@ -2,7 +2,8 @@
 # Proposes the change that a run left in baselines/mutation.yaml (see
 # scripts/mutation.sh --update-baseline) in a pull request: the file is
 # committed on the branch mutation/baseline, which is pushed over what it
-# held, and a pull request is opened from it unless one is already open.
+# held, and a pull request is opened from it unless one is already open,
+# whose description is then set to the new change.
 # The script then fails, so that the run that found the change is red too.
 # Nothing is done when the file did not change.
 #
@@ -33,15 +34,21 @@ git commit --quiet -m "Update the baseline of the surviving mutants" -- "$file" 
   die "cannot commit $file"
 git push --force origin "$branch" || die "cannot push $branch"
 
+# Describes the change now on the branch, not the one it was opened with.
+body="The daily mutation run found other survivors than $file lists:
+this sets the entries of the files that changed to what it found.
+
+$(git diff --stat HEAD^ HEAD -- "$file")"
+
 open="$(gh pr list --head "$branch" --base "$base" --state open \
   --json url --jq '.[0].url')" || die "cannot list the pull requests"
 if [ -z "$open" ]; then
   open="$(gh pr create --base "$base" --head "$branch" \
     --title "Update the baseline of the surviving mutants" \
-    --body "The daily mutation run found other survivors than $file lists:
-this sets the entries of the files that changed to what it found.
-
-$(git diff --stat HEAD^ HEAD -- "$file")")" ||
+    --body "$body")" ||
     die "cannot open the pull request"
+else
+  gh pr edit "$open" --body "$body" >/dev/null ||
+    die "cannot update the description of $open"
 fi
 die "the surviving mutants differ from $file: see $open"
