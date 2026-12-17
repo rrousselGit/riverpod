@@ -164,6 +164,55 @@ void main() {
       await container.pump();
       expect(disposeCount, 1);
     });
+    test('notifies on the first source change without a read', () async {
+      final container = ProviderContainer.test();
+      final dep = NotifierProvider(() => SettableNotifier((ref) => 1));
+      final provider = FutureProvider((ref) async => ref.watch(dep));
+      container.listen(provider, (previous, next) {});
+      await container.read(provider.future);
+
+      final calls = <Future<int>>[];
+      container.listen(
+        provider.selectAsync((value) => value * 2),
+        (previous, next) => calls.add(next),
+        weak: true,
+      );
+      await container.pump();
+      expect(calls, isEmpty);
+
+      container.read(dep.notifier).state = 2;
+      await container.read(provider.future);
+
+      expect(calls, hasLength(1));
+      expect(await calls.single, 4);
+    });
+
+    test('notifies on the first source error without a read', () async {
+      final container = ProviderContainer.test();
+      final dep = NotifierProvider(() => SettableNotifier((ref) => 1));
+      final provider = FutureProvider<int>((ref) async {
+        final value = ref.watch(dep);
+        if (value == 2) throw StateError('failed');
+        return value;
+      }, retry: (_, _) => null);
+      container.listen(provider, (previous, next) {});
+      await container.read(provider.future);
+
+      final calls = <Future<int>>[];
+      container.listen(
+        provider.selectAsync((value) => value * 2),
+        (previous, next) => calls.add(next..ignore()),
+        weak: true,
+      );
+      await container.pump();
+      expect(calls, isEmpty);
+
+      container.read(dep.notifier).state = 2;
+      await container.read(provider.future).catchError((Object _) => 0);
+
+      expect(calls, hasLength(1));
+      await expectLater(calls.single, throwsProviderException(isStateError));
+    });
   });
 
   group('handles listen(weak: false)', () {

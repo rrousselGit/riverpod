@@ -46,11 +46,15 @@ final class _AsyncSelector<InputT, OutputT>
     Completer<OutputT>? selectedCompleter;
     Future<OutputT>? selectedFuture;
 
-    void emitData(OutputT data) {
+    void emitData(OutputT data, {required bool notifyFirst}) {
       final previousFuture = selectedFuture;
       if (selectedCompleter != null) {
+        final future = selectedFuture!;
         selectedCompleter!.complete(data);
         selectedCompleter = null;
+        if (notifyFirst && !providerSub.closed) {
+          providerSub._notifyData(null, future);
+        }
       } else {
         if (providerSub.closed) return;
 
@@ -59,12 +63,16 @@ final class _AsyncSelector<InputT, OutputT>
       }
     }
 
-    void emitError(Object err, StackTrace stack) {
+    void emitError(Object err, StackTrace stack, {required bool notifyFirst}) {
       final error = ProviderException(err, stack);
       final previousFuture = selectedFuture;
       if (selectedCompleter != null) {
+        final future = selectedFuture!;
         selectedCompleter!.completeError(error, stack);
         selectedCompleter = null;
+        if (notifyFirst && !providerSub.closed) {
+          providerSub._notifyData(null, future);
+        }
       } else {
         if (providerSub.closed) return;
 
@@ -74,7 +82,7 @@ final class _AsyncSelector<InputT, OutputT>
     }
 
     Future<InputT> listenedFuture;
-    void playValue(Future<InputT> newFuture) {
+    void playValue(Future<InputT> newFuture, {bool notifyFirst = false}) {
       void onLoading() {
         if (selectedFuture == null) {
           // The first time a future is emitted
@@ -99,10 +107,14 @@ final class _AsyncSelector<InputT, OutputT>
           switch (newSelectedValue) {
             case $ResultData():
               if (newSelectedValue != lastSelectedValue) {
-                emitData(newSelectedValue.value);
+                emitData(newSelectedValue.value, notifyFirst: notifyFirst);
               }
             case $ResultError():
-              emitError(newSelectedValue.error, newSelectedValue.stackTrace);
+              emitError(
+                newSelectedValue.error,
+                newSelectedValue.stackTrace,
+                notifyFirst: notifyFirst,
+              );
           }
 
           lastSelectedValue = newSelectedValue;
@@ -110,7 +122,7 @@ final class _AsyncSelector<InputT, OutputT>
         onError: (Object err, StackTrace stack) {
           // A new future has been emitted since, ignore
           if (listenedFuture != newFuture) return;
-          emitError(err, stack);
+          emitError(err, stack, notifyFirst: notifyFirst);
 
           // Error in the provider, it should've already been propagated
           // so no need to pollute the stack
@@ -121,7 +133,7 @@ final class _AsyncSelector<InputT, OutputT>
 
     final sub = future._addListener(
       node,
-      (prev, input) => playValue(input),
+      (prev, input) => playValue(input, notifyFirst: true),
       weak: weak,
       onDependencyMayHaveChanged: onDependencyMayHaveChanged,
       onError: onError,
@@ -133,13 +145,11 @@ final class _AsyncSelector<InputT, OutputT>
     if (initial != null) {
       playValue(switch (initial) {
         $ResultData<Future<InputT>>() && final d => d.value,
-        // coverage:ignore-start
-        // futureNotifier only holds data results, so this is not expected to run.
+
         $ResultError<Future<InputT>>() && final d => Future.error(
           d.error,
           d.stackTrace,
         )..ignore(),
-        // coverage:ignore-end
       });
     }
 
