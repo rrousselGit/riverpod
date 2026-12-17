@@ -102,7 +102,7 @@ The keys are `version` and `targets`, and in a target `file`, `tests` and `name`
 | `--one-by-one`    | One start of the test runner per mutant. Without it the tests of a file are compiled once with its mutants built in, and each mutant is run by a process of its own, see [The tests of a file compiled once, and a process per mutant](#the-tests-of-a-file-compiled-once-and-a-process-per-mutant) |
 | `--no-schemata`   | The same as `--one-by-one`: its name in 0.1                                                          |
 | `--schemata`      | Withdrawn in 0.1.1, and refused (exit code 2), see [`--schemata` was withdrawn](#--schemata-was-withdrawn) |
-| `--shard <i>/<n>` | Run part `i` of `n` of the mutants of each file, see [A run in several parts](#a-run-in-several-parts---shard-and-merge). The report is then a part, not a result |
+| `--shard <i>/<n>` | Run part `i` of `n` of the mutants: whole files, and a share of the mutants of each file that has more than a part, see [A run in several parts](#a-run-in-several-parts---shard-and-merge). The report is then a part, not a result |
 | `-h`, `--help`    | Show the help                                                                                        |
 | `-v`, `--version` | Show the version                                                                                     |
 | `-- <command>`    | The command that runs test files                                                                     |
@@ -476,7 +476,7 @@ That the statuses are those of a start per mutant is required by a test of this 
 
 ## A run in several parts (`--shard` and `merge`)
 
-One file with many mutants, or with slow tests, takes as long as it takes: `--jobs` is limited by the processors of one machine. `--shard <i>/<n>` divides the mutants of **each file** into `n` parts and runs part `i`, so that `n` machines (the jobs of a CI workflow) can each take one, and `dart_mutant merge` puts their reports together into the report of the whole run.
+One file with many mutants, or with slow tests, takes as long as it takes: `--jobs` is limited by the processors of one machine. `--shard <i>/<n>` divides the mutants of the run into `n` parts and runs part `i`, so that `n` machines (the jobs of a CI workflow) can each take one, and `dart_mutant merge` puts their reports together into the report of the whole run.
 
 ```
 $ dart_mutant run lib/discount.dart --shard 1/2 --report reports/parts/1.json
@@ -503,14 +503,14 @@ dart_mutant merge: FAILED (2 part(s) merged: 22 mutants / killed 16 / survived 2
 
 (That is [`example/`](example/) again.)
 
-**Which mutant is in which part.** The mutant with the number `k` of a file (the `k` of its id `lib/a.dart#k`, from 0) belongs to part `k mod n`, plus one: with `--shard 1/4` the mutants 0, 4, 8, …. The numbers are the same in every run of the same source, whatever `--jobs`, the order of the files and the results of the last run are, so every mutant belongs to exactly one part. The syntax mutants come first and the typed ones after them, both in the order of the source, so each part gets its share of every region of the file and of both kinds. A mutant that does not compile is reported by the part it belongs to, like any other; it costs that part no test run.
+**Which mutant is in which part.** A file is given **whole** to one part, unless it has more mutants than a part is to have (the mutants of the run divided by `n`). The files are weighed by their syntax mutants (made from the source alone) and given out the largest first, each to the part that has the fewest so far. The mutants of a file that has more are **dealt out** instead: the mutant with the number `k` of the file (the `k` of its id `lib/a.dart#k`, from 0) belongs to part `k mod n`, plus one: with `--shard 1/4` the mutants 0, 4, 8, …. The weights and the numbers are the same in every run of the same files and sources, whatever `--jobs` and the results of the last run are, so every mutant belongs to exactly one part. A part names the files it gives whole, and to which part, in its report (`config.shard.whole`), and `merge` reads that. A mutant that does not compile is reported by the part it belongs to, like any other; it costs that part no test run.
 
-Every part makes and checks **all** mutants of a file (it has to, to number them), and a part that has a mutant to run first runs the tests without a mutant. That is what a part costs before its first mutant: the same as a whole run. What is divided is the test runs on the mutants. The first line of a file counts the part's own mutants (`9 of 22 mutant(s) … (2 do not compile)`: nine to run, two that do not compile, of 22 in the file).
+Every part makes and checks **all** mutants of a file (it has to, to number them), and a part that has a mutant of a file to run first runs the tests without a mutant. That is what a file costs a part before its first mutant, and why a file is not divided when it does not have to be: a file a part has whole costs no other part a test run. What is divided is the test runs on the mutants. The first line of a file counts the part's own mutants (`9 of 22 mutant(s) … (2 do not compile)`: nine to run, two that do not compile, of 22 in the file).
 
 **The report of a part is not a result.** It is a valid report in the same schema, and it lists every mutant of the file, but the mutants of the other parts have the status `Pending`, and `config.shard` says which part it is:
 
 ```json
-"config": {"mutatorsVersion": 2, "shard": {"index": 2, "count": 2, "notTested": []}}
+"config": {"mutatorsVersion": 2, "shard": {"index": 2, "count": 2, "notTested": [], "whole": {}}}
 ```
 
 A tool that judges a report must not pass a `Pending` mutant ([`test_gates`](https://pub.dev/packages/test_gates) fails it: a mutant that was not evaluated proves nothing). The last line of a run with `--shard` says `shard 2/2:` and how many of the mutants were its own. The exit code of a part is about its own mutants only.

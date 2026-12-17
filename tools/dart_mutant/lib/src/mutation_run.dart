@@ -177,17 +177,18 @@ class FileRun {
 ///
 /// With [shard] the report is a part of a run (see [reportConfig]), and
 /// [notTested] are the files of the run that are not in it because they
-/// could not be mutation tested.
+/// could not be mutation tested, and [whole] those given whole to one part.
 JsonObject buildReport(
   Map<String, FileRun> files, {
   JsonObject others = const {},
   Shard? shard,
   List<String> notTested = const [],
+  Map<String, int> whole = const {},
 }) => {
   'schemaVersion': '2',
   'thresholds': {'high': 100, 'low': 100},
   'framework': {'name': 'dart_mutant', 'version': packageVersion},
-  'config': reportConfig(shard: shard, notTested: notTested),
+  'config': reportConfig(shard: shard, notTested: notTested, whole: whole),
   'files': {
     ...others,
     for (final MapEntry(key: path, value: run) in files.entries)

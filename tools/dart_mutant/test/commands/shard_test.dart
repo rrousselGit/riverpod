@@ -106,7 +106,15 @@ void main() {
   }
 
   group('the parts of a run', () {
-    for (final (count, jobs) in [(2, 1), (4, 1), (3, 2), (9, 1)]) {
+    // lib/b.dart is given whole to the first part, unless its 2 mutants are
+    // more than a part's share (with 9 parts). Those of lib/a.dart always
+    // are, and are dealt out.
+    for (final (count, jobs, given) in [
+      (2, 1, {'lib/b.dart': 1}),
+      (4, 1, {'lib/b.dart': 1}),
+      (3, 2, {'lib/b.dart': 1}),
+      (9, 1, <String, int>{}),
+    ]) {
       test('$count part(s) with --jobs $jobs, put together, are the report '
           'of the run without --shard', () async {
         expect(await mutate(['--report', at('whole.json')]), 1);
@@ -128,6 +136,7 @@ void main() {
               'index': index + 1,
               'count': count,
               'notTested': <String>[],
+              'whole': given,
             },
           });
           // The mutants are those of the whole run, each with its number;
@@ -239,6 +248,8 @@ void main() {
         'index': 1,
         'count': 1,
         'notTested': <String>[],
+        // One part has every file whole.
+        'whole': {'lib/a.dart': 1, 'lib/b.dart': 1},
       });
       expect(await merge([at('part.json'), '--report', at('merged.json')]), 1);
       expect(timeless(read('merged.json')), timeless(read('whole.json')));
@@ -344,8 +355,9 @@ void main() {
             '--report',
             at('p$index.json'),
           ], force: false),
-          // Both survivors are mutants of the second part.
-          index - 1,
+          // A survivor in each: that of lib/b.dart, which the first part
+          // has whole, and that of lib/a.dart, a mutant of the second.
+          1,
         );
       }
       expect(package.runs, hasLength(runsOfWhole));
@@ -363,12 +375,13 @@ void main() {
       final runsOfFirst = package.runs.length;
       expect(runsOfFirst, lessThan(runsOfWhole));
       await mutate(['--shard', '2/2', '--report', at('p2.json')], force: false);
-      // The run without a mutant is done once per file and run; the
-      // mutants are each run once.
-      expect(package.runs, hasLength(runsOfWhole + 2));
+      // The run without a mutant is done once per file and run that has
+      // mutants of it (lib/b.dart only by the first part); the mutants are
+      // each run once.
+      expect(package.runs, hasLength(runsOfWhole + 1));
       package.out.clear();
       expect(await mutate(['--report', at('again.json')], force: false), 1);
-      expect(package.runs, hasLength(runsOfWhole + 2));
+      expect(package.runs, hasLength(runsOfWhole + 1));
       expect(timeless(read('again.json')), whole);
       expect(package.out, contains(contains('(10 from the last run, ')));
     });

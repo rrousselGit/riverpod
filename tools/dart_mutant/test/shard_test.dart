@@ -36,6 +36,91 @@ void main() {
     });
   });
 
+  group('ShardPlan', () {
+    /// The part of each file of [weights], or `dealt` when its mutants are
+    /// dealt out, for [count] parts.
+    Map<String, Object> partsOf(int count, Map<String, int> weights) {
+      final plan = ShardPlan(Shard(1, count), weights);
+      return {
+        for (final path in weights.keys) path: plan.whole[path] ?? 'dealt',
+      };
+    }
+
+    test('a file with more mutants than a part has is dealt out, the '
+        'others are given whole, the largest first to the part that has '
+        'the fewest', () {
+      // 40 in all, 10 a part: a is dealt out (2.75 to each part), then b
+      // goes to the first part, c to the second, e to the third, d to the
+      // fourth, and f to the fourth again, which has the fewest then.
+      final weights = {
+        'lib/a.dart': 11,
+        'lib/b.dart': 7,
+        'lib/c.dart': 7,
+        'lib/d.dart': 5,
+        'lib/e.dart': 6,
+        'lib/f.dart': 4,
+      };
+      expect(partsOf(4, weights), {
+        'lib/a.dart': 'dealt',
+        'lib/b.dart': 1,
+        'lib/c.dart': 2,
+        'lib/d.dart': 4,
+        'lib/e.dart': 3,
+        'lib/f.dart': 4,
+      });
+      // The same in every part.
+      expect({
+        for (var index = 1; index <= 4; index++)
+          jsonEncode(ShardPlan(Shard(index, 4), weights).whole),
+      }, hasLength(1));
+    });
+
+    test('a file that a part has whole is all in that part, a file that '
+        'is dealt out in turn, and every mutant is in exactly one', () {
+      final weights = {'lib/a.dart': 9, 'lib/b.dart': 1, 'lib/c.dart': 2};
+      for (final count in [1, 2, 3, 5]) {
+        for (final path in weights.keys) {
+          for (var mutant = 0; mutant < 12; mutant++) {
+            final owners = [
+              for (var index = 1; index <= count; index++)
+                if (ShardPlan(Shard(index, count), weights).has(path, mutant))
+                  index,
+            ];
+            expect(owners, hasLength(1), reason: '$path#$mutant of $count');
+          }
+        }
+      }
+      final plan = ShardPlan(const Shard(2, 3), weights);
+      expect(plan.whole, {'lib/c.dart': 1, 'lib/b.dart': 2});
+      expect(
+        [for (var m = 0; m < 6; m++) plan.has('lib/a.dart', m)],
+        [false, true, false, false, true, false],
+      );
+      expect(plan.has('lib/b.dart', 0), isTrue);
+      expect(plan.has('lib/c.dart', 1), isFalse);
+      // A file the plan does not know is dealt out.
+      expect(plan.has('lib/x.dart', 1), isTrue);
+    });
+
+    test('one part has every file whole', () {
+      expect(
+        ShardPlan(const Shard(1, 1), {'lib/a.dart': 3, 'lib/b.dart': 0}).whole,
+        {'lib/a.dart': 1, 'lib/b.dart': 1},
+      );
+    });
+
+    test('ties: the file that comes first in the run first', () {
+      expect(
+        ShardPlan(const Shard(1, 2), {
+          'lib/b.dart': 1,
+          'lib/a.dart': 1,
+          'lib/c.dart': 1,
+        }).whole,
+        {'lib/b.dart': 1, 'lib/a.dart': 2, 'lib/c.dart': 1},
+      );
+    });
+  });
+
   group('parseShard', () {
     test('an index from 1 to the count', () {
       for (final (value, index, count) in [
@@ -85,7 +170,12 @@ void main() {
     test('a part: which one, and the files that could not be tested', () {
       expect(reportConfig(shard: const Shard(2, 4)), {
         'mutatorsVersion': 3,
-        'shard': {'index': 2, 'count': 4, 'notTested': <String>[]},
+        'shard': {
+          'index': 2,
+          'count': 4,
+          'notTested': <String>[],
+          'whole': <String, int>{},
+        },
       });
       expect(
         reportConfig(
@@ -96,6 +186,7 @@ void main() {
           'index': 1,
           'count': 2,
           'notTested': ['lib/a.dart'],
+          'whole': <String, int>{},
         },
       );
     });
@@ -120,13 +211,32 @@ void main() {
           }),
         ),
       )!;
-      expect((part.shard.index, part.shard.count), (3, 4));
+      expect((part.plan.shard.index, part.plan.shard.count), (3, 4));
       expect(part.notTested, ['lib/a.dart']);
       final last = partOf(
         reportWith({'index': 1, 'count': 1, 'notTested': <String>[]}),
       )!;
-      expect((last.shard.index, last.shard.count), (1, 1));
+      expect((last.plan.shard.index, last.plan.shard.count), (1, 1));
       expect(last.notTested, isEmpty);
+      // Without the files given whole, as before there were any: the
+      // mutants of every file are dealt out.
+      expect(last.plan.whole, isEmpty);
+    });
+
+    test('the files given whole to one part', () {
+      final part = partOf(
+        jsonDecode(
+          jsonEncode({
+            'config': reportConfig(
+              shard: const Shard(2, 3),
+              whole: {'lib/b.dart': 3, 'lib/a.dart': 1},
+            ),
+          }),
+        ),
+      )!;
+      expect(part.plan.whole, {'lib/b.dart': 3, 'lib/a.dart': 1});
+      expect(part.plan.has('lib/a.dart', 1), isFalse);
+      expect(part.plan.has('lib/c.dart', 1), isTrue);
     });
 
     test('a report of a whole run is no part', () {
@@ -156,6 +266,25 @@ void main() {
         {'index': 5, 'count': 4, 'notTested': <String>[]},
         {'count': 4, 'notTested': <String>[]},
         {'index': 2, 'notTested': <String>[]},
+        {'index': 2, 'count': 4, 'notTested': <String>[], 'whole': 1},
+        {
+          'index': 2,
+          'count': 4,
+          'notTested': <String>[],
+          'whole': {'lib/a.dart': '1'},
+        },
+        {
+          'index': 2,
+          'count': 4,
+          'notTested': <String>[],
+          'whole': {'lib/a.dart': 5},
+        },
+        {
+          'index': 2,
+          'count': 4,
+          'notTested': <String>[],
+          'whole': {'lib/a.dart': 0},
+        },
       ]) {
         expect(partOf(reportWith(shard)), isNull, reason: '$shard');
       }
