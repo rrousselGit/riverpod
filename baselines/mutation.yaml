@@ -7010,12 +7010,6 @@ baseline:
       - ref.onDispose(sub.cancel);
       + ;
     - |-
-      - await riverpodEval.waitUntil(
-      -   'RiverpodDevtool.instance._pendingFrame == null',
-      -   isAlive: isAlive,
-      - );
-      + ;
-    - |-
       - 'RiverpodDevtool.instance._pendingFrame == null',
       + '',
     - |-
@@ -10658,6 +10652,9 @@ baseline:
       - 'search': Schema.string(
       + '': Schema.string(
     - |-
+      - 'Only lists providers whose name or argument fuzzy-match.',
+      + '',
+    - |-
       - 'frame': _frameSchema,
       + '': _frameSchema,
     - |-
@@ -10670,9 +10667,6 @@ baseline:
     - |-
       - 'id': _idSchema,
       + '': _idSchema,
-    - |-
-      - 'target': Schema.string(
-      + '': Schema.string(
     - |-
       - description: 'What to read. Defaults to "state".',
       + description: '',
@@ -10854,9 +10848,6 @@ baseline:
     - |-
       - if (variable is! AsyncValueVariable && variable is! UnknownObjectVariable)
       + if (variable is! AsyncValueVariable || variable is! UnknownObjectVariable)
-    - |-
-      - depth: depth - 1,
-      + depth: depth + 1,
     - |-
       - depth: depth - 1,
       + depth: depth - 2,
