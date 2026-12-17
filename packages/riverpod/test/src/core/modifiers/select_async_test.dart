@@ -110,10 +110,11 @@ void main() {
 
     test('read resolves errors thrown while creating the provider', () async {
       final container = ProviderContainer.test();
-      final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
-        () => throw StateError('failed'),
-        retry: (_, _) => null,
-      );
+      var createCount = 0;
+      final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(() {
+        createCount++;
+        throw StateError('failed');
+      }, retry: (_, _) => null);
 
       final sub = container.listen(
         provider.selectAsync((value) => value),
@@ -121,7 +122,11 @@ void main() {
         weak: true,
       );
 
+      await container.pump();
+      expect(createCount, 0);
+
       await expectLater(sub.read(), throwsProviderException(isStateError));
+      expect(createCount, 1);
     });
 
     test('read resolves selector errors for initialized providers', () async {

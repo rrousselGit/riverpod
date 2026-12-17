@@ -127,13 +127,19 @@ final class _AsyncSelector<InputT, OutputT>
       onError: onError,
     );
 
-    if (!weak) {
-      playValue(switch (sub.readSafe()) {
+    // Reading a weak subscription would initialize the provider, so only
+    // strong listeners read the initial future here.
+    final initial = weak ? null : sub.readSafe();
+    if (initial != null) {
+      playValue(switch (initial) {
         $ResultData<Future<InputT>>() && final d => d.value,
+        // coverage:ignore-start
+        // futureNotifier only holds data results, so this is not expected to run.
         $ResultError<Future<InputT>>() && final d => Future.error(
           d.error,
           d.stackTrace,
         )..ignore(),
+        // coverage:ignore-end
       });
     }
 
