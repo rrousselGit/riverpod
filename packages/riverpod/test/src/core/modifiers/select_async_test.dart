@@ -171,13 +171,18 @@ void main() {
       container.listen(provider, (previous, next) {});
       await container.read(provider.future);
 
+      var selectCount = 0;
       final calls = <Future<int>>[];
       container.listen(
-        provider.selectAsync((value) => value * 2),
+        provider.selectAsync((value) {
+          selectCount++;
+          return value * 2;
+        }),
         (previous, next) => calls.add(next),
         weak: true,
       );
       await container.pump();
+      expect(selectCount, 0);
       expect(calls, isEmpty);
 
       container.read(dep.notifier).state = 2;
@@ -198,13 +203,18 @@ void main() {
       container.listen(provider, (previous, next) {});
       await container.read(provider.future);
 
+      var selectCount = 0;
       final calls = <Future<int>>[];
       container.listen(
-        provider.selectAsync((value) => value * 2),
+        provider.selectAsync((value) {
+          selectCount++;
+          return value * 2;
+        }),
         (previous, next) => calls.add(next..ignore()),
         weak: true,
       );
       await container.pump();
+      expect(selectCount, 0);
       expect(calls, isEmpty);
 
       container.read(dep.notifier).state = 2;
@@ -216,33 +226,6 @@ void main() {
   });
 
   group('handles listen(weak: false)', () {
-    test(
-      'selects the initial value for strong listeners without notifying',
-      () async {
-        final container = ProviderContainer.test();
-        var buildCount = 0;
-        var selectCount = 0;
-        final provider = FutureProvider<int>((ref) {
-          buildCount++;
-          return 21;
-        });
-        final calls = <Future<int>>[];
-
-        container.listen(
-          provider.selectAsync((value) {
-            selectCount++;
-            return value * 2;
-          }),
-          (previous, next) => calls.add(next),
-        );
-
-        expect(buildCount, 1);
-        await container.pump();
-        expect(selectCount, 1);
-        expect(calls, isEmpty);
-      },
-    );
-
     test('notifies listeners when the selected value changes', () async {
       final container = ProviderContainer.test();
       final dep = NotifierProvider(() => SettableNotifier((ref) => 0));
@@ -409,12 +392,19 @@ void main() {
         });
 
         var listenerCalls = 0;
+        var selectCount = 0;
         final sourceSub = container.listen(source, (previous, next) {});
         final selectedSub = container.listen(
-          source.selectAsync((value) => value),
+          source.selectAsync((value) {
+            selectCount++;
+            return value;
+          }),
           (previous, next) => listenerCalls++,
         );
 
+        await container.read(source.future);
+        await container.pump();
+        expect(selectCount, 1);
         expect(await selectedSub.read(), 1);
 
         isRefreshing = true;
@@ -436,6 +426,7 @@ void main() {
 
       final refresh = Completer<int>();
       var isRefreshing = false;
+      var selectCount = 0;
       final source = FutureProvider.autoDispose<int>((ref) {
         return isRefreshing ? refresh.future : 1;
       });
@@ -443,13 +434,15 @@ void main() {
       final sourceSub = container.listen(source, (previous, next) {});
       final selectedSub = container.listen(
         source.selectAsync((value) {
+          selectCount++;
           if (value == 2) throw StateError('selector failed');
           return value;
         }),
         (previous, next) {},
+        weak: true,
       );
 
-      expect(await selectedSub.read(), 1);
+      expect(selectCount, 0);
 
       isRefreshing = true;
       container.invalidate(source);

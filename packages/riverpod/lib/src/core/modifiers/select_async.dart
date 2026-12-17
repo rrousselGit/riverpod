@@ -70,7 +70,9 @@ final class _AsyncSelector<InputT, OutputT>
         final future = selectedFuture!;
         selectedCompleter!.completeError(error, stack);
         selectedCompleter = null;
-        if (notifyFirst && !providerSub.closed) {
+        if (providerSub.closed) {
+          future.ignore();
+        } else if (notifyFirst) {
           providerSub._notifyData(null, future);
         }
       } else {
@@ -133,7 +135,7 @@ final class _AsyncSelector<InputT, OutputT>
 
     final sub = future._addListener(
       node,
-      (prev, input) => playValue(input, notifyFirst: true),
+      (prev, input) => playValue(input, notifyFirst: weak),
       weak: weak,
       onDependencyMayHaveChanged: onDependencyMayHaveChanged,
       onError: onError,
