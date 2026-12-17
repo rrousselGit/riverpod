@@ -108,6 +108,22 @@ void main() {
       await expectation;
     });
 
+    test('read resolves errors thrown while creating the provider', () async {
+      final container = ProviderContainer.test();
+      final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
+        () => throw StateError('failed'),
+        retry: (_, _) => null,
+      );
+
+      final sub = container.listen(
+        provider.selectAsync((value) => value),
+        (previous, next) {},
+        weak: true,
+      );
+
+      await expectLater(sub.read(), throwsProviderException(isStateError));
+    });
+
     test('read resolves selector errors for initialized providers', () async {
       final container = ProviderContainer.test();
       final provider = FutureProvider<int>((ref) => 21);
@@ -164,6 +180,23 @@ void main() {
 
       expect(calls, hasLength(1));
       expect(await calls.single, 2);
+    });
+
+    test('reads errors thrown while creating the provider', () async {
+      final container = ProviderContainer.test();
+      final provider = AsyncNotifierProvider<AsyncNotifier<int>, int>(
+        () => throw StateError('failed'),
+        retry: (_, _) => null,
+      );
+      final calls = <Future<int>>[];
+
+      final sub = container.listen(
+        provider.selectAsync((value) => value),
+        (previous, next) => calls.add(next..ignore()),
+      );
+
+      await expectLater(sub.read(), throwsProviderException(isStateError));
+      expect(calls, isEmpty);
     });
 
     test('notifies listeners when the provider starts failing', () async {
