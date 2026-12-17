@@ -216,6 +216,33 @@ void main() {
   });
 
   group('handles listen(weak: false)', () {
+    test(
+      'selects the initial value for strong listeners without notifying',
+      () async {
+        final container = ProviderContainer.test();
+        var buildCount = 0;
+        var selectCount = 0;
+        final provider = FutureProvider<int>((ref) {
+          buildCount++;
+          return 21;
+        });
+        final calls = <Future<int>>[];
+
+        container.listen(
+          provider.selectAsync((value) {
+            selectCount++;
+            return value * 2;
+          }),
+          (previous, next) => calls.add(next),
+        );
+
+        expect(buildCount, 1);
+        await container.pump();
+        expect(selectCount, 1);
+        expect(calls, isEmpty);
+      },
+    );
+
     test('notifies listeners when the selected value changes', () async {
       final container = ProviderContainer.test();
       final dep = NotifierProvider(() => SettableNotifier((ref) => 0));
