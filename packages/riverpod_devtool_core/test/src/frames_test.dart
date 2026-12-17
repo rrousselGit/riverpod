@@ -210,7 +210,9 @@ void main() {
       }
 
       final before = int.parse((await state())!);
-      await container.increment();
+      // The frame of the change is published once the providers that depend
+      // on the counter rebuilt, after the increment returned.
+      await container.increment(heldRebuild: true);
       await container.read(framesProvider.notifier).sync();
 
       expect(await state(), '${before + 1}');
