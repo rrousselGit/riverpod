@@ -188,6 +188,7 @@ void main() {
           'index': 2,
           'count': 2,
           'notTested': ['lib/b.dart'],
+          'whole': <String, int>{},
         },
       });
       expect(
