@@ -1,5 +1,8 @@
 ## Unreleased fix
 
+- Fix a stream that emits several errors in a row starting a retry for each of
+  them, which made the retry count skip values and rebuilt the provider once per
+  error. A new error now replaces the pending retry. (thanks to @turalbabayev)
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - `WidgetRef.watch` now rebuilds the widget when a watched provider emits an
   error after the initial build (such as from an automatic retry), like
