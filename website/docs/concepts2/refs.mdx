@@ -207,6 +207,34 @@ Consumer(
 Now, instead of updating every second, our UI will only update
 when the boolean value changes.  
 
+:::caution
+Call [Ref.watch] while a widget or provider is being built, not from event handlers.  
+It is fine to use [Ref.watch] after an `await` inside a provider, such as a [FutureProvider]:
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  Future<String> delayedTick(Ref ref) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    // Fine: we are still inside the provider, even after an await
+    final tick = ref.watch(tickProvider);
+    return 'Tick: $tick';
+  }
+  `}
+  raw={`
+  final delayedTickProvider = FutureProvider<String>((ref) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    // Fine: we are still inside the provider, even after an await
+    final tick = ref.watch(tickProvider);
+    return 'Tick: $tick';
+  });
+  `}
+/>
+
+What you should avoid is calling [Ref.watch] inside callbacks that run later on, such as
+[ElevatedButton.onPressed], a [Timer], or [State.initState]. Use [Ref.read] there instead.
+:::
+
 #### Ref.listen
 
 [Ref.listen] is a more manual way of listening to providers.
@@ -413,4 +441,8 @@ unregister();
 [onDispose]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onDispose.html
 [onCancel]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onCancel.html
 [select]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderListenableSelect/select.html
+[FutureProvider]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/FutureProvider-class.html
+[ElevatedButton.onPressed]: https://api.flutter.dev/flutter/material/ButtonStyleButton/onPressed.html
+[Timer]: https://api.flutter.dev/flutter/dart-async/Timer-class.html
+[State.initState]: https://api.flutter.dev/flutter/widgets/State/initState.html
 [ProviderSubscription]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderSubscription-class.html
