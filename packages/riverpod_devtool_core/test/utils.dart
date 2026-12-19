@@ -172,13 +172,19 @@ extension InspectApp on ProviderContainer {
   }
 
   /// Increments the counter of the application.
-  Future<void> increment() async {
+  ///
+  /// With [heldRebuild], the providers that depend on it rebuild some time
+  /// later, as Flutter rebuilds them at its next frame: the frame of the
+  /// change is published then.
+  Future<void> increment({bool heldRebuild = false}) async {
     final counter = await element('counterProvider');
     final eval = await read(evalProvider.future);
     final isAlive = Disposable();
     final notifier = await counter.notifier!.state.readRef(eval, isAlive);
     final result = await eval.dartCore.eval(
-      r'($notifier as dynamic).increment()',
+      heldRebuild
+          ? r'($notifier as dynamic).incrementWithHeldRebuild()'
+          : r'($notifier as dynamic).increment()',
       isAlive: isAlive,
       scope: {r'$notifier': notifier.require.instance.id!},
     );

@@ -7010,15 +7010,6 @@ baseline:
       - ref.onDispose(sub.cancel);
       + ;
     - |-
-      - await riverpodEval.waitUntil(
-      -   'RiverpodDevtool.instance._pendingFrame == null',
-      -   isAlive: isAlive,
-      - );
-      + ;
-    - |-
-      - 'RiverpodDevtool.instance._pendingFrame == null',
-      + '',
-    - |-
       - int startIndex = 0,
       + int startIndex = 1,
     - |-
@@ -10859,13 +10850,7 @@ baseline:
       + if (variable is! AsyncValueVariable || variable is! UnknownObjectVariable)
     - |-
       - depth: depth - 1,
-      + depth: depth + 1,
-    - |-
-      - depth: depth - 1,
       + depth: depth - 2,
-    - |-
-      - depth: depth - 1,
-      + depth: depth - 0,
     - |-
       - final described = size > maxDescribedChildren ? maxDescribedChildren : size;
       + final described = size >= maxDescribedChildren ? maxDescribedChildren : size;

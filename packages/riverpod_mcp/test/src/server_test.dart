@@ -636,10 +636,19 @@ void main() {
     await agent.call('connect', {'uri': app.uri});
 
     await app.stop();
-    await pumpEventQueue();
+
+    // The server learns that the application stopped once its connection to
+    // the VM service closes, some time after the process ended. Until then,
+    // tools answer with what they had read.
+    Future<void> firstError() async {
+      while (true) {
+        await agent.call('list_providers');
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    }
 
     await expectLater(
-      agent.call('list_providers'),
+      firstError(),
       throwsToolError(startsWith('The application has stopped.')),
     );
     await expectLater(
