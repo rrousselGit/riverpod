@@ -7010,12 +7010,6 @@ baseline:
       - ref.onDispose(sub.cancel);
       + ;
     - |-
-      - await riverpodEval.waitUntil(
-      -   'RiverpodDevtool.instance._pendingFrame == null',
-      -   isAlive: isAlive,
-      - );
-      + ;
-    - |-
       - 'RiverpodDevtool.instance._pendingFrame == null',
       + '',
     - |-
@@ -10573,9 +10567,6 @@ baseline:
     - |-
       - container.listen(timeTravelProvider, (_, _) {});
       + ;
-    - |-
-      - if (isAlive.disposed) return Future.error(CancelledException());
-      + if (false) return Future.error(CancelledException());
     - |-
       - _reads.add(subscription);
       + ;
