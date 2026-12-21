@@ -317,7 +317,7 @@ What you should avoid is calling [Ref.watch] inside callbacks that run later on,
 -->
 应当避免在之后才执行的回调中调用 [Ref.watch]，例如
 [ElevatedButton.onPressed]、[Timer] 或 [State.initState]。这些场景请改用 [Ref.read]。
-::::
+:::
 
 <!---
 #### Ref.listen
