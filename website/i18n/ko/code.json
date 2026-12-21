@@ -504,48 +504,63 @@
     "message": "컴파일 타임에 오류를 잡고, 여러 상태를 매끄럽게 조합하고, 보일러플레이트 없이 테스트하세요."
   },
   "homepage.features_declarative_check": {
-    "message": "선언형 프로그래밍"
+    "message": "선언형 프로그래밍",
+    "description": "Declarative programming"
   },
   "homepage.features_network_check": {
-    "message": "네트워크 요청 기본 지원"
+    "message": "네트워크 요청 기본 지원",
+    "description": "Native network requests support"
   },
   "homepage.features_error_check": {
-    "message": "로딩/오류 자동 처리"
+    "message": "로딩/오류 자동 처리",
+    "description": "Automatic loading/error handling"
   },
   "homepage.features_compile_check": {
-    "message": "컴파일 안전성"
+    "message": "컴파일 안전성",
+    "description": "Compile safety"
   },
   "homepage.features_typed_query_check": {
-    "message": "타입 안전한 쿼리 매개변수"
+    "message": "타입 안전한 쿼리 매개변수",
+    "description": "Type-safe query parameters"
   },
   "homepage.features_test_check": {
-    "message": "테스트 친화적"
+    "message": "테스트 친화적",
+    "description": "Test ready"
   },
   "homepage.features_dart_check": {
-    "message": "순수 Dart 환경에서도 동작 (서버/CLI/...)"
+    "message": "순수 Dart 환경에서도 동작 (서버/CLI/...)",
+    "description": "Work in plain Dart (servers/CLI/...)"
   },
   "homepage.features_combine_check": {
-    "message": "쉽게 조합할 수 있는 상태"
+    "message": "쉽게 조합할 수 있는 상태",
+    "description": "Easily combinable states"
   },
   "homepage.features_refresh_check": {
-    "message": "당겨서 새로고침 기본 지원"
+    "message": "당겨서 새로고침 기본 지원",
+    "description": "Built-in support for pull-to-refresh"
   },
   "homepage.features_lint_check": {
-    "message": "커스텀 린트 규칙"
+    "message": "커스텀 린트 규칙",
+    "description": "Custom lint rules"
   },
   "homepage.features_refactor_check": {
-    "message": "내장 리팩터링"
+    "message": "내장 리팩터링",
+    "description": "Built-in refactorings"
   },
   "homepage.features_hot_reload_check": {
-    "message": "핫 리로드 지원"
+    "message": "핫 리로드 지원",
+    "description": "Hot-reload support"
   },
   "homepage.features_logger_check": {
-    "message": "로깅"
+    "message": "로깅",
+    "description": "Logging"
   },
   "homepage.features_socket_check": {
-    "message": "웹소켓 지원"
+    "message": "웹소켓 지원",
+    "description": "Websocket support"
   },
   "homepage.features_graph_check": {
-    "message": "문서 생성기"
+    "message": "문서 생성기",
+    "description": "Documentation generator"
   }
 }
