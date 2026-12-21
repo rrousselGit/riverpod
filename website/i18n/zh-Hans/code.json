@@ -497,6 +497,66 @@
   "homepage.features_subtitle": {
     "message": "构建健壮、可扩展、易维护的 Dart 与 Flutter 应用所需的一切。"
   },
+  "homepage.features_declarative_check": {
+    "message": "声明式编程",
+    "description": "Declarative programming"
+  },
+  "homepage.features_network_check": {
+    "message": "原生网络请求支持",
+    "description": "Native network requests support"
+  },
+  "homepage.features_error_check": {
+    "message": "自动处理加载/错误状态",
+    "description": "Automatic loading/error handling"
+  },
+  "homepage.features_compile_check": {
+    "message": "编译期安全",
+    "description": "Compile safety"
+  },
+  "homepage.features_typed_query_check": {
+    "message": "类型安全的查询参数",
+    "description": "Type-safe query parameters"
+  },
+  "homepage.features_test_check": {
+    "message": "开箱即用的测试支持",
+    "description": "Test ready"
+  },
+  "homepage.features_dart_check": {
+    "message": "纯 Dart 环境可用（服务端/CLI/...）",
+    "description": "Work in plain Dart (servers/CLI/...)"
+  },
+  "homepage.features_combine_check": {
+    "message": "状态易于组合",
+    "description": "Easily combinable states"
+  },
+  "homepage.features_refresh_check": {
+    "message": "内置下拉刷新支持",
+    "description": "Built-in support for pull-to-refresh"
+  },
+  "homepage.features_lint_check": {
+    "message": "自定义 lint 规则",
+    "description": "Custom lint rules"
+  },
+  "homepage.features_refactor_check": {
+    "message": "内置重构",
+    "description": "Built-in refactorings"
+  },
+  "homepage.features_hot_reload_check": {
+    "message": "支持热重载",
+    "description": "Hot-reload support"
+  },
+  "homepage.features_logger_check": {
+    "message": "日志记录",
+    "description": "Logging"
+  },
+  "homepage.features_socket_check": {
+    "message": "WebSocket 支持",
+    "description": "Websocket support"
+  },
+  "homepage.features_graph_check": {
+    "message": "文档生成器",
+    "description": "Documentation generator"
+  },
   "homepage.sponsors_title": {
     "message": "赞助者"
   },

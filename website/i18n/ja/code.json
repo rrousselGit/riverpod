@@ -266,49 +266,64 @@
     "message": "特徴"
   },
   "homepage.features_declarative_check":{
-    "message": "宣言型プログラミング"
+    "message": "宣言型プログラミング",
+    "description": "Declarative programming"
   },
   "homepage.features_compile_check":{
-    "message": "コンパイル時の安全性"
+    "message": "コンパイル時の安全性",
+    "description": "Compile safety"
   },
   "homepage.features_dart_check":{
-    "message": "バニラDartで動作 (サーバー/CLI/...)"
+    "message": "バニラDartで動作 (サーバー/CLI/...)",
+    "description": "Work in plain Dart (servers/CLI/...)"
   },
   "homepage.features_lint_check": {
-    "message": "カスタムlintルール"
+    "message": "カスタムlintルール",
+    "description": "Custom lint rules"
   },
   "homepage.features_logger_check": {
-    "message": "ロギング"
+    "message": "ロギング",
+    "description": "Logging"
   },
   "homepage.features_network_check": {
-    "message": "ネイティブネットワークリクエストに対応"
+    "message": "ネイティブネットワークリクエストに対応",
+    "description": "Native network requests support"
   },
   "homepage.features_typed_query_check": {
-    "message": "型安全なクエリパラメータ"
+    "message": "型安全なクエリパラメータ",
+    "description": "Type-safe query parameters"
   },
   "homepage.features_combine_check": {
-    "message": "組み合わせやすいステート"
+    "message": "組み合わせやすいステート",
+    "description": "Easily combinable states"
   },
   "homepage.features_refactor_check": {
-    "message": "リファクタリング標準搭載"
+    "message": "リファクタリング標準搭載",
+    "description": "Built-in refactorings"
   },
   "homepage.features_socket_check": {
-    "message": "WebSocketサポート"
+    "message": "WebSocketサポート",
+    "description": "Websocket support"
   },
   "homepage.features_error_check": {
-    "message": "ロード/エラーの自動ハンドリング"
+    "message": "ロード/エラーの自動ハンドリング",
+    "description": "Automatic loading/error handling"
   },
   "homepage.features_test_check": {
-    "message": "テスト対応可"
+    "message": "テスト対応可",
+    "description": "Test ready"
   },
   "homepage.features_refresh_check": {
-    "message": "引っ張って更新の動作に標準でサポート"
+    "message": "引っ張って更新の動作に標準でサポート",
+    "description": "Built-in support for pull-to-refresh"
   },
   "homepage.features_hot_reload_check": {
-    "message": "ホットリロードのサポート"
+    "message": "ホットリロードのサポート",
+    "description": "Hot-reload support"
   },
   "homepage.features_graph_check": {
-    "message": "ドキュメント生成"
+    "message": "ドキュメント生成",
+    "description": "Documentation generator"
   },
   "home.create_provider": {
     "message": "ネットワークリクエストの作成"
