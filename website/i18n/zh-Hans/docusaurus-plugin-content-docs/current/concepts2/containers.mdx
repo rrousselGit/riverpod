@@ -196,12 +196,12 @@ Riverpod 这样设计有几个原因，归根结底都出于同一个理念：�
   通常情况下，UI 只需调用提供者程序的通知者程序（Notifier）<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>上的某个方法。
 
 <!---
-1. Better testing.
+2. Better testing.
   By storing the state of providers inside a container, we do not have to worry about
   resetting the application state between tests. We can simply create a new container
   for each test, and a fresh state will be created for each provider:
 -->
-1. 更便于测试。
+2. 更便于测试。
   由于提供者程序的状态存储在容器中，你不必担心在测试之间重置应用状态。
   只需为每个测试创建一个新容器，每个提供者程序就都会获得全新的状态：
 
@@ -234,7 +234,7 @@ Riverpod 这样设计有几个原因，归根结底都出于同一个理念：�
   当然，使用 [ProviderScope] 和 widget 测试时也同样如此。
 
 <!---
-1. A centralized place for configuring your application.  
+3. A centralized place for configuring your application.  
   Through [ProviderContainer] and [ProviderScope], we can configure various app-wide
   aspects of Riverpod. For example:
     * We can define a custom [ProviderObserver] to listen to all state changes in the app.
@@ -244,7 +244,7 @@ Riverpod 这样设计有几个原因，归根结底都出于同一个理念：�
       or for development.
       See <Link documentID="concepts2/overrides"/>.
 -->
-1. 集中配置应用的地方。  
+3. 集中配置应用的地方。  
   通过 [ProviderContainer] 和 [ProviderScope]，可以配置 Riverpod 在整个应用范围内的各种行为。例如：
     * 可以定义自定义的 [ProviderObserver] 来监听应用中所有的状态变化。
       参见 <Link documentID="concepts2/observers"/>。
@@ -253,13 +253,13 @@ Riverpod 这样设计有几个原因，归根结底都出于同一个理念：�
       参见 <Link documentID="concepts2/overrides"/>。
 
 <!---
-1. Support for <Link documentID="concepts2/scoping"/>.
+4. Support for <Link documentID="concepts2/scoping"/>.
   By storing the state of a provider inside a container, we can have the same provider
   resolve to a different state depending on where in the widget tree it is used.
   This feature is quite advanced and generally discouraged, but useful for performance
   optimizations.
 -->
-1. 支持 <Link documentID="concepts2/scoping"/>。
+4. 支持 <Link documentID="concepts2/scoping"/>。
   由于提供者程序的状态存储在容器中，同一个提供者程序可以根据它在 widget 树中被使用的位置，
   解析为不同的状态。
   这一功能相当高级，通常不推荐使用，但对性能优化很有帮助。
