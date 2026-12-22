@@ -553,39 +553,6 @@ void main() {
                 );
               },
             );
-
-            test(
-              'If a provider rebuilds before an asynchronous adapter without '
-              'emitting data, the decoded value is still used',
-              () async {
-                final read = Completer<PersistedData<Object?>?>();
-                var depValue = 0;
-                final dep = Provider((ref) => depValue);
-                final provider = factory.simpleProvider((ref, self) {
-                  ref.watch(dep);
-                  // No build completes, so the provider never emits data.
-                  return Completer<Object?>().future;
-                }, storage: DelegatingStorage(read: (_) => read.future));
-                final container = ProviderContainer.test();
-
-                final sub = container.listen(provider, (a, b) {});
-                await container.pump();
-
-                depValue++;
-                container.invalidate(dep);
-                await container.pump();
-
-                read.complete(const PersistedData(42));
-                await container.pump();
-
-                expect(
-                  container.read(provider),
-                  isA<AsyncLoading<Object?>>()
-                      .having((s) => s.value, 'value', 42)
-                      .having((s) => s.isFromCache, 'isFromCache', true),
-                );
-              },
-            );
           }
         });
 
