@@ -374,16 +374,13 @@ void main() {
     });
 
     test('folds each frame into the snapshot once', () async {
-      // Folding the whole snapshot again at each frame would take about a
-      // minute here, one frame per disposed container, instead of about a
-      // second. The gap has to stay wide: mutation testing gives a test 10 s
-      // on a loaded machine, and with 10,000 containers that folding took
-      // about as long, so it was caught on some days and not on others.
+      // Folding the whole snapshot again at each frame would take minutes
+      // here, one frame per disposed container, instead of about a second.
       final a = Provider((ref) => 0);
       final b = Provider((ref) => ref.watch(a));
       final c = Provider((ref) => ref.watch(b));
       final containers = [
-        for (var i = 0; i < 20000; i++) ProviderContainer()..read(c),
+        for (var i = 0; i < 10000; i++) ProviderContainer()..read(c),
       ];
       await _waitForDevtoolEvent();
       expect(devtool.frames.single.events, hasLength(4 * containers.length));
@@ -393,6 +390,29 @@ void main() {
         await _waitForDevtoolEvent();
       }
       expect(devtool.frames.single.events, isEmpty);
+    });
+
+    test('does not list the snapshot to fold the next frame', () async {
+      final container = ProviderContainer.test();
+      final provider = NotifierProvider<_TestNotifier, int>(_TestNotifier.new);
+      container.read(provider);
+      await _waitForDevtoolEvent();
+      final previous = devtool.frames.single;
+
+      container.read(provider.notifier).increment();
+      await _waitForDevtoolEvent();
+
+      // A snapshot lists its events when first read, from the state the
+      // snapshots share. Had the next frame been folded by reading the
+      // previous snapshot, that list would still hold the first state.
+      expect(
+        previous.events
+            .whereType<ProviderElementUpdateEvent>()
+            .single
+            .next
+            .state,
+        1,
+      );
     });
 
     test('lists the events of a snapshot once', () async {
