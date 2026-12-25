@@ -282,6 +282,43 @@ when the boolean value changes.
 现在，UI 不再每秒更新一次，
 而是只在这个布尔值变化时才更新。  
 
+:::caution
+
+<!---
+Call [Ref.watch] while a widget or provider is being built, not from event handlers.  
+It is fine to use [Ref.watch] after an `await` inside a provider, such as a [FutureProvider]:
+-->
+请在 widget 或提供者程序构建期间调用 [Ref.watch]，不要在事件处理器中调用。  
+在提供者程序内部的 `await` 之后使用 [Ref.watch] 也是可以的，例如 [FutureProvider]：
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  Future<String> delayedTick(Ref ref) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    // 没问题：即使 await 之后，仍在提供者程序内部
+    final tick = ref.watch(tickProvider);
+    return 'Tick: $tick';
+  }
+  `}
+  raw={`
+  final delayedTickProvider = FutureProvider<String>((ref) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    // 没问题：即使 await 之后，仍在提供者程序内部
+    final tick = ref.watch(tickProvider);
+    return 'Tick: $tick';
+  });
+  `}
+/>
+
+<!---
+What you should avoid is calling [Ref.watch] inside callbacks that run later on, such as
+[ElevatedButton.onPressed], a [Timer], or [State.initState]. Use [Ref.read] there instead.
+-->
+应当避免在之后才执行的回调中调用 [Ref.watch]，例如
+[ElevatedButton.onPressed]、[Timer] 或 [State.initState]。这些场景请改用 [Ref.read]。
+:::
+
 <!---
 #### Ref.listen
 -->
@@ -567,4 +604,8 @@ unregister();
 [onDispose]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onDispose.html
 [onCancel]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onCancel.html
 [select]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderListenableSelect/select.html
+[FutureProvider]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/FutureProvider-class.html
+[ElevatedButton.onPressed]: https://api.flutter.dev/flutter/material/ButtonStyleButton/onPressed.html
+[Timer]: https://api.flutter.dev/flutter/dart-async/Timer-class.html
+[State.initState]: https://api.flutter.dev/flutter/widgets/State/initState.html
 [ProviderSubscription]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderSubscription-class.html
