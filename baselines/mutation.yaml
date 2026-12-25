@@ -1095,6 +1095,9 @@ baseline:
       - if (frames.isEmpty) return;
       + if (false) return;
     - |-
+      - newFrames = frames.skip(1);
+      + newFrames = frames.skip(0);
+    - |-
       - _origins.removeWhere((key, value) => value.target == null);
       + ;
     - |-
