@@ -7010,12 +7010,6 @@ baseline:
       - ref.onDispose(sub.cancel);
       + ;
     - |-
-      - await riverpodEval.waitUntil(
-      -   'RiverpodDevtool.instance._pendingFrame == null',
-      -   isAlive: isAlive,
-      - );
-      + ;
-    - |-
       - 'RiverpodDevtool.instance._pendingFrame == null',
       + '',
     - |-
@@ -10616,9 +10610,6 @@ baseline:
       - if (connection.connected) {
       + if (true) {
     - |-
-      - container.dispose();
-      + ;
-    - |-
       - await connection.dispose();
       + ;
     - |-
@@ -10660,9 +10651,6 @@ baseline:
     - |-
       - 'Only lists providers whose name or argument fuzzy-match.',
       + '',
-    - |-
-      - 'frame': _frameSchema,
-      + '': _frameSchema,
     - |-
       - 'Reads the state of a provider (or its notifier, or the result '
       - 'of its last `evaluate`) as a tree of values. Values nested '
