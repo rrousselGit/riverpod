@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:mockito/mockito.dart';
 import 'package:riverpod/riverpod.dart';
+import 'package:riverpod/src/framework.dart'
+    show ContainerReadElement, FutureModifierElement;
 import 'package:test/test.dart';
 
 import '../../matrix.dart';
@@ -226,6 +228,31 @@ void main() {
   });
 
   group('handles listen(weak: false)', () {
+    test('recovers when the initial future is unavailable', () async {
+      final container = ProviderContainer.test();
+      final provider = FutureProvider<int>((ref) => 2);
+      await container.read(provider.future);
+      // A failing provider still exposes a Future. Clear the proxy itself
+      // to exercise a synchronous read error rather than a failed Future.
+      final element =
+          container.readProviderElement(provider) as FutureModifierElement<int>;
+      element.futureNotifier.result = null;
+      final calls = <Future<int>>[];
+      final sub = container.listen(
+        provider.selectAsync((value) => value * 2),
+        (previous, next) => calls.add(next),
+      );
+
+      expect(sub.read, throwsProviderException(isStateError));
+      await container.pump();
+      expect(calls, isEmpty);
+
+      await container.refresh(provider.future);
+      await container.pump();
+      expect(await calls.single, 4);
+      expect(await sub.read(), 4);
+    });
+
     test('notifies listeners when the selected value changes', () async {
       final container = ProviderContainer.test();
       final dep = NotifierProvider(() => SettableNotifier((ref) => 0));
