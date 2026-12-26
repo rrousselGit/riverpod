@@ -581,5 +581,22 @@ void main() {
         verifyOnly(onDispose, onDispose.call());
       },
     );
+
+    test('Invalidates providers from within the mutation', () async {
+      var buildCount = 0;
+      final provider = Provider<int>((ref) => ++buildCount);
+      final container = ProviderContainer.test();
+      container.listen(provider, (_, _) {});
+
+      expect(container.read(provider), 1);
+
+      final mut = Mutation<void>();
+      await mut.run(container, (tsx) async {
+        tsx.invalidate(provider);
+      });
+      await container.pump();
+
+      expect(container.read(provider), 2);
+    });
   });
 }
