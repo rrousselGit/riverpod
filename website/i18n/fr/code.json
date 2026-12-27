@@ -244,49 +244,64 @@
     "message": "Caractéristiques"
   },
   "homepage.features_declarative_check": {
-    "message": "Programmation déclarative"
+    "message": "Programmation déclarative",
+    "description": "Declarative programming"
   },
   "homepage.features_compile_check": {
-    "message": "Compiler sûrement"
+    "message": "Compiler sûrement",
+    "description": "Compile safety"
   },
   "homepage.features_dart_check": {
-    "message": "Travailler en Dart pur (serveurs/CLI/...)"
+    "message": "Travailler en Dart pur (serveurs/CLI/...)",
+    "description": "Work in plain Dart (servers/CLI/...)"
   },
   "homepage.features_lint_check": {
-    "message": "Règles de lint personnalisées"
+    "message": "Règles de lint personnalisées",
+    "description": "Custom lint rules"
   },
   "homepage.features_logger_check": {
-    "message": "Journalisation (Logging)"
+    "message": "Journalisation (Logging)",
+    "description": "Logging"
   },
   "homepage.features_network_check": {
-    "message": "Support natif des requêtes réseaux"
+    "message": "Support natif des requêtes réseaux",
+    "description": "Native network requests support"
   },
   "homepage.features_typed_query_check": {
-    "message": "Typage sûr des paramètres de requête"
+    "message": "Typage sûr des paramètres de requête",
+    "description": "Type-safe query parameters"
   },
   "homepage.features_combine_check": {
-    "message": "États facilement combinables"
+    "message": "États facilement combinables",
+    "description": "Easily combinable states"
   },
   "homepage.features_refactor_check": {
-    "message": "Refactorings intégrés"
+    "message": "Refactorings intégrés",
+    "description": "Built-in refactorings"
   },
   "homepage.features_socket_check": {
-    "message": "Support des Websocket"
+    "message": "Support des Websocket",
+    "description": "Websocket support"
   },
   "homepage.features_error_check": {
-    "message": "Gestion automatique des chargements/erreurs"
+    "message": "Gestion automatique des chargements/erreurs",
+    "description": "Automatic loading/error handling"
   },
   "homepage.features_test_check": {
-    "message": "Prêt pour les Tests"
+    "message": "Prêt pour les Tests",
+    "description": "Test ready"
   },
   "homepage.features_refresh_check": {
-    "message": "Prise en charge intégrée du \"pull-to-refresh\""
+    "message": "Prise en charge intégrée du \"pull-to-refresh\"",
+    "description": "Built-in support for pull-to-refresh"
   },
   "homepage.features_hot_reload_check": {
-    "message": "Support du rechargement à chaud"
+    "message": "Support du rechargement à chaud",
+    "description": "Hot-reload support"
   },
   "homepage.features_graph_check": {
-    "message": "Générateur de documentation"
+    "message": "Générateur de documentation",
+    "description": "Documentation generator"
   },
   "home.tagline": {
     "message": "Un framework Réactif de gestion d'état et d'injection de dépendances"

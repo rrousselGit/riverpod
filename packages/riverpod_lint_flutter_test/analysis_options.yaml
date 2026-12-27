@@ -17,7 +17,13 @@ analyzer:
     # We currently support both 7.0 and 8.0, so we can't migrate yet.
     deprecated_member_use: ignore
 
-# analysis_options.yaml
+# Reports the diagnostics that no "// ignore: riverpod_lint/<code>" of the
+# fixtures expects. An ignore that expects a diagnostic nothing reports is only
+# caught by test/plugin_test.dart: unnecessary_ignore skips codes of plugins.
+plugins:
+  riverpod_lint:
+    path: ../riverpod_lint
+
 formatter:
   # Preserving commas for the sake of testing code with/without commas
   trailing_commas: preserve

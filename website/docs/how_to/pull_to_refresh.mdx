@@ -108,19 +108,17 @@ as follows:
 <AutoSnippet raw={displayBrewery4} />
 
 :::caution
-We use `valueOrNull` here, as currently, using `value` throws
-if in error/loading state.
-
-Riverpod 3.0 will change this to have `value` behave like `valueOrNull`.
-But for now, let's stick to `valueOrNull`.
+`value` is `null` while the provider has no data, such as during the initial
+load. This is why the pattern above only matches when `value` is non-null.
+If you would rather throw when there is no data, use `requireValue` instead.
 :::
 
 :::tip
-Notice the usage of the `:final valueOrNull?` syntax in our pattern matching.
+Notice the usage of the `:final value?` syntax in our pattern matching.
 This syntax can be used only because `breweryProvider` returns a non-nullable
 `Brewery`.
 
-If your data can be `null`, you can instead use `AsyncValue(hasData: true, :final valueOrNull)`.
+If your data can be `null`, you can instead use `AsyncValue(hasValue: true, :final value)`.
 This will correctly handle cases where the data is `null`, at the cost of
 a few extra characters.
 :::

@@ -65,8 +65,6 @@ final class $Observable<ValueT> extends _ValueListenable<ValueT> {
 }
 
 final class _ValueListenable<ValueT> {
-  void Function()? onCancel;
-
   bool get hasSkippedNotification =>
       _skippedNotification?.data != null || _skippedNotification?.error != null;
 
@@ -102,25 +100,6 @@ final class _ValueListenable<ValueT> {
       'can no longer be used.',
     );
     return true;
-  }
-
-  /// Whether any listeners are currently registered.
-  ///
-  /// Clients should not depend on this value for their behavior, because having
-  /// one listener's logic change when another listener happens to start or stop
-  /// listening will lead to extremely hard-to-track bugs. Subclasses might use
-  /// this information to determine whether to do any work when there are no
-  /// listeners, however; for example, resuming a [Stream] when a listener is
-  /// added and pausing it when a listener is removed.
-  ///
-  /// Typically this is used by overriding [addListener], checking if
-  /// [hasListeners] is false before calling `super.addListener()`, and if so,
-  /// starting whatever work is needed to determine when to call
-  /// [_notifyListeners]; and similarly, by overriding [_removeListener], checking
-  /// if [hasListeners] is false after calling `super.removeListener()`, and if
-  /// so, stopping that same work.
-  bool get hasListeners {
-    return _count > 0;
   }
 
   void lockNotification() {
@@ -263,9 +242,6 @@ final class _ValueListenable<ValueT> {
         break;
       }
     }
-
-    final onCancel = this.onCancel;
-    if (!hasListeners && onCancel != null) onCancel();
   }
 
   /// Discards any resources used by the object. After this is called, the
@@ -376,10 +352,12 @@ final class _ValueListenable<ValueT> {
   }
 
   void _notifyValue(ValueT? prev, ValueT next) {
-    if (_skippedNotification != null) {
+    if (_skippedNotification case final skipped?) {
+      // Keeps the previous value of the first skipped change, even if null.
+      final skippedData = skipped.data;
       _skippedNotification = (
         error: null,
-        data: (prev: _skippedNotification?.data?.prev ?? prev, next: next),
+        data: (prev: skippedData != null ? skippedData.prev : prev, next: next),
       );
       return;
     }

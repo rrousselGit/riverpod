@@ -16,6 +16,7 @@
 #   analyze     scripts/analyze.sh, per package
 #   test        scripts/test.sh --coverage, per package, followed by
 #               scripts/covered.sh: every changed lib/ line is covered
+#               by the test of its file
 #   changelog   scripts/changelog.sh
 #   tested      scripts/tested.sh              every lib/**/x.dart has a
 #                                              test/**/x_test.dart, changed
@@ -32,8 +33,9 @@
 #                                              files and of the comments
 #                                              of the Dart files are valid
 #   mutation    scripts/mutation.sh            the test of each
-#                                              lib/ file of packages/riverpod
-#                                              kills the mutants on its
+#                                              lib/ file of the packages of
+#                                              mutated_packages kills the
+#                                              mutants on its
 #                                              changed lines (with
 #                                              --mutate-all: all of them, but
 #                                              those baselines/mutation.yaml
@@ -140,7 +142,6 @@ if has_step graph || has_step generate || has_step snippets || has_step format |
    has_step tested || has_step legacy || has_step issues || has_step links; then
   ensure_deps
 fi
-if has_step test && [ "$coverage" != 0 ]; then ensure_pub_global coverage coverage; fi
 if has_step test && [ "$coverage" = 1 ]; then
   # Fetches the base once here, rather than racing from parallel covered.sh.
   fork_point "$base" >/dev/null || exit

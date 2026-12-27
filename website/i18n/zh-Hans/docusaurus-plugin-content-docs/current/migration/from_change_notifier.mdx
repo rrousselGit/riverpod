@@ -1,21 +1,23 @@
 ---
 title: 从 `ChangeNotifier` 迁移
+version: 2
+description: "Riverpod 提供 ChangeNotifierProvider，是为了让你能从 pkg:provider 平滑过渡过来。"
 ---
 
 import old from "!!raw-loader!/docs/migration/from_change_notifier/old.dart";
 import declaration from "/docs/migration/from_change_notifier/declaration";
 import initialization from "/docs/migration/from_change_notifier/initialization";
-import migrated from "/docs/migration/from_change_notifier/migrated";
+import migrated from "./from_change_notifier/migrated";
 
-import { Link } from "@site/src/components/Link";
-import { AutoSnippet } from "@site/src/components/CodeSnippet";
+import { Link } from "/src/components/Link";
+import { AutoSnippet } from "/src/components/CodeSnippet";
 
 
 <!---
 Within Riverpod, `ChangeNotifierProvider` is meant to be used to offer a smooth transition from
 pkg:provider.
 -->
-在 Riverpod 中，`ChangeNotifierProvider` 用于提供从 pkg:provider 的平滑过渡。
+Riverpod 提供 `ChangeNotifierProvider`，是为了让你能从 pkg:provider 平滑过渡过来。
 
 <!---
 If you've just started a migration to pkg:riverpod, make sure you read the dedicated guide
@@ -23,23 +25,22 @@ If you've just started a migration to pkg:riverpod, make sure you read the dedic
 This article is meant for folks that already transitioned to riverpod, but want to move away from
 `ChangeNotifier`.
 -->
-如果您刚刚开始迁移到 pkg:riverpod，请务必阅读专用指南
-（请参阅<Link documentID="from_provider/quickstart" />）。
-本文适用于已经过渡到 Riverpod，但想要彻底放弃 `ChangeNotifier` 的人们。
+如果你刚开始迁移到 pkg:riverpod，请务必先阅读专门的指南
+（参见 <Link documentID="from_provider/quickstart" />）。
+本文面向已经迁移到 Riverpod、但想彻底摆脱 `ChangeNotifier` 的开发者。
 
 <!---
 All in all, migrating from `ChangeNotifier` to `AsyncNotifier` requires a
 paradigm shift, but it brings great simplification with the resulting migrated
-code. See also <Link documentID="concepts/why_immutability" />.
+code.
 -->
-总而言之，从 `ChangeNotifier` 迁移到 `AsyncNotifier` 需要范式转换，
-但它极大地简化了迁移后的代码。
-另请参阅<Link documentID="concepts/why_immutability" />。
+总的来说，从 `ChangeNotifier` 迁移到 `AsyncNotifier` 需要转变编程范式，
+但迁移后的代码会简洁得多。
 
 <!---
 Take this (faulty) example:
 -->
-以这个（错误的）例子为例：
+看看下面这个（有缺陷的）例子：
 <AutoSnippet raw={old} />
 
 <!---
@@ -49,42 +50,42 @@ This implementation shows several weak design choices such as:
 - The need to invoke `notifyListeners` at the right times to make this implementation work
 - The presence of inconsistent or possibly undesirable states, e.g. initialization with an empty list
 -->
-该实现显示了几个薄弱的设计选择，例如：
-- 使用 `isLoading` 和 `hasError` 处理不同的异步情况
-- 需要仔细处理带有繁琐的 `try`/`catch`/`finally` 表达式的请求
-- 需要在正确的时间调用 `notifyListeners` 才能使此实现发挥作用
-- 存在不一致或可能不需要的状态，例如使用空列表进行初始化
+这个实现有好几处糟糕的设计，例如：
+- 用 `isLoading` 和 `hasError` 区分各种异步情况
+- 需要用繁琐的 `try`/`catch`/`finally` 小心地处理请求
+- 必须在恰当的时机调用 `notifyListeners`，代码才能正常工作
+- 存在不一致或不希望出现的状态，例如用空列表做初始化
 
 <!---
 Note how this example has been crafted to show how `ChangeNotifier` can lead to faulty design choices
 for newbie developers; also, another takeaway is that mutable state might be way harder than it
 initially promises.
 -->
-请注意这个示例是如何精心设计的，以向新手开发人员展示 `ChangeNotifier`
-如何导致错误的设计方案；此外，另一个要点是可变状态可能比最初承诺的要困难得多。
+注意，这个示例是特意构造的，用来说明 `ChangeNotifier` 很容易让新手做出错误的设计；
+另一个启示是，可变状态远比它看上去难驾驭。
 
 <!---
 `Notifier`/`AsyncNotifier`, in combination with immutable state, can lead to better design choices
 and less errors.
 -->
-`Notifier`/`AsyncNotifier` 与不可变状态相结合，
-可以带来更好的设计方案和更少的错误。
+`Notifier`/`AsyncNotifier` 配合不可变状态，能引导你做出更好的设计，也更少出错。
 
 <!---
 Let's see how to migrate the above snippet, one step at a time, towards the newest APIs.
 -->
-让我们看看如何将上述代码片段一步一步迁移到最新的 API。
+下面我们一步一步把上面的代码迁移到最新的 API。
 
 
 <!---
 ## Start your migration
 -->
-## 开始迁移​
+## 开始迁移 {#start-your-migration}
+
 <!---
 First, we should declare the new provider / notifier: this requires some thought process which
 depends on your unique business logic.
 -->
-首先，我们应该声明新的提供者程序/通知者程序：这需要一些思维过程，这取决于您独特的业务逻辑。
+首先要声明新的提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>/通知者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>。具体怎么声明需要思考一番，取决于你自己的业务逻辑。
 
 <!---
 Let's summarize the above requirements:
@@ -92,12 +93,13 @@ Let's summarize the above requirements:
 - State should *also* expose info about its `loading`, `error` and `data` state
 - State can be mutated via some exposed methods, thus a function isn't enough
 -->
-我们总结一下上面的要求：
-- 状态用 `List<Todo>` 表示，通过网络调用获得，不带参数
-- 状态还应该公开有关其 `loading`、`error` 和 `data` 状态的信息
-- 状态可以通过一些公开的方法进行改变，因此一个函数是不够的
+先归纳一下上面示例的需求：
+- 状态用 `List<Todo>` 表示，通过一次不带参数的网络请求获取
+- 状态*还*要对外提供 `loading`、`error`、`data` 这几种情况的信息
+- 状态可以通过对外提供的方法来突变<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#mutation--突变" title="译名说明：mutation">注</a></sup>，所以只用一个函数是不够的
 
 :::tip
+
 <!---
 The above thought process boils down to answering the following questions:
 1. Are some side effects required?
@@ -110,81 +112,84 @@ The above thought process boils down to answering the following questions:
     - `y`: Let `build` (or your function) accept them
     - `n`: Let `build` (or your function) accept no extra parameters
 -->
-上述思考过程归结为回答以下问题：
-1. 是否需要一些副作用？
-    - `y`：使用 Riverpod 的基于类的 API
-    - `n`：使用 Riverpod 的基于函数的 API
-1. State 需要异步加载吗？
+上面的思考过程，归结起来就是回答下面几个问题：
+1. 需要副作用吗？
+    - `y`：使用 Riverpod 基于类的 API
+    - `n`：使用 Riverpod 基于函数的 API
+2. 状态需要异步加载吗？
     - `y`：让 `build` 返回 `Future<T>`
-    - `n`：让 `build` 简单地返回 `T`
-1. 是否需要一些参数？
-    - `y`：让 `build` （或你的函数）接受它们
-    - `n`：让 `build` （或你的函数）不接受额外的参数
+    - `n`：让 `build` 直接返回 `T`
+3. 需要参数吗？
+    - `y`：让 `build`（或你的函数）接收这些参数
+    - `n`：让 `build`（或你的函数）不接收额外参数
 :::
 
 :::info
+
 <!---
 If you're using codegen, the above thought process is enough.  
 There's no need to think about the right class names and their *specific* APIs.  
 `@riverpod` only asks you to write a class with its return type, and you're good to go.
 -->
-如果您使用的是 codegen，上述思考过程就足够了。  
-无需考虑正确的类名及其*特定*的 API。  
-`@riverpod` 仅要求您编写一个具有返回类型的类，然后就可以开始了。
+如果你使用代码生成，想清楚上面这些问题就够了。  
+不需要再考虑该用哪个类名，以及这些类各自*特有*的 API。  
+`@riverpod` 只要求你写一个带返回类型的类，这样就行了。
 :::
 
 <!---
 Technically, the best fit here is to define a `AsyncNotifier<List<Todo>>`,
 which meets all the above requirements. Let's write some pseudocode first.
 -->
-从技术上讲，这里最合适的是定义一个 `AsyncNotifier<List<Todo>>`，
-它满足上述所有要求。让我们先写一些伪代码。
+从技术上讲，这里最合适的是定义一个 `AsyncNotifier<List<Todo>>`，它满足上面所有需求。
+我们先写一些伪代码。
 
 <AutoSnippet language="dart" {...declaration}></AutoSnippet>
 
 :::tip
+
 <!---
 Remember: use snippets in your IDE to get some guidance, or just to speed up your code writing.
 See <Link documentID="introduction/getting_started" hash="going-further-installing-code-snippets" />.
 -->
-请记住：在 IDE 中使用代码片段可以获得一些指导，或者只是为了加快代码编写速度。
-请参阅<Link documentID="introduction/getting_started" hash="going-further-installing-code-snippets" />。
+别忘了：可以借助 IDE 里的代码片段（snippets）获得提示，或者单纯加快编码速度。
+参见 <Link documentID="introduction/getting_started" hash="going-further-installing-code-snippets" />。
 :::
 
 <!---
 With respect with `ChangeNotifier`'s implementation, we don't need to declare `todos` anymore;
 such variable is `state`, which is implicitly loaded with `build`.
 -->
-考虑到 `ChangeNotifier` 的实现，我们不再需要声明 `todos`；
-这样的变量是 `state`，它是用 `build` 隐式加载的。
+与 `ChangeNotifier` 的实现相比，我们不再需要声明 `todos`：
+这个变量就是 `state`，它由 `build` 隐式加载。
 
 <!---
 Indeed, riverpod's notifiers can expose *one* entity at a time.
 -->
-事实上，Riverpod 的通知者程序一次可以暴露*一个*实体。
+实际上，Riverpod 的通知者程序一次只能对外提供*一个*实体。
 
 :::tip
+
 <!---
 Riverpod's API is meant to be granular; nonetheless, when migrating, you can still define a custom
 entity to hold multiple values. Consider using [Dart 3's records](https://dart.dev/language/records)
 to smooth out the migration at first.
 -->
-Riverpod 的 API 是细粒度的；尽管如此，在迁移时，
-您仍然可以定义自定义实体来保存多个值。首先考虑使用 [Dart 3 的记录](https://dart.dev/language/records)
-来平滑迁移。
+Riverpod 的 API 本来就是按细粒度设计的；不过迁移时，你仍然可以定义一个自定义实体来保存多个值。
+迁移初期，可以考虑用 [Dart 3 的记录（records）](https://dart.dev/language/records)来平稳过渡。
 :::
 
 
 <!---
 ### Initialization
 -->
-### 初始化​
+### 初始化 {#initialization}
+
 <!---
 Initializing a notifier is easy: just write initialization logic inside `build`.
 We can now get rid of the old `_init` function.
 -->
-初始化通知者程序很简单：只需在 `build` 内编写初始化逻辑即可。  
-我们现在可以摆脱旧的 `_init` 函数。
+初始化通知者程序很简单：把初始化逻辑写在 `build` 里就行。
+旧的 `_init` 函数现在可以删掉了。
 
 <AutoSnippet language="dart" {...initialization}></AutoSnippet>
 
@@ -192,58 +197,58 @@ We can now get rid of the old `_init` function.
 With respect of the old `_init`, the new `build` isn't missing anything: there is no need to
 initialize variables such as `isLoading` or `hasError` anymore.
 -->
-相对于旧的 `_init` ，新的 `build` 没有丢失任何内容：
-不需要初始化 `isLoading` 或 `hasError`
+与旧的 `_init` 相比，新的 `build` 并没有少做什么：只是不再需要初始化 `isLoading`、`hasError` 这类变量了。
 
 <!---
 Riverpod will automatically translate any asynchronous provider, via exposing an `AsyncValue<List<Todo>>`
 and handles the intricacies of asynchronous state way better than what two simple boolean flags can do.
 -->
-Riverpod 将通过公开 `AsyncValue<List<Todo>>` 自动转换任何异步提供者程序，
-并比两个简单的布尔标志更好地处理异步状态的复杂性。
+对任何异步提供者程序，Riverpod 都会自动把结果转换成 `AsyncValue<List<Todo>>` 对外提供；
+在处理异步状态的种种复杂情况时，它也比两个简单的布尔标志可靠得多。
 
 <!---
 Indeed, any `AsyncNotifier` effectively makes writing additional `try`/`catch`/`finally` an anti-pattern
 for handling asynchronous state.
 -->
-事实上，任何 `AsyncNotifier` 都会有效地使编写额外的 `try`/`catch`/`finally` 成为处理异步状态的反模式。
+实际上，有了 `AsyncNotifier`，再额外写 `try`/`catch`/`finally` 来处理异步状态，反而成了一种反模式。
 
 
 <!---
 ### Mutations and Side Effects
 -->
-### 突变和副作用​
+### 突变与副作用 {#mutations-and-side-effects}
+
 <!---
 Just like initialization, when performing side effects there's no need to manipulate boolean flags
 such as `hasError`, or to write additional `try`/`catch`/`finally` blocks.
 -->
-就像初始化一样，执行副作用时，无需操作布尔标志，
-例如 `hasError`，或编写额外的 `try`/`catch`/`finally`
+和初始化一样，执行副作用时也不需要操作 `hasError` 这类布尔标志，或者额外写 `try`/`catch`/`finally` 代码块。
 
 <!---
 Below, we've cut down all the boilerplate and successfully fully migrated the above example:
 -->
-下面，我们删除了所有样板文件并成功完全迁移了上面的示例：
+下面，我们删掉了全部样板代码，完整地迁移了上面的示例：
 <AutoSnippet language="dart" {...migrated} />
 
 :::tip
+
 <!---
 Syntax and design choices may vary, but in the end we just need to write our request and update
-state afterwards. See <Link documentID="essentials/side_effects" />.
+state afterwards. See <Link documentID="concepts2/providers" />.
 -->
-语法和设计方案可能会有所不同，但最终我们只需要编写我们的请求并随后更新状态。
-请参阅<Link documentID="essentials/side_effects" />。
+具体的写法和设计可以各不相同，但归根结底，我们只需要发出请求，然后更新状态。
+参见 <Link documentID="concepts2/providers" />。
 :::
 
 <!---
 ## Migration Process Summary
 -->
-## 迁移过程总结
+## 迁移过程小结 {#migration-process-summary}
 
 <!---
 Let's review the whole migration process applied above, from a operational point of view.
 -->
-让我们从操作的角度回顾一下上面应用的整个迁移过程。
+我们从操作层面回顾一下上面的整个迁移过程。
 
 <!---
 1. We've moved the initialization, away from a custom method invoked in a constructor, to `build`
@@ -252,8 +257,8 @@ Let's review the whole migration process applied above, from a operational point
 4. We've applied the same simplification on the side effects (`addTodo`)
 5. We've applied the mutations, via simply reassign `state`
 -->
-1. 我们已将初始化从构造函数中调用的自定义方法移至 `build`
-1. 我们删除了 `todos`、`isLoading` 和 `hasError` 属性：内部 `state` 就足够了
-1. 我们已经删除了所有 `try`-`catch`-`finally` 块：返回 Future 就足够了
-1. 我们对副作用应用了相同的简化（`addTodo`）
-1. 我们已经通过简单地重新分配 `state` 应用了突变
+1. 把初始化逻辑从构造函数里调用的自定义方法中移到了 `build`
+2. 删掉了 `todos`、`isLoading` 和 `hasError` 属性：内部的 `state` 就够用了
+3. 删掉了所有 `try`-`catch`-`finally` 代码块：直接返回 Future 就够了
+4. 对副作用（`addTodo`）做了同样的简化
+5. 突变状态时，只需给 `state` 重新赋值

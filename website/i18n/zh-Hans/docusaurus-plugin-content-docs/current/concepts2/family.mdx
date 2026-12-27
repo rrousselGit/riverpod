@@ -1,0 +1,199 @@
+---
+title: Family
+description: "Riverpod 最强大的功能之一叫作“Family”。简单来说，它可以根据不同的参数组合，让一个提供者程序关联多个相互独立的状态。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+import functionalFamily from './family/functional';
+import notifierFamily from './family/notifier';
+import singleOverride from 'raw-loader!./family/single_override.dart';
+import allOverride from 'raw-loader!./family/all_overrides.dart';
+import activeProviders from 'raw-loader!/docs/concepts2/family/all_of.dart';
+
+<!---
+One of Riverpod's most powerful feature is called "Families".  
+In short, it allows a provider to be associated with multiple independent states,
+based on a unique parameter combination.
+-->
+Riverpod 最强大的功能之一叫作“Family”。  
+简单来说，它可以根据不同的参数组合，让一个提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>关联多个相互独立的状态。
+
+<!---
+A typical use-case is to fetch data from a remote API, where the response depends
+on some parameters (such as a user ID or a search query or a page number). 
+It enables defining a single provider that can be used to fetch and cache any possible
+parameter combination.
+-->
+典型的用例是从远程 API 获取数据，而响应取决于某些参数（例如用户 ID、搜索关键词或页码）。
+借助 family，只需定义一个提供者程序，就能获取并缓存任意参数组合对应的数据。
+
+<!---
+![Graph showing how family links a provider to multiple independent states](/img/concepts2/family/users.svg)
+-->
+![示意图：family 如何把一个提供者程序关联到多个相互独立的状态](/img/concepts2/family/users.svg)
+
+
+:::info
+
+<!---
+If normal providers can be assimilated to a variable, then "family" providers can be
+assimilated to a Map.
+-->
+如果说普通的提供者程序可以类比为一个变量，那么 family 提供者程序就可以类比为一个 Map。
+:::
+
+<!---
+## Creating a Family
+-->
+## 创建 Family {#creating-a-family}
+
+<!---
+Defining a family is done by slightly modifying the provider definition
+to receive a parameter.
+-->
+定义 family 只需稍微修改提供者程序的定义，让它接收一个参数。
+
+<!---
+For functional providers, the syntax is as follows:
+-->
+对于函数式提供者程序，语法如下：
+
+<AutoSnippet  {...functionalFamily} />
+
+<!---
+And for notifier providers, the syntax is:
+-->
+而对于基于通知者程序（notifier）<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>的提供者程序，语法是：
+
+<AutoSnippet {...notifierFamily} />
+
+:::info
+
+<!---
+Although not strictly required, it is highly advised to enable <Link documentID="concepts2/auto_dispose" />
+when using families.
+-->
+虽然并非强制要求，但强烈建议在使用 family 时启用 <Link documentID="concepts2/auto_dispose" />。
+
+<!---
+This avoids memory leaks in case the parameter changes and the previous state is no longer needed.
+-->
+这样，当参数变化、之前的状态不再需要时，就不会造成内存泄漏。
+:::
+
+<!---
+## Using a Family
+-->
+## 使用 Family {#using-a-family}
+
+<!---
+Providers that receive parameters see their usage slightly modified too.
+-->
+接收参数的提供者程序，用法上也会略有变化。
+
+<!---
+Long story short, you need to pass the parameters that your provider
+expects, as follows:
+-->
+简而言之，你需要传入提供者程序所需的参数，如下所示：
+
+```dart
+final user = ref.watch(userProvider('123'));
+```
+
+:::caution
+
+<!---
+Parameters passed need to have a consistent `==`/`hashCode`.
+-->
+传入的参数必须具有一致的 `==`/`hashCode`。
+
+<!---
+View "family" as a Map, where the parameters are the key and the provider's state is the value.
+As such, if the `==`/`hashCode` of a parameter changes, the value
+obtained will be different.
+-->
+可以把 family 看作一个 Map：参数是键，提供者程序的状态是值。
+因此，如果参数的 `==`/`hashCode` 发生变化，得到的值也会不同。
+
+<!---
+Therefore code such as the following is incorrect:
+-->
+所以像下面这样的代码是错误的：
+
+```dart
+// 参数错误，因为 `[1, 2, 3] != [1, 2, 3]`
+ref.watch(myProvider([1, 2, 3]));
+```
+
+<!---
+To help spot this mistake, it is recommended to use the [riverpod_lint](https://pub.dev/packages/riverpod_lint)
+and enable the [provider_parameters](https://github.com/rrousselGit/riverpod/tree/master/packages/riverpod_lint#provider_parameters)
+lint rule. Then, the previous snippet would show a warning.
+See <Link documentID="introduction/getting_started" hash="enabling-riverpod_lint" /> for installation steps.
+-->
+为了帮助发现这类错误，建议使用 [riverpod_lint](https://pub.dev/packages/riverpod_lint)
+并启用 [provider_parameters](https://github.com/rrousselGit/riverpod/tree/master/packages/riverpod_lint#provider_parameters)
+lint 规则。这样上面的代码片段就会显示警告。
+安装步骤请参阅 <Link documentID="introduction/getting_started" hash="enabling-riverpod_lint" />。
+:::
+
+
+<!---
+You can read as many "family" providers as you want, and they will all be independent. As such,
+it is legal to do:
+-->
+你可以读取任意多个 family 提供者程序，它们彼此完全独立。因此，下面的写法是合法的：
+
+```dart
+class Example extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user1 = ref.watch(userProvider('123'));
+    final user2 = ref.watch(userProvider('456'));
+
+    // user1 和 user2 彼此独立。
+    return const Placeholder();
+  }
+}
+```
+
+<!---
+## Accessing all active providers of a family
+-->
+## 访问某个 family 的所有活跃提供者程序 {#accessing-all-active-providers-of-a-family}
+
+<!---
+Using <Link documentID="concepts2/containers" />, you can access all the providers that are
+linked to a `Family` thanks to its `allProviders` method:
+-->
+借助 <Link documentID="concepts2/containers" />，你可以通过容器的 `allProviders` 方法，
+访问所有与某个 `Family` 关联的提供者程序：
+
+<AutoSnippet raw={activeProviders} />
+
+<!---
+## Overriding families
+-->
+## 覆盖 family {#overriding-families}
+
+<!---
+When trying to mock a provider in tests, you may want to override a family provider.  
+-->
+在测试中模拟（mock）提供者程序时，你可能需要覆盖一个 family 提供者程序。  
+
+<!---
+In that scenario, you have two options:
+- Override only a specific parameter combination:
+-->
+这种情况下，你有两种选择：
+- 只覆盖某个特定的参数组合：
+  <AutoSnippet raw={singleOverride} />
+
+<!---
+- Override all parameter combinations:
+-->
+- 覆盖所有参数组合：
+  <AutoSnippet raw={allOverride} />

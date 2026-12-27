@@ -1,0 +1,309 @@
+---
+title: 测试提供者程序
+version: 4
+description: "Riverpod API 的一个核心部分，就是能够独立地测试提供者程序。"
+---
+
+import { AutoSnippet } from "/src/components/CodeSnippet";
+import unitTest from "!!raw-loader!./testing/unit_test.dart";
+import widgetTest from "!!raw-loader!/docs/how_to/testing/widget_test.dart";
+import fullWidgetTest from "!!raw-loader!./testing/full_widget_test.dart";
+import testerContainer from "!!raw-loader!/docs/how_to/testing/tester_container.dart";
+import providerToMock from "./testing/provider_to_mock";
+import mockProvider from "!!raw-loader!./testing/mock_provider.dart";
+import autoDisposeListen from "!!raw-loader!./testing/auto_dispose_listen.dart";
+import listenProvider from "!!raw-loader!/docs/how_to/testing/listen_provider.dart";
+import awaitFuture from "!!raw-loader!./testing/await_future.dart";
+import notifierMock from "./testing/notifier_mock";
+import notifierUsage from "!!raw-loader!./testing/notifier_usage.dart";
+
+<!---
+A core part of the Riverpod API is the ability to test your providers in isolation.
+-->
+Riverpod API 的一个核心部分，就是能够独立地测试提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>。
+
+<!---
+For a proper test suite, there are a few challenges to overcome:
+-->
+要构建一套合格的测试，需要克服以下几个挑战：
+
+<!---
+- Tests should not share state. This means that new tests should
+  not be affected by the previous tests.
+- Tests should give us the ability to mock certain functionalities
+  to achieve the desired state.
+- The test environment should be as close as possible to the real
+  environment.
+-->
+- 测试之间不应共享状态。也就是说，新的测试不应受到之前测试的影响。
+- 测试应当能够模拟（mock）某些功能，以达到所需的状态。
+- 测试环境应尽可能接近真实环境。
+
+<!---
+Fortunately, Riverpod makes it easy to achieve all of these goals.
+-->
+幸运的是，Riverpod 让实现这些目标变得很容易。
+
+<!---
+## Setting up a test
+-->
+## 搭建测试环境 {#setting-up-a-test}
+
+<!---
+When defining a test with Riverpod, there are two main scenarios:
+-->
+使用 Riverpod 编写测试时，主要有两种场景：
+
+<!---
+- Unit tests, usually with no Flutter dependency.
+  This can be useful for testing the behavior of a provider in isolation.
+- Widget tests, usually with a Flutter dependency.
+  This can be useful for testing the behavior of a widget that uses a provider.
+-->
+- 单元测试，通常不依赖 Flutter。
+  适合独立地测试某个提供者程序的行为。
+- Widget 测试，通常依赖 Flutter。
+  适合测试使用了提供者程序的 widget 的行为。
+
+<!---
+### Unit tests
+-->
+### 单元测试 {#unit-tests}
+
+<!---
+Unit tests are defined using the `test` function from [package:test](https://pub.dev/packages/test).
+-->
+单元测试使用 [package:test](https://pub.dev/packages/test) 中的 `test` 函数来定义。
+
+<!---
+The main difference with any other test is that we will want to create
+a `ProviderContainer` object. This object will enable our test to interact
+with providers.
+-->
+与其他测试的主要区别在于，我们需要创建一个 `ProviderContainer` 对象。
+测试会通过这个对象与提供者程序交互。
+
+<!---
+A typical test using `ProviderContainer` will look like:
+-->
+一个使用 `ProviderContainer` 的典型测试如下所示：
+
+<AutoSnippet raw={unitTest} />
+
+<!---
+Now that we have a ProviderContainer, we can use it to read providers using:
+-->
+有了 `ProviderContainer` 之后，就可以通过以下方式读取提供者程序：
+
+<!---
+- `container.read`, to read the current value of a provider.
+- `container.listen`, to listen to a provider and be notified of changes.
+-->
+- `container.read`：读取提供者程序的当前值。
+- `container.listen`：监听提供者程序，并在其变化时收到通知。
+
+:::caution
+
+<!---
+Be careful when using `container.read` when providers are automatically disposed.  
+If your provider is not listened to, chances are that its state will get destroyed
+in the middle of your test.
+-->
+当提供者程序会被自动释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>时，使用 `container.read` 要格外小心。  
+如果提供者程序没有被监听，它的状态很可能会在测试进行到一半时被销毁。
+
+<!---
+In that case, consider using `container.listen`.  
+Its return value enables reading the current value of provider anyway,
+but will also ensure that the provider is not disposed in the middle of your test:
+-->
+这种情况下，可以考虑使用 `container.listen`。  
+它的返回值同样可以读取提供者程序的当前值，
+而且还能确保提供者程序不会在测试中途被释放：
+
+<AutoSnippet raw={autoDisposeListen} />
+:::
+
+<!---
+### Widget tests
+-->
+### Widget 测试 {#widget-tests}
+
+<!---
+Widget tests are defined using the `testWidgets` function from [package:flutter_test](https://pub.dev/packages/flutter_test).
+-->
+Widget 测试使用 [package:flutter_test](https://pub.dev/packages/flutter_test) 中的 `testWidgets` 函数来定义。
+
+<!---
+In this case, the main difference with usual Widget tests is that we must add
+a `ProviderScope` widget at the root of `tester.pumpWidget`:
+-->
+这种情况下，与普通 Widget 测试的主要区别在于，
+我们必须在 `tester.pumpWidget` 的根部添加一个 `ProviderScope` widget：
+
+<AutoSnippet raw={widgetTest} />
+
+<!---
+This is similar to what we do when we enable Riverpod in our Flutter app.
+-->
+这与我们在 Flutter 应用中启用 Riverpod 的做法类似。
+
+<!---
+Then, we can use `tester` to interact with our widget.
+Alternatively if you want to interact with providers, you can obtain
+a `ProviderContainer`.
+One can be obtained using `tester.container()`.  
+By using `tester`, we can therefore write the following:
+-->
+然后就可以使用 `tester` 与 widget 进行交互。
+如果你想与提供者程序交互，也可以获取一个 `ProviderContainer`，
+通过 `tester.container()` 即可获得。  
+因此，借助 `tester`，我们可以这样写：
+
+<AutoSnippet raw={testerContainer} />
+
+<!---
+We can then use it to read providers. Here's a full example:
+-->
+然后就可以用它来读取提供者程序。下面是一个完整的示例：
+
+<AutoSnippet raw={fullWidgetTest} />
+
+<!---
+## Mocking providers
+-->
+## 模拟提供者程序 {#mocking-providers}
+
+<!---
+So far, we've seen how to set up a test and basic interactions with providers.
+However, in some cases, we may want to mock a provider.
+-->
+到目前为止，我们已经了解了如何编写测试，以及与提供者程序的基本交互。
+不过在某些情况下，我们可能需要模拟某个提供者程序。
+
+<!---
+The cool part: All providers can be mocked by default, without any additional setup.  
+This is possible by specifying the `overrides` parameter on either
+`ProviderScope` or `ProviderContainer`.
+-->
+好消息是：所有提供者程序默认都可以被模拟，无需任何额外配置。  
+只需在 `ProviderScope` 或 `ProviderContainer` 上指定 `overrides` 参数即可。
+
+<!---
+Consider the following provider:
+-->
+以下面这个提供者程序为例：
+
+<AutoSnippet {...providerToMock} />
+
+<!---
+We can mock it using:
+-->
+可以这样模拟它：
+
+<AutoSnippet raw={mockProvider} />
+
+<!---
+## Spying on changes in a provider
+-->
+## 监视提供者程序的变化 {#spying-on-changes-in-a-provider}
+
+<!---
+Since we obtained a `ProviderContainer` in our tests, it is possible to
+use it to "listen" to a provider:
+-->
+既然在测试中已经拿到了 `ProviderContainer`，就可以用它来“监听”提供者程序：
+
+<AutoSnippet raw={listenProvider} />
+
+<!---
+You can then combine this with packages such as [mockito](https://pub.dev/packages/mockito)
+or [mocktail](https://pub.dev/packages/mocktail) to use their `verify` API.  
+Or more simply, you can add all changes in a list and assert on it.
+-->
+然后可以结合 [mockito](https://pub.dev/packages/mockito)
+或 [mocktail](https://pub.dev/packages/mocktail) 等包，使用它们的 `verify` API。  
+或者更简单地，把所有变化都添加到一个列表中，再对该列表进行断言。
+
+<!---
+## Awaiting asynchronous providers
+-->
+## 等待异步提供者程序 {#awaiting-asynchronous-providers}
+
+<!---
+In Riverpod, it is very common for providers to return a Future/Stream.  
+In that case, chances are that our tests need to await for that asynchronous operation
+to be completed.
+-->
+在 Riverpod 中，提供者程序返回 Future/Stream 是非常常见的。  
+这种情况下，测试很可能需要等待异步操作完成。
+
+<!---
+One way to do so is to read the `.future` of a provider:
+-->
+一种做法是读取提供者程序的 `.future`：
+
+<AutoSnippet raw={awaitFuture} />
+
+<!---
+## Mocking Notifiers
+-->
+## 模拟通知者程序 {#mocking-notifiers}
+
+<!---
+It is generally discouraged to mock Notifiers. This is because Notifiers cannot be
+instantiated on their own, and only work when used as part of a Provider.
+-->
+通常不建议模拟通知者程序（Notifier）<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>。这是因为通知者程序不能单独实例化，
+只有作为提供者程序的一部分使用时才能正常工作。
+
+<!---
+Instead, you should likely introduce a level of abstraction in the logic of your
+Notifier, such that you can mock that abstraction.
+For instance, rather than mocking a Notifier, you could mock a "repository"
+that the Notifier uses to fetch data from.
+-->
+更好的做法通常是在通知者程序的逻辑中引入一层抽象，然后模拟这层抽象。
+例如，与其模拟通知者程序，不如模拟它用来获取数据的“仓库（repository）”。
+
+<!---
+If you insist on mocking a Notifier, there is a special consideration
+to create such a mock: Your mock must subclass the original Notifier
+base class: You cannot "implement" Notifier, as this would break the interface.
+-->
+如果你坚持要模拟通知者程序，创建这种 mock 时有一点需要特别注意：
+mock 必须继承原始通知者程序的基类，不能用 `implements` 去实现 `Notifier`，否则会破坏它的接口。
+
+<!---
+As such, when mocking a Notifier, instead of writing the following mockito code:
+-->
+因此，模拟通知者程序时，不要写下面这样的 mockito 代码：
+
+```dart
+class MyNotifierMock with Mock implements MyNotifier {}
+```
+
+<!---
+You should instead write:
+-->
+而应该这样写：
+
+<AutoSnippet {...notifierMock} />
+
+:::info
+
+<!---
+If using code-generation, for the above to work, your mock will have to
+be placed in the same file as the Notifier you are mocking.
+Otherwise you would not have access to the `_$MyNotifier` class.
+-->
+如果使用了代码生成，要让上面的代码生效，mock 必须和被模拟的通知者程序放在同一个文件中，
+否则将无法访问 `_$MyNotifier` 类。
+:::
+
+<!---
+Then, to use your notifier you could do:
+-->
+然后，可以这样使用你的通知者程序：
+
+<AutoSnippet raw={notifierUsage} />

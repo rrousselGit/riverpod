@@ -4,8 +4,8 @@ import 'package:path/path.dart' as p;
 import 'package:repo_checks/src/mutation_check.dart';
 import 'package:repo_checks/src/mutation_scope.dart';
 
-/// Checks a dart_mutant report: each mutated file must have as many
-/// surviving mutants as [mutationBaselinePath] lists for it (see
+/// Checks a dart_mutant report: the surviving mutants of each mutated file
+/// must be those that [mutationBaselinePath] lists for it (see
 /// [checkMutations]).
 ///
 /// Usage:
@@ -22,8 +22,8 @@ import 'package:repo_checks/src/mutation_scope.dart';
 /// `coverage/file.info`, and `file` the mutated files, relative to
 /// `package`.
 ///
-/// With `--update-baseline`, the entries of the files are set to their number
-/// of survivors instead.
+/// With `--update-baseline`, the entries of the files are set to the patches
+/// of their survivors instead.
 ///
 /// With `--changed-lines`, only the mutants on the lines that the
 /// `git diff -U0` at `diff` (run in `package`) adds or changes were run: none
@@ -86,7 +86,15 @@ Future<void> main(List<String> args) async {
     baselineFile.writeAsStringSync(
       updateMutationBaseline(baselineFile.readAsStringSync(), {
         for (final MapEntry(:key, :value) in survivors.entries)
-          key: value.length,
+          key: [
+            for (final survivor
+                in [...value]..sort(
+                  (a, b) => a.line != b.line
+                      ? a.line.compareTo(b.line)
+                      : a.column.compareTo(b.column),
+                ))
+              survivor.patch,
+          ],
       }),
     );
     stdout.writeln('Updated $mutationBaselinePath.');
@@ -127,7 +135,7 @@ Future<void> main(List<String> args) async {
   if (problems.isEmpty) {
     stdout.writeln(
       changed == null
-          ? 'Every mutated file has the surviving mutants that '
+          ? 'The surviving mutants of every mutated file are those that '
                 '$mutationBaselinePath lists for it.'
           : 'No mutant on the lines this change touches survived.',
     );

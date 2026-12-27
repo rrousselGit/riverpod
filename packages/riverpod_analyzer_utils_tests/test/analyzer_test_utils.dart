@@ -53,8 +53,20 @@ List<RiverpodAnalysisError> collectErrors(void Function() cb) {
 
 int _testNumber = 0;
 
-/// Whether a test that is not skipped was declared yet in this file.
-bool _declaredRunnableTest = false;
+/// The packages imported by the tests declared so far in this file, skipped
+/// ones aside.
+final _importedPackages = <String>{};
+
+/// The packages that [sources] import directly.
+@visibleForTesting
+Set<String> importedPackages(Iterable<String> sources) {
+  return {
+    for (final source in sources)
+      for (final match in _packageImport.allMatches(source)) match[1]!,
+  };
+}
+
+final _packageImport = RegExp(r'''import\s+['"]package:([^/'"]+)''');
 
 Future<_TestAnalysisContext>? _analysisContext;
 
@@ -187,17 +199,21 @@ void testSource(
     });
   }
   final testId = _testNumber++;
-  // A skipped test does not run, so leaves the first analysis to the next one.
-  final firstRunnable =
-      !_declaredRunnableTest && (skip == null || skip == false);
-  if (firstRunnable) _declaredRunnableTest = true;
+  // A skipped test does not run, so leaves the analysis of the packages that
+  // it imports to the next test that imports them.
+  var analyzesPackage = false;
+  if (skip == null || skip == false) {
+    for (final package in importedPackages([source, ...files.values])) {
+      if (_importedPackages.add(package)) analyzesPackage = true;
+    }
+  }
   test(
     description,
     skip: skip,
-    // The first test of each file to run analyzes the dependencies, such as
-    // Flutter, unless another file already cached them: on CI, all files
-    // start at once.
-    timeout: timeout ?? (firstRunnable ? const Timeout.factor(4) : null),
+    // The first test of each file to import a package analyzes it and its
+    // dependencies, such as Flutter, unless another file already cached them:
+    // on CI, all files start at once.
+    timeout: timeout ?? (analyzesPackage ? const Timeout.factor(4) : null),
     () async {
       final analysis = await (_analysisContext ??=
           _TestAnalysisContext.create());

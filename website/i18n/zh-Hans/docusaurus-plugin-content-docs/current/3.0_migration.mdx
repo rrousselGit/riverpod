@@ -1,0 +1,604 @@
+---
+title: 从 2.0 迁移到 3.0
+version: 1
+description: "完整的变更列表请参阅 Riverpod 3.0 新特性页面。"
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { AutoSnippet } from "/src/components/CodeSnippet";
+
+<!---
+For the list of changes, please refer to the [What's new in Riverpod 3.0](whats_new) page.
+-->
+完整的变更列表请参阅 [Riverpod 3.0 新特性](whats_new) 页面。
+
+<!---
+Riverpod 3.0 introduces a number of breaking changes that may require you to update your code.
+They should in general be relatively minor, but we recommend you to read this page carefully.
+-->
+Riverpod 3.0 引入了一些破坏性变更，可能需要你更新代码。
+这些变更总体上影响较小，但仍建议仔细阅读本页。
+
+:::info
+
+<!---
+This migration is supposed to be smooth.  
+If there is anything that is unclear, or if you encountered a scenario that is difficult
+to migrate, please [open an issue](https://github.com/rrousselGit/riverpod/issues/new/choose).
+-->
+这次迁移应该会很顺利。  
+如果有任何不清楚的地方，或者遇到了难以迁移的场景，
+请[提交 issue](https://github.com/rrousselGit/riverpod/issues/new/choose)。
+
+<!---
+It is important to us that the migration is as smooth as possible, so we will do our best to help you, 
+improve the migration guide, or even include helpers to make the migration easier.
+-->
+我们非常重视迁移的顺畅程度，因此会尽力帮助你、
+完善迁移指南，甚至提供辅助工具来简化迁移。
+:::
+
+<!---
+## Automatic retry
+-->
+## 自动重试 {#automatic-retry}
+
+<!---
+Riverpod 3.0 now [automatically retries](./whats_new.mdx#automatic-retry) failing providers by default.
+This means that if a provider fails to compute its value, it will automatically retry, up to 10 times by default.
+By default, `Error`s and `ProviderException`s are not retried.
+-->
+Riverpod 3.0 现在默认会[自动重试](./whats_new.mdx#automatic-retry)失败的提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>。
+也就是说，如果提供者程序计算值失败，它会自动重试，默认最多 10 次。
+默认情况下，`Error` 和 `ProviderException` 不会被重试。
+
+<!---
+In general, this is a good thing as it makes your app more resilient to transient errors.
+However, you may want to disable/customize this behavior in some cases.
+-->
+总体而言这是件好事，它能让应用更好地应对暂时性错误。
+不过在某些情况下，你可能想禁用或自定义这一行为。
+
+<!---
+To disable automatic retry globally, you can do so on `ProviderContainer`/`ProviderScope`:
+-->
+要全局禁用自动重试，可以在 `ProviderContainer`/`ProviderScope` 上设置：
+
+
+<Tabs>
+<TabItem value="ProviderScope" label="ProviderScope" defaultValue>
+
+```dart
+void main() {
+  runApp(
+    ProviderScope(
+      // 永不重试任何提供者程序
+      retry: (retryCount, error) => null,
+      child: MyApp(),
+    ),
+  );
+}
+```
+
+</TabItem>
+<TabItem value="ProviderContainer" label="ProviderContainer" defaultValue>
+
+```dart
+void main() {
+  final container = ProviderContainer(
+    // 永不重试任何提供者程序
+    retry: (retryCount, error) => null,
+  );
+}
+```
+
+</TabItem>
+</Tabs>
+
+<!---
+Alternatively, you can disable automatic retry on a per-provider basis by using the `retry` parameter of the provider:
+-->
+或者，也可以通过提供者程序的 `retry` 参数，针对单个提供者程序禁用自动重试：
+
+<AutoSnippet
+  language="dart"
+  codegen={`
+  // 永不重试这个提供者程序
+  Duration? retry(int retryCount, Object error) => null;
+  
+  @Riverpod(retry: retry)
+  class TodoList extends _$TodoList {
+    @override
+    List<Todo> build() => [];
+  }
+  `}
+  
+  raw={`
+  final todoListProvider = NotifierProvider<TodoList, List<Todo>>(
+    TodoList.new,
+    // 永不重试这个提供者程序
+    retry: (retryCount, error) => null,
+  );
+  `}
+></AutoSnippet>
+
+<!---
+## Out of view providers are paused
+-->
+## 不可见的提供者程序会被暂停 {#out-of-view-providers-are-paused}
+
+<!---
+In Riverpod 3.0, [out of view providers are paused by default](./whats_new.mdx#listeners-inside-widgets-that-are-not-visible-are-now-paused).
+-->
+在 Riverpod 3.0 中，[不可见的提供者程序默认会被暂停](./whats_new.mdx#listeners-inside-widgets-that-are-not-visible-are-now-paused)。
+
+<!---
+There is currently no way to disable this behavior globally, but you can control
+the pause behavior at the consumer level by using the [TickerMode] widget.
+-->
+目前还无法全局禁用这一行为，但可以使用 [TickerMode] widget
+在消费者层面控制暂停行为。
+
+```dart
+class MyWidget extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return TickerMode(
+      enabled: true, // 永不暂停任何后代监听器。
+      child: Consumer(
+        builder: (context, ref, child) {
+          // 在移除 `TickerMode` 之前，
+          // 这里的 `watch` 都不会自动暂停。
+          final value = ref.watch(myProvider);
+          return Text(value.toString());
+        },
+      ),
+    );
+  }
+}
+```
+
+<!---
+## Using a Ref after the provider is disposed now throws
+-->
+## 在提供者程序释放后使用 Ref 现在会抛出异常 {#using-a-ref-after-the-provider-is-disposed-now-throws}
+
+<!---
+In Riverpod 3.0, using a [Ref] after its provider has been disposed throws an
+`UnmountedRefException`. This most commonly happens when a `Ref` is used after
+an `await`, if the provider was disposed (for example rebuilt, or no longer
+listened) while the asynchronous operation was still pending.
+-->
+在 Riverpod 3.0 中，提供者程序被释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>后，如果继续使用它的 [Ref]，就会抛出
+`UnmountedRefException`。最常见的情形是在 `await` 之后使用 `Ref`，
+而提供者程序在异步操作尚未完成时就已经被释放了（例如被重建，或不再被监听）。
+
+<!---
+In Riverpod 2.0, this did not throw. The new behavior is intentional: continuing
+to use a disposed `Ref` would otherwise silently run stale logic and hide
+life-cycle bugs.
+-->
+在 Riverpod 2.0 中，这不会抛出异常。新行为是有意为之的：否则继续使用已释放的
+`Ref` 会悄无声息地执行过时的逻辑，掩盖生命周期相关的 bug。
+
+<!---
+To migrate, guard any usage of `Ref` that happens after an async gap with
+`ref.mounted`, or cancel the pending work with `ref.onDispose`:
+-->
+迁移时，凡是在异步间隙（例如 `await`）之后使用 `Ref` 的地方，都先用 `ref.mounted` 检查一下，
+或者用 `ref.onDispose` 取消尚未完成的工作：
+
+```dart no-analyze
+@riverpod
+class Example extends _$Example {
+  @override
+  Future<int> build() async {
+    final value = await fetchSomething();
+
+    // 提供者程序可能已在 `await` 期间被释放。
+    if (!ref.mounted) return value;
+
+    // 这里可以安全地再次使用 `ref`。
+    ref.read(anotherProvider);
+
+    return value;
+  }
+}
+```
+
+<!---
+## StateProvider, StateNotifierProvider, and ChangeNotifierProvider are moved to a new import
+-->
+## StateProvider、StateNotifierProvider 和 ChangeNotifierProvider 移到了新的导入路径 {#stateprovider-statenotifierprovider-and-changenotifierprovider-are-moved-to-a-new-import}
+
+<!---
+In Riverpod 3.0, `StateProvider`, `StateNotifierProvider`, and `ChangeNotifierProvider` are considered "legacy".  
+They are not removed, but are no longer part of the main API. This is to discourage their use
+in favor of the new `Notifier` API.
+-->
+在 Riverpod 3.0 中，`StateProvider`、`StateNotifierProvider` 和 `ChangeNotifierProvider` 被视为“遗留”API。  
+它们没有被移除，但不再属于主 API。这样做是为了引导大家
+改用新的 `Notifier` API。
+
+<!---
+To keep using them, you need to change your imports to one of the following:
+-->
+如果想继续使用它们，需要把导入改为以下之一：
+
+```dart
+import 'package:hooks_riverpod/legacy.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:riverpod/legacy.dart';
+```
+
+<!---
+## Providers now all use == to filter updates
+-->
+## 所有提供者程序现在都使用 == 过滤更新 {#providers-now-all-use--to-filter-updates}
+
+<!---
+Before, Riverpod was inconsistent in how it filtered updates to providers.
+Some providers used `==` to filter updates, while others used `identical`.
+In Riverpod 3.0, [all providers now use `==` to filter updates](./whats_new.mdx#all-updateshouldnotify-now-use-).
+-->
+以前，Riverpod 过滤提供者程序更新的方式并不一致。
+有些提供者程序使用 `==` 过滤更新，有些则使用 `identical`。
+在 Riverpod 3.0 中，[所有提供者程序都改为使用 `==` 过滤更新](./whats_new.mdx#all-updateshouldnotify-now-use-)。
+
+<!---
+The most likely way for you to be impacted by this change is when using
+[StreamProvider]/[StreamNotifier], as now stream values will be filtered by `==`.
+If you need to, you can override `Notifier.updateShouldNotify` to customize the behavior.
+-->
+这项变更最可能影响到你的场景是使用
+[StreamProvider]/[StreamNotifier] 时，因为现在 Stream 发出的值也会经过 `==` 过滤。
+如有需要，可以重写 `Notifier.updateShouldNotify` 来自定义这一行为。
+
+<AutoSnippet
+  language="dart"
+  codegen={`
+  @riverpod
+  class TodoList extends _$TodoList {
+    @override
+    Stream<Todo> build() => Stream(...);
+  
+    @override
+    bool updateShouldNotify(AsyncValue<Todo> previous, AsyncValue<Todo> next) {
+      // 自定义实现
+      return true;
+    }
+  }
+  `}
+  
+  raw={`
+  class TodoList extends StreamNotifier<Todo> {
+    @override
+    Stream<Todo> build() => Stream(...);
+  
+    @override
+    bool updateShouldNotify(AsyncValue<Todo> previous, AsyncValue<Todo> next) {
+      // 自定义实现
+      return true;
+    }
+  }
+  `}
+></AutoSnippet>
+
+
+<!---
+In the scenario where you didn't use a `Notifier`, you can refactor your provider in its notifier equivalent
+(Such as converting [StreamProvider] to [StreamNotifierProvider]).
+-->
+如果你没有使用 `Notifier`，可以把提供者程序重构为对应的通知者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#notifier--通知者程序" title="译名说明：notifier">注</a></sup>版本
+（例如把 [StreamProvider] 改为 [StreamNotifierProvider]）。
+
+
+<!---
+## ProviderObserver has its interface slightly changed
+-->
+## ProviderObserver 的接口略有变化 {#providerobserver-has-its-interface-slightly-changed}
+
+<!---
+For the sake of [mutations](./whats_new.mdx#mutations-experimental), 
+the [ProviderObserver] interface has changed slightly.
+-->
+为了支持[突变（mutation）](./whats_new.mdx#mutations-experimental)，
+[ProviderObserver] 的接口略有调整。
+
+<!---
+Instead of two separate parameters for [ProviderContainer] and [ProviderBase], 
+a single `ProviderObserverContext` object is passed.
+This object contains both the container, provider, and extra information (such as the associated mutation).
+-->
+原先 [ProviderContainer] 和 [ProviderBase] 是两个独立的参数，
+现在改为传入单个 `ProviderObserverContext` 对象。
+该对象包含容器、提供者程序以及额外信息（例如关联的突变<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#mutation--突变" title="译名说明：mutation">注</a></sup>）。
+
+<!---
+To migrate, you need to update all methods of your observers like so:
+-->
+迁移时，需要像下面这样更新观察者中的所有方法：
+
+```diff
+final class MyObserver extends ProviderObserver {
+  @override
+-  void didAddProvider(ProviderBase provider, Object? value, ProviderContainer container) {
++  void didAddProvider(ProviderObserverContext context, Object? value) {
+    // ...
+  }
+}
+```
+
+<!---
+## Simplified Ref and removed Ref subclasses
+-->
+## 简化了 Ref，并移除了 Ref 的子类 {#simplified-ref-and-removed-ref-subclasses}
+
+<!---
+For the sake of simplification, [Ref] has lost its type parameter, and all properties/methods that were
+using the type parameter have been moved to [Notifier]s.  
+-->
+为了简化 API，[Ref] 去掉了类型参数，所有用到该类型参数的属性和方法
+都移到了 [Notifier] 中。  
+
+<!---
+Specifically, `ProviderRef.state`, `Ref.listenSelf` and `FutureProviderRef.future` should be replaced by
+`Notifier.state`, `Notifier.listenSelf` and `AsyncNotifier.future` respectively.
+-->
+具体来说，`ProviderRef.state`、`Ref.listenSelf` 和 `FutureProviderRef.future` 应分别替换为
+`Notifier.state`、`Notifier.listenSelf` 和 `AsyncNotifier.future`。
+
+<AutoSnippet
+  language="dart"
+  codegen={`
+  // 之前：
+  @riverpod
+  Future<int> value(ValueRef ref) async {
+    ref.listen(anotherProvider, (previous, next) {
+      ref.state++;
+    });
+    
+    ref.listenSelf((previous, next) {
+      print('Log: $previous -> $next');
+    });
+    
+    ref.future.then((value) {
+      print('Future: $value');
+    });
+  
+    return 0;
+  }
+  
+  // 之后
+  @riverpod
+  class Value extends _$Value {
+    @override
+    Future<int> build() async {
+      ref.listen(anotherProvider, (previous, next) {
+        state = AsyncData((state.valueOrNull ?? 0) + 1);
+      });
+    
+      listenSelf((previous, next) {
+        print('Log: $previous -> $next');
+      });
+    
+      future.then((value) {
+        print('Future: $value');
+      });
+    
+      return 0;
+    }
+  }
+  `}
+  
+  raw={`
+  // 之前：
+  final valueProvider = FutureProvider<int>((ref) async {
+    ref.listen(anotherProvider, (previous, next) {
+      ref.state++;
+    });
+    
+    ref.listenSelf((previous, next) {
+      print('Log: $previous -> $next');
+    });
+    
+    ref.future.then((value) {
+      print('Future: $value');
+    });
+  
+    return 0;
+  });
+  
+  // 之后
+  class Value extends AsyncNotifier<int> {
+    @override
+    Future<int> build() async {
+      ref.listen(anotherProvider, (previous, next) {
+        state = AsyncData((state.valueOrNull ?? 0) + 1);
+      });
+    
+      listenSelf((previous, next) {
+        print('Log: $previous -> $next');
+      });
+    
+      future.then((value) {
+        print('Future: $value');
+      });
+    
+      return 0;
+    }
+  }
+  final valueProvider = AsyncNotifierProvider<Value, int>(Value.new);
+  `}
+></AutoSnippet>
+
+<!---
+Similarly, all [Ref] subclasses are removed (such as but not limited to `ProviderRef`, `FutureProviderRef`, etc).
+-->
+同样，所有 [Ref] 的子类都被移除了（包括但不限于 `ProviderRef`、`FutureProviderRef` 等）。
+
+<!---
+This primarily affects code-generation. Instead of `MyProviderRef`, you can now use `Ref` directly:
+-->
+这主要影响代码生成。现在可以直接使用 `Ref`，而不再使用 `MyProviderRef`：
+
+```diff
+@riverpod
+-int example(ExampleRef ref) {
++int example(Ref ref) {
+  // ...
+}
+```
+
+<!---
+## AutoDispose interfaces are removed.
+-->
+## 移除了 AutoDispose 系列接口 {#autodispose-interfaces-are-removed}
+
+<!---
+The auto-dispose feature is simplified. Instead of relying on a clone of all interfaces,
+interfaces are unified. In short, instead of `AutoDisposeProvider`, `AutoDisposeNotifier`, 
+etc, you now have `Provider`, `Notifier`, etc. The behavior is the same, but the API is simplified.
+-->
+自动释放功能得到了简化。不再为每个接口都复制一份自动释放版本，
+而是把接口统一了起来。简而言之，不再有 `AutoDisposeProvider`、`AutoDisposeNotifier`
+等，现在只有 `Provider`、`Notifier` 等。行为不变，但 API 更简单。
+
+<!---
+To easily migrate, you can do a case-sensitive replace of `AutoDispose` to ` ` (empty string).
+-->
+要快速迁移，可以区分大小写地把 `AutoDispose` 全部替换为 ` `（空字符串）。
+
+<!---
+## The family variant of Notifiers is removed
+-->
+## 移除了通知者程序的 family 变体 {#the-family-variant-of-notifiers-is-removed}
+
+<!---
+In the same vein as the previous point, the family variant of Notifiers has been removed.
+Now, we only use `Notifier`/`AsyncNotifier`/`StreamNotifier`, and `FamilyNotifier`/... have been removed.
+-->
+与上一点同理，通知者程序的 family 变体也被移除了。
+现在只保留 `Notifier`/`AsyncNotifier`/`StreamNotifier`，`FamilyNotifier` 等已被移除。
+
+<!---
+To migrate, you will need to replace:
+- `FamilyNotifier` -> `Notifier`
+- `FamilyAsyncNotifier` -> `AsyncNotifier`
+- `FamilyStreamNotifier` -> `StreamNotifier`
+-->
+迁移时，需要做如下替换：
+- `FamilyNotifier` -> `Notifier`
+- `FamilyAsyncNotifier` -> `AsyncNotifier`
+- `FamilyStreamNotifier` -> `StreamNotifier`
+
+<!---
+Then, you will need to:
+- Remove the parameter from the `build` method
+- Add a constructor on your Notifier
+-->
+然后还需要：
+- 去掉 `build` 方法的参数
+- 为通知者程序添加构造函数
+
+<!---
+An example of this migration is as follows:
+-->
+迁移示例如下：
+
+```diff
+final provider = NotifierProvider.family<CounterNotifier, int, String>(CounterNotifier.new);
+
+-class CounterNotifier extends FamilyNotifier<int, String> {
++class CounterNotifier extends Notifier<int> {
++  CounterNotifier(this.arg);
++  final String arg;
+
+   @override
+-  int build(String arg) {
++  int build() {
+     // 按需使用 `arg`
+      return 0;
+   }
+}
+```
+
+:::info
+
+<!---
+This applies to Notifiers written by hand.
+With code generation, a `@riverpod` class keeps its parameters on `build`
+(for example `int build(String arg)`), and the generated base class also
+exposes them as getters, so other methods can read `arg` too.
+See [Family](concepts2/family) for an example.
+-->
+以上适用于手写的通知者程序。
+使用代码生成时，`@riverpod` 类的参数仍然写在 `build` 上
+（例如 `int build(String arg)`），生成的基类还会把这些参数
+以 getter 的形式对外提供，因此其他方法也能读取 `arg`。
+示例请参阅 [Family](concepts2/family)。
+:::
+
+<!---
+## Provider failures are now rethrown as ProviderExceptions
+-->
+## 提供者程序的失败现在会以 ProviderException 重新抛出 {#provider-failures-are-now-rethrown-as-providerexceptions}
+
+<!---
+In Riverpod 3.0, all provider failures are [rethrown as `ProviderException`s](./whats_new.mdx#when-reading-a-provider-results-in-an-exception-the-error-is-now-wrapped-in-a-providerexception). 
+This means that if a provider fails to compute its value, reading it will throw a `ProviderException` instead of the original error.
+-->
+在 Riverpod 3.0 中，提供者程序的所有失败都会[以 `ProviderException` 重新抛出](./whats_new.mdx#when-reading-a-provider-results-in-an-exception-the-error-is-now-wrapped-in-a-providerexception)。
+也就是说，如果提供者程序计算值失败，读取它时抛出的将是 `ProviderException`，而不是原始错误。
+
+<!---
+This can impact you if you were relying on the original error type to handle specific errors.
+To migrate, you can catch the `ProviderException` and extract the original error from it:
+-->
+如果你依赖原始错误类型来处理特定错误，就会受到影响。
+迁移时，可以捕获 `ProviderException` 并从中取出原始错误：
+
+```diff
+try {
+  await ref.read(myProvider.future);
+-} on NotFoundException {
+-  // 处理 `NotFoundException`
++} on ProviderException catch (e) {
++  if (e.exception is NotFoundException) {
++    // 处理 `NotFoundException`
++  }
+}
+```
+
+:::info
+
+<!---
+This is only necessary if you were explicitly relying on try/catch to handle such error.
+-->
+只有当你显式依赖 try/catch 处理这类错误时，才需要这样修改。
+
+<!---
+If you are using [AsyncValue] to check for errors, you don't need to change anything:
+-->
+如果你使用 [AsyncValue] 检查错误，则无需任何改动：
+
+```dart
+AsyncValue<int> value = ref.watch(myProvider);
+if (value.error is NotFoundException) {
+  // 处理 `NotFoundException`
+  // 这种写法目前仍然有效
+}
+```
+:::
+
+
+[TickerMode]: https://api.flutter.dev/flutter/widgets/TickerMode-class.html
+[StreamProvider]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/StreamProvider-class.html
+[StreamNotifier]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/StreamNotifier-class.html
+[StreamNotifierProvider]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/StreamNotifierProvider-class.html
+[ProviderObserver]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/ProviderObserver-class.html
+[ProviderContainer]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/ProviderContainer-class.html
+[ProviderBase]: https://pub.dev/documentation/flutter_riverpod/latest/misc/ProviderBase-class.html
+[Ref]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/Ref-class.html
+[Notifier]: https://pub.dev/documentation/flutter_riverpod/latest/flutter_riverpod/Notifier-class.html
+[ProviderException]: https://pub.dev/documentation/flutter_riverpod/latest/misc/ProviderException-class.html

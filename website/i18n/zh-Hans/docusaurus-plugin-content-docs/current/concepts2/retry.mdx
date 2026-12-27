@@ -1,0 +1,236 @@
+---
+title: 自动重试
+description: "在 Riverpod 中，提供者程序失败时会自动重试。"
+---
+import { Link } from "/src/components/Link";
+import {
+  AutoSnippet,
+} from "/src/components/CodeSnippet";
+
+<!---
+In Riverpod, <Link documentID="concepts2/providers"/> are automatically retried when they fail.
+-->
+在 Riverpod 中，<Link documentID="concepts2/providers"/> 失败时会自动重试。
+
+<!---
+A retry is attempted when an exception is thrown during the provider's computation.
+The retry logic can be customized either on a per-provider basis or globally for all providers.
+-->
+当提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>在计算过程中抛出异常时，就会尝试重试。
+重试逻辑既可以针对单个提供者程序自定义，也可以对所有提供者程序全局配置。
+
+<!---
+By default, a provider can be retried up to 10 times, with an exponential backoff 
+going from 200ms to 6.4 seconds.
+For the full details about the default retry logic, see [retry].
+-->
+默认情况下，一个提供者程序最多重试 10 次，并采用从 200 毫秒到 6.4 秒的指数退避。
+关于默认重试逻辑的完整细节，请参阅 [retry]。
+
+<!---
+## Customizing retry logic
+-->
+## 自定义重试逻辑 {#customizing-retry-logic}
+
+<!---
+A custom retry logic can be provided either for the full application or for a specific provider.
+-->
+你可以为整个应用或某个特定的提供者程序提供自定义的重试逻辑。
+
+<!---
+The implementation is the same for both cases: Custom retry logic is a function that is expected
+to return a `Duration?` value ; which indicates the delay before the next retry (or `null` to stop retrying).
+-->
+两种情况的实现方式相同：自定义重试逻辑是一个返回 `Duration?` 的函数，
+返回值表示下次重试前的延迟（返回 `null` 则停止重试）。
+
+<!---
+The following implements a custom [retry] function, which
+will retry up to 5 times, with an exponential backoff starting at 200ms, and ignores
+[ProviderException]s
+-->
+下面实现了一个自定义的 [retry] 函数，它最多重试 5 次，
+采用从 200 毫秒开始的指数退避，并忽略 [ProviderException]：
+
+```dart
+Duration? myRetry(int retryCount, Object error) {
+  // 尝试 5 次后停止重试
+  if (retryCount >= 5) return null;
+  // 忽略 `ProviderException`
+  if (error is ProviderException) return null;
+
+  return Duration(milliseconds: 200 * (1 << retryCount)); // 指数退避
+}
+```
+
+<!---
+This function can then be used either inside providers to update the retry logic
+for that specific provider:
+-->
+这个函数既可以在提供者程序中使用，以修改该提供者程序的重试逻辑：
+
+<AutoSnippet
+  codegen={`
+  // highlight-next-line
+  @Riverpod(retry: myRetry)
+  int myProvider(Ref ref) {
+    return 0;
+  }
+  `}
+  raw={`final myProvider = Provider<int>(
+    // highlight-next-line
+    retry: myRetry,
+    (ref) => 0,
+  );
+  `}
+/>
+
+<!---
+Or globally by passing it to <Link documentID="concepts2/containers" />:
+-->
+也可以传给 <Link documentID="concepts2/containers" />，从而全局生效：
+
+```dart continued
+// 纯 Dart 代码
+final container = ProviderContainer(
+  // highlight-next-line
+  retry: myRetry,
+);
+
+// ...
+
+// Flutter 代码
+runApp(
+  ProviderScope(
+    // highlight-next-line
+    retry: myRetry,
+    child: MyApp(),
+  ),
+);
+```
+
+<!---
+### Disabling retry
+-->
+### 禁用重试 {#disabling-retry}
+
+<!---
+Disabling retry is as simple as always retuning `null` in the retry function.
+If you wish to disable retry for all your application, do:
+-->
+禁用重试非常简单，只需让重试函数始终返回 `null`。
+如果你想为整个应用禁用重试，可以这样写：
+
+```dart
+runApp(
+  ProviderScope(
+    // highlight-next-line
+    retry: (retryCount, error) => null,
+    child: MyApp(),
+  ),
+);
+```
+
+<!---
+## About the default retry logic
+-->
+## 关于默认的重试逻辑 {#about-the-default-retry-logic}
+
+<!---
+The default retry logic is designed to be a more more clever than a naive "if fail, retry".
+In particular, it will not retry [Error]s and [ProviderException]s.
+-->
+默认的重试逻辑比简单粗暴的“失败就重试”要聪明一些。
+特别是，它不会对 [Error] 和 [ProviderException] 进行重试。
+
+<!---
+Errors are not retried, because they are not recoverable. They indicate a bug in the code, and retrying
+would not help. Retrying in those cases would just pollute the logs with useless retry attempts.
+-->
+不重试 Error，是因为 Error 无法恢复：它表示代码中存在 bug，重试也无济于事。
+在这种情况下重试，只会让无用的重试记录污染日志。
+
+<!---
+As for ProviderExceptions, those are not retried because they indicate
+that a provider did not fail, but instead rethrow an exception from a failed provider. Consider:
+-->
+至于 ProviderException，不重试是因为它表示这个提供者程序本身并没有失败，
+而只是重新抛出了另一个失败的提供者程序的异常。例如：
+
+<AutoSnippet
+  codegen={`
+  @riverpod
+  int failed(Ref ref) {
+    throw Exception('This provider always fails');
+  }
+  
+  @riverpod
+  int myProvider(Ref ref) {
+    // 该提供者程序依赖一个失败的提供者程序，
+    // 因此会抛出 ProviderException
+    return ref.watch(failedProvider);
+  }
+  `}
+  raw={`
+  final failedProvider = Provider<int>(
+    (ref) => throw Exception('This provider always fails'),
+  );
+  
+  final myProvider = Provider<int>(
+    // 该提供者程序依赖一个失败的提供者程序，
+    // 因此会抛出 ProviderException
+    (ref) => ref.watch(failedProvider),
+  );
+  `}
+/>
+
+<!---
+In this example, although `myProvider` fails, it is not responsible for the failure.
+Retrying it would not help. Instead, it is `failedProvider` that should be retried.
+-->
+在这个例子中，虽然 `myProvider` 失败了，但失败的责任并不在它。
+重试它没有任何帮助，真正应该重试的是 `failedProvider`。
+
+<!---
+This implies that if you disable retry for `failedProvider`, then `myProvider` will also not be retried.
+-->
+这也意味着，如果你为 `failedProvider` 禁用了重试，那么 `myProvider` 也不会被重试。
+
+<!---
+## Awaiting for retries to complete
+-->
+## 等待重试完成 {#awaiting-for-retries-to-complete}
+
+<!---
+You may be aware that you can await for asynchronous providers to complete, by using [FutureProvider.future]:
+-->
+你可能已经知道，可以通过 [FutureProvider.future] 等待异步提供者程序完成：
+
+```dart
+final value = await ref.watch(myProvider.future);
+```
+
+<!---
+But you may wonder how automatic retry interacts with this.
+-->
+但你可能会好奇，自动重试与它是如何配合的。
+
+<!---
+In short, when an asynchronous provider fails and is retried, the associated future
+will keep waiting until either:
+- all retries are exhausted, or
+- the provider succeeds.
+-->
+简而言之，当异步提供者程序失败并被重试时，与之关联的 future 不会马上完成，而是等到下面任一情况发生：
+- 所有重试次数都已用完，或者
+- 提供者程序成功。
+
+<!---
+This ensures that `await ref.watch(myProvider.future)` skips the intermediate failures.
+-->
+这确保了 `await ref.watch(myProvider.future)` 会跳过中间的失败。
+
+[retry]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderContainer/retry.html
+[ProviderException]: https://pub.dev/documentation/hooks_riverpod/latest/misc/ProviderException-class.html
+[Error]: https://api.dart.dev/stable/2.19.6/dart-core/Error-class.html
+[FutureProvider.future]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/FutureProvider/future.html

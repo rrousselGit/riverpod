@@ -4,8 +4,10 @@
 # Paths are relative to the repository root.
 
 # Globs of the files whose links are not checked: the translations of the
-# docs, which may be out of date.
+# docs, which may be out of date, and the fork of dart_mutant, whose README
+# links files that the published package does not have.
 ignored:
+  - tools/dart_mutant/**
   - website/i18n/**
 
 # What the links that are not checked start with.

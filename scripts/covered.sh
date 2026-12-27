@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks that the tests cover every changed line of a package's lib/ folder,
 # using the coverage/lcov.info that `scripts/test.sh --coverage` left in it.
+# That report only counts the lines that the test of each file runs (see
+# scripts/coverage.sh): a line that only other tests run is not covered.
 # Changes are taken from where the current branch forked from REF up to the
 # working tree, untracked files included.
 #
@@ -9,9 +11,14 @@
 # not code that runs, and pass. A changed file missing from the data, which no
 # test loaded, fails too.
 #
-# Exempt are example packages (see is_example), packages tested in a browser
-# (no coverage is collected there), tests, generated files, and files with
-# only directives (export/import/library/part).
+# Exempt are example packages (see is_example), vendored packages (see
+# is_vendored), whose tests are those of their upstream, files whose tests
+# only run in a browser (no coverage is collected there; see
+# tested_in_browser_only), tests, generated files,
+# files with only directives (export/import/library/part), and files tested
+# from another package, such as the lints of riverpod_lint, tested through the
+# fixtures of riverpod_lint_flutter_test (see test_files_for): the coverage of
+# PACKAGE does not include those tests.
 #
 # Usage: scripts/covered.sh [--base REF] PACKAGE...
 #   --base REF  Ref to compare against (default: origin/master; fetched if
@@ -62,16 +69,20 @@ changed_lines() {
 status=0
 for package in "$@"; do
   is_example "$package" && continue
-  [ "$(test_runner "$package")" = chrome ] && continue
+  is_vendored "$package" && continue
   lines="$(changed_lines "$package")" || die "could not list the changes since $base"
   [ -n "$lines" ] || continue
 
-  # Drops generated and directives-only files, which need no coverage.
+  # Drops generated and directives-only files, which need no coverage, and
+  # files tested from another package or only in a browser, whose coverage
+  # this one lacks.
   kept=""
   while IFS= read -r path; do
     [ -f "$path" ] || continue
     is_generated "$path" && continue
     is_directives_only "$path" && continue
+    test_files_for "$package" "${path#"$package/lib/"}" | grep -vq "^$package/" && continue
+    tested_in_browser_only "$package" "${path#"$package/lib/"}" && continue
     kept="$kept$path
 "
   done < <(cut -f 1 <<<"$lines" | sort -u)
@@ -121,9 +132,9 @@ for package in "$@"; do
     }
   ' "$lcov" - <<<"$lines" | sort)"
   if [ -n "$report" ]; then
-    printf 'These changed lines of %s are not covered by its tests (since %s):\n%s\n' \
+    printf 'These changed lines of %s are not covered by the test of their file (since %s):\n%s\n' \
       "$package" "$base" "$report" >&2
-    printf 'Add tests that run them. Re-check with: scripts/test.sh --coverage %s && scripts/covered.sh --base %s %s\n\n' \
+    printf 'Add tests that run them to the test of their file (lib/src/x.dart -> test/src/x_test.dart). Re-check with: scripts/test.sh --coverage %s && scripts/covered.sh --base %s %s\n\n' \
       "$package" "$base" "$package" >&2
     status=1
   fi

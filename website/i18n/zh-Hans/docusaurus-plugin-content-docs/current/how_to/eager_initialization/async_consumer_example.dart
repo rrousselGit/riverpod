@@ -1,0 +1,29 @@
+// ignore_for_file: unused_element
+
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+final myProvider = FutureProvider<int>((ref) => 0);
+
+/* SNIPPET START */
+class _EagerInitialization extends ConsumerWidget {
+  const _EagerInitialization({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final result = ref.watch(myProvider);
+
+    // {@template states}
+    // 处理错误状态和加载状态
+    // {@endtemplate}
+    if (result.isLoading) {
+      return const CircularProgressIndicator();
+    } else if (result.hasError) {
+      return const Text('Oopsy!');
+    }
+
+    return child;
+  }
+}
+/* SNIPPET END */

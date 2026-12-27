@@ -1,0 +1,127 @@
+---
+title: 如何减少提供者程序/widget 的重建
+version: 1
+description: "利用目前所学的内容，我们已经可以构建一个功能完整的应用了。不过，你可能会对性能有些疑问。"
+---
+
+import { AutoSnippet } from "/src/components/CodeSnippet";
+import select from "./select/select";
+import selectAsync from "./select/select_async";
+
+<!---
+With everything we've seen so far, we can already build a fully functional
+application. However, you may have questions regarding performance.
+-->
+利用目前所学的内容，我们已经可以构建一个功能完整的应用了。
+不过，你可能会对性能有些疑问。
+
+<!---
+In this page, we will cover a few tips and tricks to possibly optimize your code.
+-->
+本页将介绍一些可能有助于优化代码的技巧。
+
+:::caution
+
+<!---
+Before doing any optimization, make sure to benchmark your application.
+The added complexity of the optimizations may not be worth minor gains.
+-->
+在进行任何优化之前，请务必先对应用做基准测试。
+优化会增加代码的复杂度，为了一点点收益可能并不值得。
+:::
+
+<!---
+## Filtering widget/provider rebuild using "select".
+-->
+## 使用 select 过滤 widget/提供者程序的重建 {#filtering-widgetprovider-rebuild-using-select}
+
+<!---
+You may have noticed that, by default, using `ref.watch` causes
+consumers/providers to rebuild whenever _any_ of the properties of an
+object changes.  
+For instance, watching a `User` and only using its "name" will still cause
+the consumer to rebuild if the "age" changes.
+-->
+你可能已经注意到，默认情况下，只要对象的*任何*属性发生变化，
+使用 `ref.watch` 都会导致消费者/提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>重建。  
+例如，观察一个 `User` 却只用到了它的 `name`，那么当 `age` 变化时，消费者仍然会重建。
+
+<!---
+But in case you have a consumer using only a subset of the properties,
+you want to avoid rebuilding the widget when the other properties change.
+-->
+但如果某个消费者只用到了部分属性，你会希望其他属性变化时不要重建这个 widget。
+
+<!---
+This can be achieved by using the `select` functionality of providers.  
+When doing so, `ref.watch` will no-longer return the full object,
+but rather the selected properties.  
+And your consumers/providers will now rebuild only if those selected
+properties change.
+-->
+这可以通过提供者程序的 `select` 功能来实现。  
+这样一来，`ref.watch` 将不再返回完整的对象，而是返回所选择的属性。  
+你的消费者/提供者程序也只会在这些所选属性发生变化时才重建。
+
+<AutoSnippet {...select} />
+
+:::info
+
+<!---
+It is possible to call `select` as many times as you wish.
+You are free to call it once per property you desire.
+-->
+`select` 可以调用任意多次。
+你可以为每个需要的属性各调用一次。
+:::
+
+:::caution
+
+<!---
+The selected properties are expected to be immutable.
+Returning a `List` and then mutating that list will not trigger a rebuild.
+-->
+所选择的属性应当是不可变的。
+返回一个 `List` 然后突变<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#mutation--突变" title="译名说明：mutation">注</a></sup>这个列表，并不会触发重建。
+:::
+
+:::caution
+
+<!---
+Using `select` slightly slows down individual read operations and
+increases the complexity of your code by a tiny bit.
+It may not be worth using it if those "other properties"
+rarely change.
+-->
+使用 `select` 会让单次读取操作稍微变慢，也会让代码略微复杂一些。
+如果那些“其他属性”很少变化，可能就不值得使用它。
+:::
+
+<!---
+### Selecting asynchronous properties
+-->
+### 选择异步属性 {#selecting-asynchronous-properties}
+
+<!---
+In case you are trying to optimize a provider listening to another provider,
+chances are that other provider is asynchronous.
+-->
+如果你要优化的提供者程序监听了另一个提供者程序，那么后者多半是异步的。
+
+<!---
+Normally, you would `ref.watch(anotherProvider.future)` to get the value.  
+The issue is, `select` will apply on an `AsyncValue` – which is not something
+you can await.
+-->
+通常，你会用 `ref.watch(anotherProvider.future)` 来获取值。  
+问题在于，`select` 作用的对象是 `AsyncValue`，而 `AsyncValue` 是不能 await 的。
+
+<!---
+For this purpose, you can instead use `selectAsync`. It is unique to asynchronous
+code, and enables performing a `select` operation on the data emitted by a provider.  
+Its usage is similar to that of `select`, but returns a `Future` instead:
+-->
+为此，你可以改用 `selectAsync`。它专用于异步代码，可以对提供者程序发出的数据执行 `select` 操作。  
+它的用法与 `select` 类似，只是返回的是一个 `Future`：
+
+<AutoSnippet {...selectAsync} />

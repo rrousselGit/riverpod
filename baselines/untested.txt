@@ -5,11 +5,6 @@ packages/internal_lint/lib/src/lints/avoid_sub_read.dart
 packages/internal_lint/lib/src/lints/show_all.dart
 packages/internal_lint/lib/src/lints/visitors.dart
 packages/lint_visitor_generator/lib/builder.dart
-packages/riverpod/lib/src/common/env.dart
-packages/riverpod/lib/src/common/internal_lints.dart
-packages/riverpod/lib/src/common/listenable.dart
-packages/riverpod/lib/src/common/pragma.dart
-packages/riverpod/lib/src/common/tenable.dart
 packages/riverpod/lib/src/core/base_ref.dart
 packages/riverpod/lib/src/core/provider/functional_provider.dart
 packages/riverpod_analyzer_utils/lib/src/analyzer_utils.dart
@@ -37,7 +32,6 @@ packages/riverpod_analyzer_utils/lib/src/nodes/widgets/widget.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/core.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/generator.dart
-packages/riverpod_analyzer_utils/lib/src/riverpod_types/legacy_providers.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/providers.dart
 packages/riverpod_analyzer_utils/lib/src/riverpod_types/widgets.dart
 packages/riverpod_analyzer_utils/lib/src/type_checker.dart
@@ -63,17 +57,3 @@ packages/riverpod_generator/lib/src/templates/notifier.dart
 packages/riverpod_generator/lib/src/templates/parameters.dart
 packages/riverpod_generator/lib/src/templates/provider_variable.dart
 packages/riverpod_generator/lib/src/templates/template.dart
-packages/riverpod_lint/lib/main.dart
-packages/riverpod_lint/lib/src/assists/consumers/convert_to_stateful_base_widget.dart
-packages/riverpod_lint/lib/src/assists/consumers/convert_to_stateless_base_widget.dart
-packages/riverpod_lint/lib/src/assists/consumers/convert_to_widget_utils.dart
-packages/riverpod_lint/lib/src/assists/providers/class_based_to_functional_provider.dart
-packages/riverpod_lint/lib/src/assists/providers/functional_to_class_based_provider.dart
-packages/riverpod_lint/lib/src/assists/wrap/wrap_with_consumer.dart
-packages/riverpod_lint/lib/src/assists/wrap/wrap_with_provider_scope.dart
-packages/riverpod_lint/lib/src/debug.dart
-packages/riverpod_lint/lib/src/imports.dart
-packages/riverpod_lint/lib/src/node.dart
-packages/riverpod_lint/lib/src/object_utils.dart
-packages/riverpod_lint/lib/src/offsets.dart
-packages/riverpod_lint/lib/src/riverpod_custom_lint.dart

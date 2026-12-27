@@ -1,4 +1,5 @@
 // dart format off
+// ignore_for_file: unused_local_variable
 
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,7 +15,7 @@ Future<String> example(Ref ref) async {
   // If the request failed (and threw an exception), then when the provider stops being
   // listened to, the state will be destroyed.
   // {@endtemplate}
-  ref.keepAlive();
+  final link = ref.keepAlive();
 
   // {@template closeLink}
   // We can use the `link` to restore the auto-dispose behavior with:

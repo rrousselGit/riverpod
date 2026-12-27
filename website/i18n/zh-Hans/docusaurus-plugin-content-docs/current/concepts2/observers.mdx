@@ -1,0 +1,104 @@
+---
+title: ProviderObservers
+description: "ProviderObserver 是用来观察应用中提供者程序生命周期事件的对象。观察者通常用于日志记录、数据分析或调试。"
+---
+import { Link } from "/src/components/Link";
+import CodeBlock from "@theme/CodeBlock";
+import logger from "!!raw-loader!./provider_observer_logger.dart";
+import { trimSnippet } from "/src/components/CodeSnippet";
+
+<!---
+A [ProviderObserver] is an object used to observe provider lifecycle events in the application.
+They are generally used for logging, analytics, or debugging purposes. 
+-->
+[ProviderObserver] 是用来观察应用中提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>生命周期事件的对象。
+观察者通常用于日志记录、数据分析或调试。
+
+<!---
+## Usage
+-->
+## 用法 {#usage}
+
+<!---
+To use a [ProviderObserver], you need to extend the class and override the life-cycles you want to observe.
+There are many methods available. It is recommended to check its [documentation][ProviderObserver] for more details.
+-->
+要使用 [ProviderObserver]，需要继承这个类，并重写想观察的生命周期方法。
+可用的方法有很多，建议查阅 [ProviderObserver 的文档][ProviderObserver]了解详情。
+
+<!---
+## Example: Logger
+-->
+## 示例：日志记录器 {#example-logger}
+
+<!---
+The following observer logs all state changes of any provider in the application:
+-->
+下面的观察者会记录应用中所有提供者程序的状态变化：
+
+<CodeBlock>{trimSnippet(logger)}</CodeBlock>
+
+<!---
+Now, every time the value of our provider is updated, the logger will log it:
+-->
+现在，每当提供者程序的值更新时，日志记录器都会把它记录下来：
+
+```
+{
+  "provider": "Provider<int>",
+  "newValue": "1"
+}
+```
+
+<!---
+To improve debugging, you can optionally give your providers a name:  
+-->
+为了方便调试，你还可以给提供者程序起个名字：  
+```dart
+final myProvider = Provider<int>((ref) => 0, name: 'MyProvider');
+```
+
+<!---
+With this change, the log becomes:
+-->
+这样修改后，日志会变成：
+```
+{
+  "provider": "MyProvider",
+  "newValue": "1"
+}
+```
+
+:::tip
+
+<!---
+When using code-generation, a name is automatically assigned to providers.
+-->
+使用代码生成时，提供者程序会被自动赋予名字。
+:::
+
+
+:::note
+
+<!---
+If the state of a provider is mutated, (typically Lists, combined with [Ref.notifyListeners]),
+it is likely that `didUpdateProvider` will receive `previousValue` and `newValue` as the same value.
+-->
+如果提供者程序的状态是被原地突变<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#mutation--突变" title="译名说明：mutation">注</a></sup>的（即直接修改对象本身，常见于 List 配合 [Ref.notifyListeners] 使用），
+那么 `didUpdateProvider` 收到的 `previousValue` 和 `newValue` 很可能是同一个值。
+
+<!---
+This happens because Dart updates objects by "reference".
+If you want to change this, you will have to clone your objects before mutating them.
+-->
+这是因为 Dart 是按“引用”修改对象的。
+如果想避免这种情况，就需要在突变对象之前先复制一份。
+:::
+
+
+
+
+[ProviderContainer]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderContainer-class.html
+[ProviderScope]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderScope-class.html
+[ProviderObserver]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/ProviderObserver-class.html
+[Ref.notifyListeners]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/notifyListeners.html

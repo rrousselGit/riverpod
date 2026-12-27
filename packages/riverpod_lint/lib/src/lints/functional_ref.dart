@@ -5,7 +5,6 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -130,7 +129,7 @@ class FunctionalRefFix extends ResolvedCorrectionProducer {
 
     await builder.addDartFileEdit(file, (builder) {
       final ref = builder.importRef();
-      final typeAnnotation = typeAnnotationFor(refNode);
+      final typeAnnotation = refNode.type;
       // No type specified, adding it.
       if (typeAnnotation == null) {
         builder.addSimpleInsertion(refNode.name!.offset, '$ref ');
@@ -140,16 +139,4 @@ class FunctionalRefFix extends ResolvedCorrectionProducer {
       builder.addSimpleReplacement(range.node(typeAnnotation), '$ref ');
     });
   }
-}
-
-extension LibraryForNode on AstNode {
-  LibraryElement get library => (root as CompilationUnit).library;
-}
-
-TypeAnnotation? typeAnnotationFor(FormalParameter param) {
-  if (param is RegularFormalParameter) {
-    return param.type;
-  }
-
-  throw UnimplementedError('Unknown parameter type: $param');
 }

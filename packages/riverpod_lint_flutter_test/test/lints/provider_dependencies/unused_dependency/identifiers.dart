@@ -1,0 +1,35 @@
+@TestFor.provider_dependencies
+library;
+
+import 'package:flutter/widgets.dart';
+// Imported up front so that the goldens do not show the fixes adding it.
+// ignore: unnecessary_import
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/experimental/scope.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../test_annotation.dart';
+
+part 'identifiers.g.dart';
+
+@riverpod
+int root(Ref ref) => 0;
+
+@Riverpod(dependencies: [])
+int dep(Ref ref) => 0;
+
+@Riverpod(dependencies: [])
+int dep2(Ref ref) => 0;
+
+// ignore: riverpod_lint/provider_dependencies
+@Dependencies([dep])
+void fn() {}
+
+@Dependencies([dep])
+class Identifiers extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    fn();
+    return const Placeholder();
+  }
+}

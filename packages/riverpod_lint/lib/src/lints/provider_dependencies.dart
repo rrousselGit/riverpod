@@ -105,12 +105,8 @@ class _FindNestedDependency extends RecursiveRiverpodAstVisitor {
 
   @override
   void visitProviderOverrideExpression(ProviderOverrideExpression node) {
-    // Disable the lint for overrides. But only if the override isn't
-    // `overrides: [provider]`.
-    if (node.node.safeCast<Expression>()?.providerListenable != null) {
-      super.visitProviderOverrideExpression(node);
-      return;
-    }
+    // Disable the lint for overrides. Only families can be used as an override
+    // on their own (`overrides: [family]`), and they are not listened to.
   }
 
   @override
@@ -474,14 +470,19 @@ class ProviderDependenciesFix extends ResolvedCorrectionProducer {
       // Argument list found, we are using the @Riverpod() annotation
 
       // We want to insert the "dependencies" parameter after the last
-      final insertOffset =
-          annotationArguments.arguments.lastOrNull?.end ??
-          annotationArguments.leftParenthesis.end;
-
-      builder.addSimpleInsertion(
-        insertOffset,
-        ', dependencies: $newDependencies',
-      );
+      // argument, if any.
+      final lastArgument = annotationArguments.arguments.lastOrNull;
+      if (lastArgument == null) {
+        builder.addSimpleInsertion(
+          annotationArguments.leftParenthesis.end,
+          'dependencies: $newDependencies',
+        );
+      } else {
+        builder.addSimpleInsertion(
+          lastArgument.end,
+          ', dependencies: $newDependencies',
+        );
+      }
     }
   }
 }

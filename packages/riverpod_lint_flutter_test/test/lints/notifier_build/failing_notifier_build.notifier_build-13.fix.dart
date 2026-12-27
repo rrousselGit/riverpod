@@ -2,7 +2,7 @@
 // ignore_for_file: type=lint, type=warning, todo
 // Offsets for "notifier_build":
 // 12: // ignore: riverpod_lint/notifier_build
-// 13: class <>ExampleProvider1 extends _$ExampleProvider1 {}
+// 13: class «ExampleProvider1» extends _$ExampleProvider1 {}
 // ```
 // @riverpod
 // // ignore: riverpod_lint/notifier_build

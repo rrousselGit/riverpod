@@ -216,42 +216,33 @@ class RiverpodDevtool {
     _pendingFrame!.events.add(event);
   }
 
+  // The currently mounted state, kept across frames so that each frame only
+  // folds its own events instead of the whole snapshot.
+  _Snapshot? _snapshot;
+
   // Fold incremental events into a snapshot without retaining disposed elements
   // or obsolete states. The snapshot forms frame zero when recording is enabled.
   void _compactFrames() {
     if (frames.isEmpty) return;
-    final containers = <ContainerId, ProviderContainerAddEvent>{};
-    final providers = <ElementId, Event>{};
-    final dependencies = <ElementId, ProviderDependencyChangeEvent>{};
-    for (final frame in frames) {
-      for (final event in frame.events) {
-        switch (event) {
-          case ProviderContainerAddEvent():
-            containers[event.containerId] = event;
-          case ProviderContainerDisposeEvent():
-            containers.remove(event.container.id);
-          case ProviderElementAddEvent(:final provider):
-          case ProviderElementUpdateEvent(:final provider):
-            providers[provider.elementId] = event;
-          case ProviderElementDisposeEvent(:final provider):
-            providers.remove(provider.elementId);
-            dependencies.remove(provider.elementId);
-          case ProviderDependencyChangeEvent(:final elementId):
-            dependencies[elementId] = event;
-        }
-      }
+    var snapshot = _snapshot;
+    final Iterable<Frame> newFrames;
+    if (snapshot != null && identical(frames.first, snapshot.frame)) {
+      newFrames = frames.skip(1);
+    } else {
+      snapshot = _snapshot = _Snapshot();
+      newFrames = frames;
     }
-    final snapshot = Frame(timestamp: frames.last.timestamp)..index = 0;
-    snapshot.events.addAll([
-      ...containers.values,
-      ...providers.values,
-      ...dependencies.entries
-          .where((entry) => providers.containsKey(entry.key))
-          .map((entry) => entry.value),
-    ]);
+    for (final frame in newFrames) {
+      snapshot.addAll(frame.events);
+    }
+
+    final frame = snapshot.frame = _SnapshotFrame(
+      snapshot,
+      timestamp: frames.last.timestamp,
+    )..index = 0;
     frames
       ..clear()
-      ..add(snapshot);
+      ..add(frame);
     _origins.removeWhere((key, value) => value.target == null);
   }
 
@@ -407,6 +398,56 @@ class Frame {
   final DateTime timestamp;
   late final int index;
   final List<Event> events = [];
+}
+
+final class _Snapshot {
+  final containers = <ContainerId, ProviderContainerAddEvent>{};
+  final providers = <ElementId, Event>{};
+  final dependencies = <ElementId, ProviderDependencyChangeEvent>{};
+
+  /// The frame exposing this snapshot, if any.
+  _SnapshotFrame? frame;
+
+  void addAll(List<Event> events) {
+    for (final event in events) {
+      switch (event) {
+        case ProviderContainerAddEvent():
+          containers[event.containerId] = event;
+        case ProviderContainerDisposeEvent():
+          containers.remove(event.container.id);
+        case ProviderElementAddEvent(:final provider):
+        case ProviderElementUpdateEvent(:final provider):
+          providers[provider.elementId] = event;
+        case ProviderElementDisposeEvent(:final provider):
+          providers.remove(provider.elementId);
+          dependencies.remove(provider.elementId);
+        case ProviderDependencyChangeEvent(:final elementId):
+          // Only for a mounted element: that of another would never be
+          // removed.
+          if (providers.containsKey(elementId)) {
+            dependencies[elementId] = event;
+          }
+      }
+    }
+  }
+}
+
+/// A [Frame] listing the events of a [_Snapshot].
+///
+/// The list is only built when read, such as by a connected devtool, so that
+/// recording an event does not cost the size of the whole snapshot.
+final class _SnapshotFrame extends Frame {
+  _SnapshotFrame(this._snapshot, {super.timestamp});
+
+  final _Snapshot _snapshot;
+  List<Event>? _events;
+
+  @override
+  List<Event> get events => _events ??= [
+    ..._snapshot.containers.values,
+    ..._snapshot.providers.values,
+    ..._snapshot.dependencies.values,
+  ];
 }
 
 @devtool

@@ -15,10 +15,15 @@
 # outside of it, except the tests of lib/ files outside lib/src (public
 # entry points), test/meta_test.dart and test/misc_test.dart.
 #
-# Lints are tested through fixtures instead (see fixtures_of): the test of
-# riverpod_lint/lib/src/lints/x.dart may also be
+# Lints and assists are tested through fixtures instead (see fixtures_of):
+# the test of riverpod_lint/lib/src/lints/x.dart may also be
 # riverpod_lint_flutter_test/test/lints/x.dart, its goldens (x.*), or the
-# files of a test/lints/x/ folder.
+# files of a test/lints/x/ folder. The same goes for
+# riverpod_lint/lib/src/assists/<folder>/x.dart, with
+# test/assists/<folder>/x.dart.
+#
+# Vendored packages (see is_vendored), such as tools/dart_mutant, are not
+# checked: their tests are laid out as they are where they come from.
 #
 # Usage: scripts/tested.sh [--base REF] [PACKAGE...]
 #   --base REF  Ref to compare against (default: origin/master; fetched if
@@ -59,31 +64,16 @@ done
 # shellcheck disable=SC2086 # word splitting of the package list is intended
 set -- $paths
 validate_packages "$@"
+for package in "$@"; do
+  shift
+  is_vendored "$package" || set -- "$@" "$package"
+done
+[ $# -gt 0 ] || exit 0
 cd "$ROOT" || exit 1
 
 from="$(fork_point "$base")" || exit
 
-# Prints the fixtures that test REL, a path relative to lib/ of the package
-# at PATH, for lib/ files tested through fixtures rather than x_test.dart
-# files: a file (whose goldens, <name>.*, count too) and a folder, ending with
-# /, any file of which counts.
-fixtures_of() {
-  case "$1:$2" in
-    packages/riverpod_lint:src/lints/*.dart)
-      local name="${2#src/lints/}"
-      name="${name%.dart}"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name.dart"
-      echo "packages/riverpod_lint_flutter_test/test/lints/$name/"
-      ;;
-  esac
-}
-
-# Prints the tests that may test REL, a path relative to lib/ of the package
-# at PATH: <package>/test/<rel>_test.dart, then its fixtures.
-tests_for() {
-  echo "$1/test/${2%.dart}_test.dart"
-  fixtures_of "$1" "$2"
-}
+# tests_for and fixtures_of, the tests of each file, are in lib/common.sh.
 
 # Prints the paths of stdin that are, or belong to, one of the TESTS (as
 # printed by tests_for).

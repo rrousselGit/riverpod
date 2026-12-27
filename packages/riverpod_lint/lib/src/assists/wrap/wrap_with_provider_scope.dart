@@ -23,8 +23,8 @@ class WrapWithProviderScope extends ResolvedCorrectionProducer {
 
   @override
   Future<void> compute(ChangeBuilder builder) async {
-    final node = this.node;
-    if (node is! InstanceCreationExpression) return;
+    final node = instanceCreationAt(this.node);
+    if (node == null) return;
 
     final createdType = node.constructorName.type.type;
     if (createdType == null || !widgetType.isAssignableFromType(createdType)) {
@@ -37,4 +37,21 @@ class WrapWithProviderScope extends ResolvedCorrectionProducer {
       builder.addSimpleInsertion(node.end, ',)');
     });
   }
+}
+
+/// The instance creation that [node] is part of, when [node] is the
+/// `const` or `new` keyword of the creation, its type, the prefix of its type,
+/// or the name of its named constructor.
+///
+/// Returns null for any other node, such as a type argument of the creation.
+/// Shared by the wrap assists.
+InstanceCreationExpression? instanceCreationAt(AstNode? node) {
+  var current = node;
+  // The `.named` of a named constructor, or the prefix of an imported type
+  if (current is SimpleIdentifier || current is ImportPrefixReference) {
+    current = current?.parent;
+  }
+  if (current is NamedType) current = current.parent;
+  if (current is ConstructorName) current = current.parent;
+  return current is InstanceCreationExpression ? current : null;
 }

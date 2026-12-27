@@ -1,0 +1,119 @@
+---
+title: 如何预先初始化提供者程序
+version: 2
+description: "默认情况下，所有提供者程序都是惰性初始化的。也就是说，提供者程序只会在第一次被使用时才初始化。这对于只在应用的某些部分使用的提供者程序很有用。"
+---
+
+import { Link } from "/src/components/Link";
+import { AutoSnippet } from "/src/components/CodeSnippet";
+import consumerExample from "!!raw-loader!./eager_initialization/consumer_example.dart";
+import asyncConsumerExample from "!!raw-loader!./eager_initialization/async_consumer_example.dart";
+import requireValue from "./eager_initialization/require_value";
+
+<!---
+All providers are initialized lazily by default. This means that the provider is only
+initialized when it is first used. This is useful for providers that are only
+used in certain parts of the application.
+-->
+默认情况下，所有提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>都是惰性初始化的。也就是说，提供者程序只会在第一次被使用时才初始化。
+这对于只在应用的某些部分使用的提供者程序很有用。
+
+<!---
+Unfortunately, there is no way to flag a provider as needing to be eagerly initialized due
+to how Dart works (for tree shaking purposes). One solution, however, is to forcibly
+read the providers you want to eagerly initialize at the root of your application.
+-->
+遗憾的是，由于 Dart 的工作方式（出于 tree shaking 的考虑），没有办法把某个提供者程序标记为需要预先初始化。
+不过，有一种解决办法：在应用的根部强制读取那些你希望预先初始化的提供者程序。
+
+<!---
+The recommended approach is to simply "watch" a provider in a Consumer placed right under your `ProviderScope`:
+-->
+推荐的做法是在紧挨着 `ProviderScope` 的下方放一个 `Consumer`，在其中“观察（watch）”该提供者程序：
+
+<AutoSnippet raw={consumerExample} />
+
+:::note
+
+<!---
+Consider putting the initialization consumer in your "MyApp" or in a public widget.
+This enables your tests to use the same behavior, by removing logic from your main.
+-->
+可以考虑把负责初始化的 `Consumer` 放在 `MyApp` 或某个公开的 widget 中。
+这样逻辑就不在 `main` 里了，测试也能复用同样的行为。
+:::
+
+<!---
+### FAQ
+-->
+### 常见问题 {#faq}
+
+<!---
+#### Won't this rebuild our entire application when the provider changes?
+-->
+#### 提供者程序变化时，这样做不会重建整个应用吗？ {#wont-this-rebuild-our-entire-application-when-the-provider-changes}
+
+<!---
+No, this is not the case.
+In the sample given above, the consumer responsible for eagerly initializing
+is a separate widget, which does nothing but return a `child`.
+-->
+不会。
+在上面的示例中，负责预先初始化的 `Consumer` 是一个单独的 widget，它除了返回 `child` 之外什么也不做。
+
+<!---
+The key part is that it returns a `child`, rather than instantiating `MaterialApp` itself.
+This means that if `_EagerInitialization` ever rebuilds, the `child` variable
+will not have changed. And when a widget doesn't change, Flutter doesn't rebuild it.
+-->
+关键在于它返回的是 `child`，而不是自己去实例化 `MaterialApp`。
+这意味着即使 `_EagerInitialization` 重建了，`child` 变量也不会改变。
+而当一个 widget 没有改变时，Flutter 不会重建它。
+
+<!---
+As such, only `_EagerInitialization` will rebuild, unless another widget is also listening to that provider.
+-->
+因此，只有 `_EagerInitialization` 会重建，除非还有其他 widget 也在监听该提供者程序。
+
+<!---
+#### Using this approach, how can I handle loading and error states?
+-->
+#### 使用这种方式时，如何处理加载和错误状态？ {#using-this-approach-how-can-i-handle-loading-and-error-states}
+
+<!---
+You can handle loading/error states as you normally would in a `Consumer`.
+Your `_EagerInitialization` could check if a provider is in a "loading" state,
+and if so, return a `CircularProgressIndicator` instead of the `child`:
+-->
+你可以像平常在 `Consumer` 中那样处理加载/错误状态。
+`_EagerInitialization` 可以检查提供者程序是否处于“加载中”状态，
+如果是，就返回一个 `CircularProgressIndicator` 而不是 `child`：
+
+<AutoSnippet raw={asyncConsumerExample} />
+
+<!---
+#### I've handled loading/error states, but other Consumers still receive an AsyncValue! Is there a way to not have to handle loading/error states in every widget?
+-->
+#### 我已经处理了加载/错误状态，但其他 Consumer 拿到的仍然是 AsyncValue！有没有办法不必在每个 widget 里都处理加载/错误状态？ {#ive-handled-loadingerror-states-but-other-consumers-still-receive-an-asyncvalue-is-there-a-way-to-not-have-to-handle-loadingerror-states-in-every-widget}
+
+<!---
+Rather than trying to have your provider _not_ expose an `AsyncValue`, you can
+instead have your widgets use `AsyncValue.requireValue`.  
+This will read the data without having to do pattern matching. And in case a bug slips through,
+it will throw an exception with a clear message.
+-->
+与其设法让提供者程序*不*对外提供 `AsyncValue`，不如让 widget 使用 `AsyncValue.requireValue`。  
+这样无需模式匹配就能读取数据。而且万一有 bug 漏网，`requireValue` 会抛出一个提示信息清晰的异常。
+
+<AutoSnippet {...requireValue} />
+
+:::note
+
+<!---
+Although there are ways to not expose the loading/error states in those cases (relying on scoping),
+it is generally discouraged to do so.  
+The added complexity of making two providers and using overrides is not worth the trouble.
+-->
+虽然在这些情况下也有办法不对外提供加载/错误状态（借助作用域），但通常不建议这么做。  
+为此创建两个提供者程序并使用覆盖所带来的额外复杂度得不偿失。
+:::

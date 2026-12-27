@@ -29,7 +29,7 @@
   },
   "link.item.label.Stack Overflow": {
     "message": "Stack Overflow",
-    "description": "The label of footer link with label=Stack Overflow linking to https://stackoverflow.com/questions/tagged/flutter"
+    "description": "The label of footer link with label=Stack Overflow linking to https://stackoverflow.com/questions/tagged/riverpod"
   },
   "link.item.label.Twitter": {
     "message": "Twitter",
@@ -41,7 +41,7 @@
   },
   "link.item.label.Contributing guide": {
     "message": "贡献指南",
-    "description": "The label of footer link with label=Contributing guide linking to https://github.com/rrousselGit/riverpod/blob/rework-flow/CONTRIBUTING.md"
+    "description": "The label of footer link with label=Contributing guide linking to https://github.com/rrousselGit/riverpod/blob/master/CONTRIBUTING.md"
   },
   "copyright": {
     "message": "Copyright © 2023 Remi Rousselet.<br /> 使用 Docusaurus 构建。",
@@ -50,5 +50,17 @@
   "logo.alt": {
     "message": "Riverpod",
     "description": "The alt text of footer logo"
+  },
+  "link.item.label.What's new in Riverpod 3.0": {
+    "message": "Riverpod 3.0 新特性",
+    "description": "The label of footer link with label=What's new in Riverpod 3.0 linking to docs/whats_new"
+  },
+  "link.item.label.FAQ": {
+    "message": "常见问题",
+    "description": "The label of footer link with label=FAQ linking to docs/root/FAQ"
+  },
+  "link.item.label.DO/DON'T": {
+    "message": "最佳实践",
+    "description": "The label of footer link with label=DO/DON'T linking to docs/root/do_dont"
   }
 }

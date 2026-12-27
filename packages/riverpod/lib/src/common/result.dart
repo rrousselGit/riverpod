@@ -24,7 +24,7 @@ sealed class $Result<ValueT> {
 
   /// Whether this is a [$ResultData] or a [$ResultError].
   bool get hasData;
-  bool get hasError => !hasData;
+  bool get hasError;
 
   /// The state if this is a [$ResultData], `null` otherwise.
   ValueT? get value;

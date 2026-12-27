@@ -90,6 +90,15 @@ is_example() {
   return 1
 }
 
+# Packages copied from elsewhere and kept close to their source, so that its
+# later versions stay easy to merge: tools/dart_mutant, a fork of the
+# package of that name. They keep the layout and the comments they came
+# with, which the checks of how ours are written do not apply to.
+is_vendored() {
+  case "$1" in tools/dart_mutant) return 0 ;; esac
+  return 1
+}
+
 # Whether the file only holds directives (export, import, library, part),
 # optionally annotated, like the barrel files that re-export lib/src.
 is_directives_only() {
@@ -108,6 +117,70 @@ is_directives_only() {
       }
     }
   ' "$1"
+}
+
+# ---------------------------------------------------------------------------
+# Which tests test which lib/ file. scripts/tested.sh requires these tests,
+# scripts/mutation.sh runs them against the mutants of the file, and
+# scripts/coverage.sh only counts the lines they run as covered.
+# ---------------------------------------------------------------------------
+
+# Prints the fixtures that test REL, a path relative to lib/ of the package
+# at PATH, for lib/ files tested through fixtures rather than x_test.dart
+# files: a file (whose goldens, <name>.*, count too) and a folder, ending with
+# /, any file of which counts.
+fixtures_of() {
+  case "$1:$2" in
+    # lib/src/lints/x.dart -> test/lints/x.dart, and
+    # lib/src/assists/<folder>/x.dart -> test/assists/<folder>/x.dart.
+    packages/riverpod_lint:src/lints/*.dart | packages/riverpod_lint:src/assists/*.dart)
+      local name="${2#src/}"
+      name="${name%.dart}"
+      echo "packages/riverpod_lint_flutter_test/test/$name.dart"
+      echo "packages/riverpod_lint_flutter_test/test/$name/"
+      ;;
+  esac
+}
+
+# Prints the test file that runs the fixtures of fixtures_of for the package
+# at PATH. It runs every fixture at once, so it stands for the fixtures of
+# each file.
+fixtures_runner() {
+  case "$1" in
+    packages/riverpod_lint) echo "packages/riverpod_lint_flutter_test/test/plugin_test.dart" ;;
+  esac
+}
+
+# Prints the tests that may test REL, a path relative to lib/ of the package
+# at PATH: <package>/test/<rel>_test.dart (lib/src/foo.dart ->
+# test/src/foo_test.dart), then its fixtures.
+tests_for() {
+  echo "$1/test/${2%.dart}_test.dart"
+  fixtures_of "$1" "$2"
+}
+
+# Prints the test files that run the tests of tests_for: its x_test.dart, and
+# the runner of its fixtures, if it has any.
+test_files_for() {
+  echo "$1/test/${2%.dart}_test.dart"
+  [ -z "$(fixtures_of "$1" "$2")" ] || fixtures_runner "$1"
+}
+
+# Whether the test file at PATH only runs in a browser (`@TestOn('browser')`),
+# where `flutter test` collects no coverage: it only does on the VM.
+browser_only() { grep -Eq "^@TestOn\\(['\"]browser['\"]\\)" "$1"; }
+
+# Whether the tests of REL (see test_files_for), a path relative to lib/ of
+# the package at PATH, all only run in a browser (see browser_only), so that
+# scripts/coverage.sh reports no coverage of REL.
+tested_in_browser_only() {
+  local test_file found=0
+  while IFS= read -r test_file; do
+    [ -f "$ROOT/$test_file" ] || continue
+    browser_only "$ROOT/$test_file" || return 1
+    found=1
+  done < <(test_files_for "$1" "$2")
+  [ "$found" = 1 ]
 }
 
 # Prints the name of the package that the package at PATH holds the tests of,
@@ -157,6 +230,20 @@ graph_layers() {
 }
 
 ci_packages() { graph_packages | awk '{ print $2 }'; }
+# The packages whose lib/ files scripts/mutation.sh mutates.
+mutated_packages() {
+  printf '%s\n' \
+    packages/riverpod \
+    packages/flutter_riverpod \
+    packages/hooks_riverpod \
+    packages/riverpod_sqflite \
+    packages/riverpod_devtool \
+    packages/riverpod_devtool_core \
+    packages/riverpod_generator \
+    packages/riverpod_mcp \
+    packages/riverpod_lint \
+    packages/riverpod_lint_flutter_test
+}
 ci_tested_packages() { graph_packages | awk '$4 != "none" { print $2 }'; }
 # none, chrome, flutter or dart.
 test_runner() { graph_packages | awk -v p="$1" '$2 == p { print $4 }'; }

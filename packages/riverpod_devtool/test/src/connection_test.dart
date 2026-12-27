@@ -1,3 +1,6 @@
+@TestOn('browser')
+library;
+
 import 'package:devtools_app_shared/service.dart';
 import 'package:devtools_app_shared/src/service/isolate_manager.dart'
     show TestIsolateManager;

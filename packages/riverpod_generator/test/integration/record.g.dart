@@ -66,7 +66,7 @@ final class FunctionalProvider
   }
 }
 
-String _$functionalHash() => r'01ea47cfc83f18c7ca3e2043a52ad62e033c6f83';
+String _$functionalHash() => r'ae8c0b286d26f52d8655572e5d1c0f089426cc9a';
 
 final class FunctionalFamily extends $Family
     with $FunctionalFamilyOverride<(int,), (String,)> {
@@ -131,7 +131,7 @@ final class ClassProvider extends $NotifierProvider<Class, (String,)> {
   }
 }
 
-String _$classHash() => r'a5d0c8e9f1a0e7bb342a9c37877022f2cfcaa540';
+String _$classHash() => r'70c009a9799af21bd814bb0212fb1f122f0595ab';
 
 final class ClassFamily extends $Family
     with
@@ -228,7 +228,7 @@ final class FunctionalAsyncProvider
   }
 }
 
-String _$functionalAsyncHash() => r'c72d5e6353ef133c853d61197c22c6965c890b17';
+String _$functionalAsyncHash() => r'beb9080792dd5718e15f5a99e6e46be844701bb3';
 
 final class FunctionalAsyncFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<(int,)>, (String,)> {
@@ -289,7 +289,7 @@ final class ClassAsyncProvider
   }
 }
 
-String _$classAsyncHash() => r'1393285270bcc6cf7f5352ceb632bb5e30b6bafd';
+String _$classAsyncHash() => r'202152c5d5d5238aac090c6cbee1f6cce62f497e';
 
 final class ClassAsyncFamily extends $Family
     with
@@ -386,7 +386,7 @@ final class FunctionalStreamProvider
   }
 }
 
-String _$functionalStreamHash() => r'cdc799595d2f16a31fbf39a55949cc60aa6b4dc5';
+String _$functionalStreamHash() => r'79c5860e9515871cf57f462dd8fb7a6a7d426275';
 
 final class FunctionalStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<(int,)>, (String,)> {
@@ -447,7 +447,7 @@ final class ClassStreamProvider
   }
 }
 
-String _$classStreamHash() => r'37a8d75c2c0ccbd4b01fbe179cab10a1439c6aff';
+String _$classStreamHash() => r'dfc38f51e4925316befb5fc68bb0d4229aada2bb';
 
 final class ClassStreamFamily extends $Family
     with

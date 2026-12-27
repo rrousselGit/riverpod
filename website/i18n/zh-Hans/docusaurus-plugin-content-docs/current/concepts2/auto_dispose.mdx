@@ -1,0 +1,309 @@
+---
+title: 自动释放
+version: 2
+description: "在 Riverpod 中，可以让框架在提供者程序不再被使用时，自动销毁与之关联的资源。"
+---
+import { Link } from "/src/components/Link";
+import { AutoSnippet } from "/src/components/CodeSnippet";
+import onDisposeExample from "./auto_dispose/on_dispose_example";
+import invalidateExample from "!!raw-loader!./auto_dispose/invalidate_example.dart";
+import keepAlive from "./auto_dispose/keep_alive";
+import cacheForExtension from "!!raw-loader!./auto_dispose/cache_for_extension.dart";
+import cacheForUsage from "./auto_dispose/cache_for_usage";
+import invalidateFamilyExample from './auto_dispose/invalidate_family_example'
+
+<!---
+In Riverpod, it is possible to tell the framework to automatically
+destroy resources associated with a provider when it is no longer used.
+-->
+在 Riverpod 中，可以让框架在提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>不再被使用时，
+自动销毁与之关联的资源。
+
+<!---
+## Enabling/disabling automatic disposal
+-->
+## 启用/禁用自动释放 {#enablingdisabling-automatic-disposal}
+
+<!---
+If you're using code-generation, this is enabled by default, and can be opted
+out in the annotation:
+-->
+如果使用代码生成，自动释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>默认是启用的，可以在注解中关闭：
+```dart
+// 关闭自动释放
+@Riverpod(keepAlive: true)
+String helloWorld(Ref ref) => 'Hello world!';
+```
+
+<!---
+If you're not using code-generation, you can enable it by using `isAutoDispose: true`
+when creating the provider:
+-->
+如果不使用代码生成，可以在创建提供者程序时传入 `isAutoDispose: true` 来启用：
+```dart
+final helloWorldProvider = Provider<String>(
+  // 主动启用自动释放
+  isAutoDispose: true,
+  (ref) => 'Hello world!',
+);
+```
+
+:::note
+
+<!---
+Enabling/disabling automatic disposal has no impact on whether or not
+the state is destroyed when the provider is recomputed.  
+The state will always be destroyed when the provider is recomputed.
+-->
+启用或禁用自动释放，不会影响提供者程序重新计算时状态是否被销毁。  
+提供者程序重新计算时，状态总是会被销毁。
+:::
+
+:::caution
+
+<!---
+When providers receive parameters, it is recommended to enable automatic disposal.
+That is because otherwise, one state per parameter combination will be created,
+which can lead to memory leaks.
+-->
+当提供者程序接收参数时，建议启用自动释放。
+否则每一种参数组合都会创建一份状态，
+可能导致内存泄漏。
+:::
+
+<!---
+## When is automatic disposal triggered?
+-->
+## 自动释放在什么时候触发？ {#when-is-automatic-disposal-triggered}
+
+<!---
+When automatic disposal is enabled, Riverpod will track whether a provider has listeners or not.
+This happens by tracking [Ref.watch](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/watch.html)/[Ref.listen](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/listen.html)
+calls (and a few others).  
+-->
+启用自动释放后，Riverpod 会跟踪提供者程序是否有监听器。
+具体做法是跟踪 [Ref.watch](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/watch.html)/[Ref.listen](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/listen.html)
+等调用。  
+
+<!---
+When that counter reaches zero, the provider is considered "not used", and
+[Ref.onCancel](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onCancel.html)
+is triggered. 
+At that point, Riverpod waits for one frame (cf. `await null`). If, after that frame,
+the provider is still not used, then the provider is destroyed and
+[Ref.onDispose](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onDispose.html)
+will be triggered.
+-->
+当监听器的数量降到零时，提供者程序被视为“未使用”，并触发
+[Ref.onCancel](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onCancel.html)。
+此时 Riverpod 会等待一帧（相当于 `await null`）。如果这一帧过后，
+提供者程序仍未被使用，它就会被销毁，并触发
+[Ref.onDispose](https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/onDispose.html)。
+
+<!---
+## Reacting to state disposal
+-->
+## 响应状态的释放 {#reacting-to-state-disposal}
+
+<!---
+In Riverpod, there are a few built-in ways for state to be destroyed:
+
+- The provider is no longer used and is in "auto dispose" mode (more on that later).
+  In this case, all associated state with the provider is destroyed.
+- The provider is recomputed, such as with `ref.watch`.
+  In that case, the previous state is disposed, and a new state is created.
+-->
+在 Riverpod 中，状态有以下几种内置的销毁方式：
+
+- 提供者程序不再被使用，并且处于“自动释放”模式（后文详述）。
+  这种情况下，与该提供者程序关联的所有状态都会被销毁。
+- 提供者程序重新计算，例如它通过 `ref.watch` 监听的提供者程序发生了变化。
+  这种情况下，旧状态会被释放，并创建新状态。
+
+<!---
+In both cases, you may want to execute some logic when that happens.  
+This can be achieved with `ref.onDispose`. This method enables
+registering a listener for whenever the state is destroyed.
+-->
+无论是哪种情况，你可能都希望在状态销毁时执行一些逻辑。  
+这可以用 `ref.onDispose` 实现。该方法可以注册一个回调，
+在状态被销毁时调用。
+
+<!---
+For example, you may want to use it to close any active `StreamController`:
+-->
+例如，你可以用它关闭仍处于活动状态的 `StreamController`：
+
+<AutoSnippet {...onDisposeExample} />
+
+:::caution
+
+<!---
+The callback of `ref.onDispose` must not trigger side-effects.
+Modifying providers inside `onDispose` could lead to unexpected behavior.
+-->
+`ref.onDispose` 的回调不能触发副作用。
+在 `onDispose` 中修改提供者程序可能导致意料之外的行为。
+:::
+
+:::info
+
+<!---
+There are other useful life-cycles such as:
+
+- `ref.onCancel` which is called when the last listener of a provider is removed.
+- `ref.onResume` which is called when a new listener is added after `onCancel` was invoked.
+-->
+还有其他一些有用的生命周期，例如：
+
+- `ref.onCancel`：在提供者程序的最后一个监听器被移除时调用。
+- `ref.onResume`：在 `onCancel` 被调用之后、又添加了新的监听器时调用。
+
+:::
+
+:::info
+
+<!---
+You can call `ref.onDispose` as many times as you wish.
+Feel free to call it once per disposable object in your provider. This practice
+makes it easier to spot when we forget to dispose of something.
+-->
+`ref.onDispose` 可以调用任意多次。
+你可以为提供者程序中的每个可释放对象各调用一次。
+这样更容易发现是否忘了释放某个对象。
+:::
+
+<!---
+## Manually forcing the destruction of a provider, using `ref.invalidate`
+-->
+## 使用 `ref.invalidate` 手动强制销毁提供者程序 {#manually-forcing-the-destruction-of-a-provider-using-refinvalidate}
+
+<!---
+Sometimes, you may want to force the destruction of a provider.
+This can be done by using `ref.invalidate`, which can be called from another
+provider or a widget.
+-->
+有时你可能想强制销毁某个提供者程序。
+这可以用 `ref.invalidate` 实现，它可以在其他提供者程序或 widget 中调用。
+
+<!---
+Using `ref.invalidate` will destroy the current provider state.
+There are then two possible outcomes:
+
+- If the provider is listened to, a new state will be created.
+- If the provider is not listened to, the provider will be fully destroyed.
+-->
+使用 `ref.invalidate` 会销毁提供者程序当前的状态。
+之后有两种可能的结果：
+
+- 如果提供者程序正在被监听，会创建新的状态。
+- 如果提供者程序没有被监听，它会被彻底销毁。
+
+<AutoSnippet raw={invalidateExample} />
+
+:::info
+
+<!---
+It is possible for providers to invalidate themselves by using `ref.invalidateSelf`.
+Although in this case, this will always result in a new state being created.
+-->
+提供者程序可以使用 `ref.invalidateSelf` 使自身失效。
+不过这种情况下，总是会创建新的状态。
+:::
+
+:::tip
+
+<!---
+When trying to invalidate a provider which receives parameters,
+it is possible to either invalidate one specific parameter combination,
+or all parameter combinations at once:
+-->
+当要使一个接收参数的提供者程序失效时，
+既可以只使某一种参数组合失效，
+也可以一次性使所有参数组合失效：
+
+<AutoSnippet {...invalidateFamilyExample} />
+:::
+
+<!---
+## Fine-tuned disposal with `ref.keepAlive`
+-->
+## 使用 `ref.keepAlive` 精细控制释放 {#fine-tuned-disposal-with-refkeepalive}
+
+<!---
+As mentioned above, when automatic disposal is enabled, the state is destroyed
+when the provider has no listeners for a full frame.
+-->
+如前所述，启用自动释放后，当提供者程序在一整帧内都没有监听器时，
+状态就会被销毁。
+
+<!---
+But you may want to have more control over this behavior. For instance,
+you may want to keep the state of successful network requests,
+but not cache failed requests.
+-->
+但你可能希望对这一行为有更多控制。例如，
+你可能想保留成功的网络请求的状态，
+但不缓存失败的请求。
+
+<!---
+This can be achieved with `ref.keepAlive`, after enabling automatic disposal.
+Using it, you can decide _when_ the state stops being automatically disposed.
+-->
+在启用自动释放后，可以用 `ref.keepAlive` 实现这一点。
+借助它，你可以决定状态*何时*不再被自动释放。
+
+<AutoSnippet {...keepAlive} />
+
+:::note
+
+<!---
+If the provider is recomputed, automatic disposal will be re-enabled.
+-->
+如果提供者程序重新计算，自动释放会重新启用。
+
+<!---
+It is also possible to use the return value of `ref.keepAlive` to
+revert to automatic disposal.
+-->
+也可以利用 `ref.keepAlive` 的返回值
+恢复自动释放。
+:::
+
+<!---
+## Example: keeping state alive for a specific amount of time
+-->
+## 示例：让状态保留一段指定的时间 {#example-keeping-state-alive-for-a-specific-amount-of-time}
+
+<!---
+Currently, Riverpod does not offer a built-in way to keep state alive
+for a specific amount of time.  
+But implementing such a feature is easy and reusable with the tools we've seen so far.
+-->
+目前，Riverpod 没有内置的方式让状态保留一段指定的时间。  
+但利用前面介绍的工具，可以很容易地实现这一功能，并且可以复用。
+
+<!---
+By using a `Timer` + `ref.keepAlive`, we can keep the state alive for a specific amount of time.
+To make this logic reusable, we could implement it in an extension method:
+-->
+通过 `Timer` + `ref.keepAlive`，可以让状态保留一段指定的时间。
+为了让这段逻辑可以复用，可以把它实现为一个扩展方法：
+
+<AutoSnippet raw={cacheForExtension} />
+
+<!---
+Then, we can use it like so:
+-->
+然后就可以这样使用它：
+
+<AutoSnippet {...cacheForUsage} />
+
+<!---
+This logic can be tweaked to fit your needs. 
+For example, you could use `ref.onCancel`/`ref.onResume` to destroy the state
+only if a provider hasn't been listened to for a specific amount of time.
+-->
+这段逻辑可以根据需要调整。
+例如，你可以使用 `ref.onCancel`/`ref.onResume`，
+只在提供者程序超过一段指定时间都没有被监听时才销毁状态。

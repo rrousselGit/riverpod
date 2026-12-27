@@ -347,7 +347,7 @@ a function, and providers are testable and maintainable.
 
 Generally either [NotifierProvider], [AsyncNotifierProvider] or [StreamNotifierProvider].  
 The type of provider used depends on the return value of your function.
-For example, to create a `Future<Activity>`, you'll want a `AsyncNotifierProvider<Activity>`.
+For example, to create a `Future<Activity>`, you'll want an `AsyncNotifierProvider<ActivityNotifier, Activity>`.
 
 [AsyncNotifierProvider] is the one you'll want to use the most.
 
@@ -416,9 +416,10 @@ class MyNotifier extends ... {
   }
 
   @override
-  Future<int> build() {
+  Future<int> build() async {
     // ✅ Do this instead
     state = AsyncValue.data(42);
+    return 42;
   }
 }
 ```
@@ -511,9 +512,10 @@ class MyNotifier extends ... {
   }
 
   @override
-  Future<int> build() {
+  Future<int> build() async {
     // ✅ Do this instead
     state = AsyncValue.data(42);
+    return 42;
   }
 }
 ```

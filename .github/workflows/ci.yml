@@ -25,7 +25,9 @@ env:
   # What the changes are checked against. On pull requests, HEAD is the merge
   # commit and HEAD^1 the target branch. On pushes, it is the commit the branch
   # was at before, as a push may bring several commits; the jobs that use it
-  # then fetch the whole history, to have that commit.
+  # then fetch the whole history, to have that commit. Their fetch-depth is
+  # written '0', as a string: the number 0 is falsy in expressions, so
+  # `push && 0 || 2` gives 2.
   BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
 
 jobs:
@@ -61,11 +63,15 @@ jobs:
 
   tested:
     name: Every lib/ file has a test, updated with it, and test/src/ matches lib/src/
+    # Only pull requests: an admin may merge one that fails this check, when
+    # other tests cover the change, and the push of that merge would then
+    # fail it again on the default branch.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: 2
       - uses: subosito/flutter-action@v2
         with:
           channel: master
@@ -77,8 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     # Every mutant runs the test of its file, one at a time, so the mutants
     # are spread over several machines: many for the daily run, which
-    # mutates every file of packages/riverpod, a few for the lines a PR
-    # changed. The mutation job below checks the parts together.
+    # mutates every file of the mutation tested packages, a few for the lines
+    # a PR changed. The mutation job below checks the parts together.
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -87,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: master
@@ -99,18 +105,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mutation-part-${{ matrix.shard }}
-          path: packages/riverpod/.dart_tool/mutation/part-*.json
+          path: .dart_tool/mutation/parts/*-part-*.json
           if-no-files-found: ignore
 
   mutation:
     name: The test of each riverpod file kills its mutants
+    # The daily run updates the baseline instead (mutation-baseline).
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     needs: mutation-shard
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'push' && 0 || 2 }}
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: master
@@ -120,14 +128,45 @@ jobs:
           pattern: mutation-part-*
           merge-multiple: true
           path: mutation-parts
-      - run: >-
-          scripts/check.sh mutation --mutation-parts mutation-parts
-          ${{ github.event_name == 'schedule' && '--mutate-all' || '--base $BASE' }}
+      - run: scripts/check.sh mutation --mutation-parts mutation-parts --base $BASE
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mutation-report
-          path: packages/riverpod/.dart_tool/mutation/mutation.*
+          path: packages/*/.dart_tool/mutation/mutation.*
+          if-no-files-found: ignore
+
+  mutation-baseline:
+    name: The baseline of the surviving mutants is up to date
+    # The daily run of every mutant: its survivors are written into
+    # baselines/mutation.yaml, and a change is proposed in a pull request.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    needs: mutation-shard
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: master
+          cache: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-part-*
+          merge-multiple: true
+          path: mutation-parts
+      - run: scripts/mutation.sh --all --merge mutation-parts --update-baseline
+      - run: scripts/baseline_pr.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: packages/*/.dart_tool/mutation/mutation.*
           if-no-files-found: ignore
 
   test:
@@ -143,7 +182,8 @@ jobs:
         with:
           channel: master
           cache: true
-      # Codecov checks the coverage collected here.
+      # Codecov checks the coverage collected here: of each lib/ file, only
+      # the lines its own test runs (see scripts/coverage.sh).
       - run: scripts/check.sh test --no-coverage-check --shard ${{ matrix.shard }}/3
       - uses: codecov/codecov-action@v5
         with:

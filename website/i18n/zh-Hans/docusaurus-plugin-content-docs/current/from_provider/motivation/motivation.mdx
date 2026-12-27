@@ -1,26 +1,23 @@
 ---
 title: 动机
+version: 2
+description: "本文将深入说明，Riverpod 究竟为什么会诞生。"
 ---
 
-import Tabs from "@theme/Tabs";
-import TabItem from "@theme/TabItem";
-import CodeBlock from "@theme/CodeBlock";
 import sameType from "/docs/from_provider/motivation/same_type";
 import combine from "/docs/from_provider/motivation/combine";
 import asyncValues from "/docs/from_provider/motivation/async_values";
-import autoDispose from "/docs/from_provider/motivation/auto_dispose";
+import autoDispose from "./auto_dispose";
 import override from "/docs/from_provider/motivation/override";
 import sideEffects from "/docs/from_provider/motivation/side_effects";
 import {
-  trimSnippet,
   AutoSnippet,
-  When,
-} from "@site/src/components/CodeSnippet";
+} from "/src/components/CodeSnippet";
 
 <!---
 This in-depth article is meant to show why Riverpod is even a thing.
 -->
-这篇深入的文章旨在说明为什么需要 Riverpod 的动机。
+本文将深入说明，Riverpod 究竟为什么会诞生。
 
 <!---
 In particular, this section should answer the following:
@@ -30,53 +27,53 @@ In particular, this section should answer the following:
   - Can I migrate incrementally?
   - etc.
 -->
-特别是，本节应回答以下问题：
-  - 既然 Provider 广受欢迎，为什么要迁移到 Riverpod？
-  - 我能获得哪些具体优势？
-  - 如何迁移到 Riverpod？
-  - 我可以增量迁移吗？
-  - 等等……
+具体来说，本节会回答下面这些问题：
+  - Provider 已经这么流行了，为什么还要迁移到 Riverpod？
+  - 迁移之后能得到哪些实实在在的好处？
+  - 怎样迁移到 Riverpod？
+  - 能不能分步迁移？
+  - 等等。
 
 <!---
 By the end of this section you should be convinced that Riverpod is to be preferred over Provider.
 -->
-在本节结束时，您应该确信 Riverpod 优先于 Provider。
+读完本节，你应该会认同：比起 Provider，更应该选择 Riverpod。
 
 <!---
 **Riverpod is indeed a more modern, recommended and reliable approach when compared to Provider**.
 -->
-**与 Provider 相比，Riverpod 确实是一种更现代、更推荐和更可靠的方法。**
+**和 Provider 相比，Riverpod 确实是更现代、更推荐、也更可靠的方案**。
 
 <!---
 Riverpod offers better State Management capabilities, better Caching strategies and a simplified Reactivity model.
 Whereas, Provider is currently lacking in many areas with no way forward.
 -->
-Riverpod 提供更好的状态管理功能、更好的缓存策略和简化的响应式模型。  
-然而，Provider 目前在许多领域都缺乏，没有前进的道路。
+Riverpod 的状态管理能力更强，缓存策略更好，响应式模型也更简单。
+而 Provider 目前在很多方面都有欠缺，而且已经没有改进的余地。
 
 <!---
 ## Provider's Limitations
 -->
-## Provider 的局限性
+## Provider 的局限 {#providers-limitations}
 
 <!---
 Provider has fundamental issues due to being restricted by the InheritedWidget API.  
 Inherently, Provider is a "simpler `InheritedWidget`"; 
 Provider is merely an InheritedWidget wrapper, and thus it's limited by it.
 -->
-Provider 存在根本问题是由于受到 InheritedWidget API 的限制。  
-从本质上讲，Provider 是一个“更简单的 `InheritedWidget`”;
-Provider 只是一个 InheritedWidget 包装器，因此它受到它的限制。
+Provider 受制于 InheritedWidget 的 API，存在一些根本性的问题。  
+Provider 本质上就是一个“更易用的 `InheritedWidget`”；
+它只是对 InheritedWidget 的一层封装，所以 InheritedWidget 的限制它也一样有。
 
 <!---
 Here's a list of known Provider issues.
 -->
-下面是已知的提供者程序问题列表。
+下面是 Provider 的已知问题。
 
 <!---
 ### Provider can't keep two (or more) providers of the same "type"
 -->
-### 提供者程序不能保留两个（或多个）相同“类型”的提供者程序
+### Provider 不能同时存在两个（或更多）同一“类型”的提供者程序 {#provider-cant-keep-two-or-more-providers-of-the-same-type}
 
 <!---
 Declaring two `Provider<Item>` will result into unreliable behavior: `InheritedWidget`'s API will 
@@ -84,14 +81,14 @@ obtain only *one of the two*: the closest `Provider<Item>` ancestor.
 While a [workaround] is explained in Provider's 
 documentation, Riverpod simply doesn't have this problem.
 -->
-声明两个 `Provider<Item>` 将导致不可靠的行为：
-`InheritedWidget` 的 API 只能获取*两者中的一个*：即最接近 `Provider<Item>` 的祖先。  
-虽然 Provider 的文档中解释了[解决方法]，但 Riverpod 根本没有这个问题。
+声明两个 `Provider<Item>` 时，行为会变得不可靠：`InheritedWidget` 的 API
+只能拿到*其中一个*，也就是离得最近的那个 `Provider<Item>` 祖先。  
+Provider 的文档里介绍了一种[变通方法][workaround]，而 Riverpod 压根没有这个问题。
 
 <!---
 By removing this limitation, we can freely split logic into tiny pieces, like so:
 -->
-通过消除这个限制，我们可以自由地将逻辑拆分为小块，如下所示：
+没有了这个限制，就可以随意把逻辑拆成很小的片段，比如：
 
 <AutoSnippet language="dart" {...sameType}></AutoSnippet>
 
@@ -99,7 +96,7 @@ By removing this limitation, we can freely split logic into tiny pieces, like so
 <!---
 ### Providers reasonably emit only one value at a time
 -->
-### 提供者程序一次合理地只发出一个值
+### Provider 的提供者程序实际上一次只能发出一个值 {#providers-reasonably-emit-only-one-value-at-a-time}
 
 <!---
 When reading an external RESTful API, it's quite common to show 
@@ -107,8 +104,9 @@ the last read value, while a new call loads the next one.
 Riverpod allows this behavior via emitting two values at a time (i.e. a previous data value, 
 and an incoming new loading value), via its `AsyncValue`'s APIs:
 -->
-读取外部 RESTful API 时，通常会显示上次读取值，而新调用会加载下一个读取值。  
-Riverpod 通过其 `AsyncValue` 的 API 一次发出两个值（即一个前一个数据值和一个传入的新加载值）来允许这种行为：
+请求外部的 RESTful API 时，常见的做法是：新请求加载下一个值的同时，界面上继续显示上次读到的值。  
+Riverpod 借助 `AsyncValue` 的 API 支持这种做法，它可以同时发出两个值（即之前的数据，
+以及正在加载的新值）：
 
 <AutoSnippet language="dart" {...asyncValues}></AutoSnippet>
 
@@ -120,72 +118,73 @@ In the previous snippet, watching `evenItemsProvider` will produce the following
 4. While we reload the first provider, the second one still exposes `[Item(id: -1)]`;
 5. This time, some parsed data is received correctly: our even items are correctly returned.
 -->
-在前面的代码片段中，观察 `evenItemsProvider` 将产生以下效果：
-1. 最初，正在发出请求。我们得到一个空列表；
-1. 然后，假设发生错误。我们获得 `[Item(id: -1)]`；
-1. 然后，我们使用拉取刷新逻辑重试请求（例如，通过 `ref.invalidate`）；
-1. 当我们重新加载第一个提供者程序时，第二个提供者程序仍然公开 `[Item(id: -1)]`；
-1. 这一次，一些解析后的数据被正确接收：我们的偶数项被正确返回。
+在上面的代码中，观察 `evenItemsProvider` 会依次得到下面的结果：
+1. 一开始，请求还在进行中，得到的是一个空列表；
+2. 接着，假设出了错，得到的是 `[Item(id: -1)]`；
+3. 然后，通过下拉刷新的逻辑（例如调用 `ref.invalidate`）重试请求；
+4. 第一个提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>重新加载期间，第二个提供者程序仍然对外提供 `[Item(id: -1)]`；
+5. 这一次成功收到并解析了数据，正确返回了其中的偶数项。
 
 <!---
 With Provider, the above features aren't remotely achievable, and even less easy to workaround.
 -->
-使用 Provider，上述功能无法远程实现，甚至更难解决。
+用 Provider 根本做不到上面这些，连变通办法都很难找到。
 
 <!---
-### Combining providers is hard and error prone
+### Combining providers is hard and error-prone
 -->
-### 合并提供者程序很困难且容易出错
+### 组合提供者程序既麻烦又容易出错 {#combining-providers-is-hard-and-error-prone}
 
 <!---
 With Provider we may be tempted to use `context.watch` inside provider's `create`.  
 This would be unreliable, as `didChangeDependencies` may be triggered even if no dependency 
 has changed (e.g. such as when there's a GlobalKey involved in the widget tree).
 -->
-对于 Provider，我们可能很想在 provider 的 `create` 中使用 `context.watch`。  
-这将是不可靠的，因为即使没有依赖项发生更改（例如，当小部件树中涉及 GlobalKey 时），
-`didChangeDependencies` 也可能被触发。
+使用 Provider 时，你可能会想在提供者程序的 `create` 里调用 `context.watch`。  
+但这样做并不可靠：即使没有任何依赖发生变化，`didChangeDependencies` 也可能被触发
+（例如 widget 树里用到了 GlobalKey 的时候）。
 
 <!---
 Nonetheless, Provider has an ad-hoc solution named `ProxyProvider`, but it's considered tedious and error-prone.
 -->
-尽管如此，Provider 有一个名为 `ProxyProvider` 的临时解决方案，但它被认为是乏味且容易出错的。
+Provider 倒是为此专门提供了 `ProxyProvider`，但它公认用起来繁琐，而且容易出错。
 
 <!---
 Combining state is a core Riverpod mechanism, as we can combine and cache values reactively with zero overhead 
 with simple yet powerful utilities such as [ref.watch] and [ref.listen]:
 -->
-合并状态是 Riverpod 的核心机制，因为我们可以使用简单而强大的方法（如 [ref.watch] 和 [ref.listen]）以零开销组合和缓存值：
+组合状态是 Riverpod 的核心机制：借助 [ref.watch]、[ref.listen] 这类简单又强大的工具方法，
+可以零开销地组合值并缓存，而且组合出的值会响应式地更新：
 
 <AutoSnippet language="dart" {...combine}></AutoSnippet>
 
 <!---
 Combining values feels natural with Riverpod: dependencies are readable and the APIs remain the same.
 -->
-使用 Riverpod 组合值感觉很自然：依赖项是可读的，并且 API 保持不变。
+在 Riverpod 中组合值是件很自然的事：依赖关系一目了然，用的也还是同一套 API。
 
 
 <!---
 ### Lack of safety
 -->
-### 缺乏安全性
+### 不够安全 {#lack-of-safety}
 
 <!---
 With Provider, it's common to end-up with a `ProviderNotFoundException` during refactors and / or during large changes.  
 Indeed, this runtime exception *was* one of the main reasons Riverpod was created in the first place.
 -->
-使用 Provider，在重构和/或大型更改期间以 `ProviderNotFoundException` 结束是很常见的。  
-事实上，这个运行时异常*是*最初创建 Riverpod 的主要原因之一。
+使用 Provider 时，重构或大规模改动代码之后，经常会碰到 `ProviderNotFoundException`。  
+事实上，这个运行时异常*正是*当初开发 Riverpod 的主要原因之一。
 
 <!---
 Although it brings much more utility than this, Riverpod simply can't throw this exception.
 -->
-尽管它带来了比这更多的实用性，但 Riverpod 根本无法抛出此异常。
+Riverpod 的好处远不止于此，不过单说这个异常：Riverpod 根本不可能抛出 `ProviderNotFoundException`。
 
 <!---
 ### Disposing of state is difficult
 -->
-### 处置状态很困难
+### 释放状态很困难 {#disposing-of-state-is-difficult}
 
 <!---
 `InheritedWidget` [can't react when a consumer stops listening to them].  
@@ -194,17 +193,17 @@ to automatically destroy its providers' state when they're no-longer used.
 With Provider, [we have to] rely on scoping providers to dispose the state when it stops being used.  
 But this isn't easy, as it gets tricky when state is shared between pages.
 -->
-`InheritedWidget` [无法对消费者程序停止监听他们的情况做出反应]。  
-这可以防止提供者程序在不再使用时自动处置其提供者程序的状态。  
-在使用 Provider 的情况下，[我们必须]依靠作用域提供者程序在停止使用状态时对其进行处置。  
-但这并不容易，因为当在页面之间共享状态时，它会变得棘手。
+消费者停止监听 `InheritedWidget` 时，[`InheritedWidget` 无法感知并做出响应][can't react when a consumer stops listening to them]。  
+因此，提供者程序不再被使用后，Provider 没办法自动销毁它的状态。  
+使用 Provider 时，[只能][we have to]靠给提供者程序限定作用域，在状态不再使用时释放<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#dispose--释放" title="译名说明：dispose">注</a></sup>它。  
+但这并不容易：一旦状态在多个页面之间共享，事情就变得棘手了。
 
 <!---
-Riverpod solves this with easy-to-understand APIs such as [autodispose] and [keepAlive].  
+Riverpod solves this with easy-to-understand APIs such as [autodispose] and [Ref.keepAlive][keepAlive].  
 These two APIs enable flexible and creative caching strategies (e.g. time-based caching):
 -->
-Riverpod 通过易于理解的 API（如 [autodispose] 和 [keepAlive]）解决了这个问题。  
-这两个 API 支持灵活且创造性的缓存策略（例如基于时间的缓存）：
+Riverpod 用 [autodispose] 和 [Ref.keepAlive][keepAlive] 这类好理解的 API 解决了这个问题。  
+有了这两个 API，就能实现各种灵活、巧妙的缓存策略（例如按时间缓存）：
 
 <AutoSnippet language="dart" {...autoDispose}></AutoSnippet>
 
@@ -212,35 +211,34 @@ Riverpod 通过易于理解的 API（如 [autodispose] 和 [keepAlive]）解决�
 <!---
 Unluckily, there's no way to implement this with a raw `InheritedWidget`, and thus with Provider.
 -->
-不幸的是，没有办法用原始 `InheritedWidget` 的来实现这一点，因此没有办法用 Provider 来实现。
+可惜的是，只用 `InheritedWidget` 无法实现这一点，所以 Provider 也做不到。
 
 <!---
 ### Lack of a reliable parametrization mechanism
 -->
-### 缺乏可靠的参数化机制
+### 没有可靠的参数化机制 {#lack-of-a-reliable-parametrization-mechanism}
 
 <!---
 Riverpod allows its user to declare "parametrized" Providers with the [.family modifier].  
 Indeed, `.family` is one of Riverpod's most powerful feature and it is core to its innovations, 
-e.g. it enables enormous [simplification of logic]. 
+e.g. it enables enormous simplification of logic. 
 -->
-Riverpod 允许其用户使用 [`.family` 修饰符]声明“参数化”提供者程序。  
-事实上，这是 Riverpod 最强大的功能之一，也是其创新的核心，
-例如，`.family` 它能够极大地[简化逻辑]。
+在 Riverpod 中，可以用 [`.family` 修饰符][.family modifier]声明“带参数”的提供者程序。  
+事实上，`.family` 是 Riverpod 最强大的功能之一，也是它诸多创新的核心，
+比如它能让逻辑大大简化。
 
 <!---
 If we wanted to implement something similar using Provider, we would have to give 
 up easiness of use *and* type-safeness on such parameters. 
 -->
-如果我们想使用 Provider 实现类似的东西，
-我们将不得不放弃这些参数的易用性*和*类型安全性。
+如果想用 Provider 实现类似的功能，就不得不在这些参数上同时牺牲易用性*和*类型安全。
 
 <!---
 Furthermore, not being able to implement a similar `.autoDispose` mechanism with Provider 
-inherently prevents any equivalent implementation of `.family`, [as these two features go hand-in-hand].
+inherently prevents any equivalent implementation of `.family`, as these two features go hand-in-hand.
 -->
-此外，无法使用 Provider 实现类似的 `.autoDispose` 机制
-本身就阻止了 `.family` 的任何等效实现，[因为这两个功能是齐头并进的]。
+另外，`.autoDispose` 和 `.family` 这两个功能是相辅相成的。
+Provider 实现不了类似 `.autoDispose` 的机制，自然也就不可能实现与 `.family` 等价的功能。
 
 <!---
 Finally, as shown before, [it turns out] that widgets *never* stop to listen to an `InheritedWidget`.  
@@ -248,90 +246,84 @@ This implies significant memory leaks if some provider state is "dynamically mou
 to a build a Provider, which is exactly what `.family` does.  
 Thus, obtaining a `.family` equivalent for Provider is fundamentally impossible at the moment in time.
 -->
-最后，如前所述，[事实证明]，小部件*永远*不会停止收听 `InheritedWidget`。  
-这意味着如果某些提供者程序状态是“动态挂载”的，
-即当使用参数构建提供者程序时，则会出现严重的内存泄漏，而这正是 `.family` 这样做的。  
-因此，目前从根本上不可能获得 Provider 的 `.family` 等价物。
+最后，前面也提到过，[实际情况是][it turns out]，widget *从来不会*停止监听 `InheritedWidget`。  
+所以，如果提供者程序的状态是“动态挂载”的，也就是用参数来构建提供者程序（这正是 `.family` 的做法），
+就会造成严重的内存泄漏。  
+因此，至少在目前，Provider 从根本上不可能拥有和 `.family` 等价的功能。
 
 <!---
 ### Testing is tedious
 -->
-### 测试很乏味
+### 测试很繁琐 {#testing-is-tedious}
 
 <!---
 To be able to write a test, you *have to* re-define providers inside each test.
 -->
-为了能够编写测试，您*必须*在每个测试中重新定义提供者程序。
+要写测试，你*必须*在每个测试里重新定义一遍提供者程序。
 
 <!---
 With Riverpod, providers are ready to use inside tests, by default. Furthermore, Riverpod exposes a 
 handy collection of "overriding" utilities that are crucial when mocking Providers.
 -->
-默认情况下，借助 Riverpod，提供者程序已准备好在内部测试中使用。
-此外，Riverpod 还公开了一组方便的“覆盖”的工具，这些实用程序在模拟提供者程序时至关重要。
+而在 Riverpod 中，提供者程序默认就能直接在测试里使用。此外，Riverpod 还对外提供了一组方便的“覆盖”工具方法，
+模拟（mock）提供者程序时少不了它们。
 
 <!---
 Testing the combined state snippet above would be as simple as the following:
 -->
-测试上面的组合状态代码段非常简单，如下所示：
+测试上面组合状态的那段代码，只需要这样写：
 
 <AutoSnippet language="dart" {...override}></AutoSnippet>
 
 <!---
-For more info about testing, see [Testing].
--->
-有关测试的详细信息，请参阅[测试]。
-
-
-<!---
 ### Triggering side effects isn't straightforward
 -->
-### 引发副作用并不简单
+### 触发副作用不够直接 {#triggering-side-effects-isnt-straightforward}
 
 <!---
 Since `InheritedWidget` has no `onChange` callback, Provider can't have one.  
-This is problematic for navigation, such as for snackbars, modals, etc. 
+This is problematic for navigation, such as for snackbars, modals, etc.  
 -->
-由于 `InheritedWidget` 没有 `onChange` 回调，因此 Provider 也没有回调。  
-这对于导航来说是有问题的，例如小吃栏、模态等。
+`InheritedWidget` 没有 `onChange` 回调，所以 Provider 也不可能有。  
+这给导航类的操作带来了麻烦，比如弹出 snackbar、模态框等。
 
 <!---
-Instead, Riverpod simply offers `ref.listen`, which [integrates well with Flutter].
+Instead, Riverpod simply offers [ref.listen], which integrates well with Flutter.
 -->
-相反，Riverpod 只是提供 `ref.listen`，它[与 Flutter 很好地集成在一起]。
+而 Riverpod 直接提供了 [ref.listen]，和 Flutter 配合得很好。
 
 <AutoSnippet language="dart" {...sideEffects}></AutoSnippet>
 
 <!---
 ## Towards Riverpod
 -->
-## 转向 Riverpod
+## 转向 Riverpod {#towards-riverpod}
 
 <!---
 Conceptually, Riverpod and Provider are fairly similar.
 Both packages fill a similar role. Both try to:
 -->
-从概念上讲，Riverpod 和 Provider 非常相似。
-这两个包都扮演着类似的角色。两者都尝试：
+从概念上看，Riverpod 和 Provider 相当接近。
+这两个包的定位差不多，都想做到：
 
 <!---
 - cache and dispose some stateful objects;
 - offer a way to mock those objects during tests;
 - offer a way for Widgets to listen to those objects in a simple way.
 -->
-- 缓存和处置一些有状态对象；
-- 提供一种在测试期间模拟这些对象的方法；
-- 为 Widget 提供了一种以简单的方式监听这些对象的方法。
+- 缓存并释放有状态的对象；
+- 提供在测试中模拟这些对象的手段；
+- 让 widget 能方便地监听这些对象。
 
 <!---
 You can think of Riverpod as what Provider could've been if it continued to mature for a few years.
 -->
-你可以把 Riverpod 想象成 Provider 在几年内继续成熟时的样子。
+你可以把 Riverpod 看作 Provider 再成熟几年之后本该有的样子。
 
 <!---
 ### Why a separate package?
 -->
-### 为什么要单独建包？
+### 为什么要另起一个包？ {#why-a-separate-package}
 
 <!---
 Originally, a major version of Provider was planned to ship, as a way to solve 
@@ -341,9 +333,9 @@ But it was then decided against it, as this would have been
 Since Provider is still one of the most used Flutter packages, it was instead decided 
 to create a separate package, and thus Riverpod was created.
 -->
-最初，计划发布 Provider 的主要版本，以解决上述问题。  
-但随后决定反对它，因为由于新的 `ConsumerWidget` API，这将“太麻烦”甚至有争议。  
-由于 Provider 仍然是最常用的 Flutter 包之一，因此决定创建一个单独的包，因此创建了 Riverpod。
+最初的计划是给 Provider 发布一个大版本，来解决上面提到的问题。  
+但后来放弃了，因为新的 `ConsumerWidget` API 会让这次升级“破坏性太大”，甚至引起争议。  
+Provider 至今仍是使用最多的 Flutter 包之一，所以最终决定另外创建一个包，Riverpod 就这样诞生了。
 
 <!---
 Creating a separate package enabled:
@@ -351,84 +343,71 @@ Creating a separate package enabled:
   - Allow folks to stick to Provider if they dislike Riverpod in principle, or if they didn't find it reliable yet;
   - Experimentation, allowing for Riverpod to search for production-ready solutions to the various Provider's technical limitations.
 -->
-启用创建单独的包：
-  - 通过*同时*临时使用这两种方法，为任何想要迁移的人提供便利；
-  - 如果人们原则上不喜欢 Riverpod，或者他们觉得它还不可靠，请允许他们坚持使用 Provider；
-  - 实验，允许 Riverpod 搜索生产就绪的解决方案，以应对各种提供者程序的技术限制。
+另起一个包有这些好处：
+  - 想迁移的人可以轻松迁移，过渡期间还能*同时*使用两种方案；
+  - 如果有人从根本上不喜欢 Riverpod，或者觉得它还不够可靠，可以继续用 Provider；
+  - 可以放手试验，让 Riverpod 针对 Provider 的各种技术局限，摸索出能用于生产环境的解决方案。
 
 <!---
 Indeed, Riverpod is designed to be the spiritual successor of Provider. Hence the name "Riverpod" (which is an anagram of "Provider").
 -->
-事实上，Riverpod 旨在成为 Provider 的精神继承者。因此得名“Riverpod”（它是“Provider”的字谜，异位词）。
+确实，Riverpod 的定位就是 Provider 的精神继承者。“Riverpod”这个名字也由此而来：它是“Provider”的字母重排。
 
 <!---
 ### The breaking change
 -->
-### 破坏性变化
+### 破坏性变更 {#the-breaking-change}
 
 <!---
 The only true downside of Riverpod is that it requires changing the widget type to work:
 -->
-Riverpod 唯一真正的缺点是它需要更改小部件类型才能工作：
+Riverpod 唯一真正的缺点是：要用它，就得修改 widget 的类型：
 
 <!---
 - Instead of extending `StatelessWidget`, with Riverpod you should extend `ConsumerWidget`.
 - Instead of extending `StatefulWidget`, with Riverpod you should extend `ConsumerStatefulWidget`.
 -->
-- 使用 Riverpod，您应该扩展 `ConsumerWidget`，而不是扩展 `StatelessWidget`。
-- 使用 Riverpod，您应该扩展 `ConsumerStatefulWidget`，而不是扩展 `StatefulWidget`。
+- 原来继承 `StatelessWidget` 的，在 Riverpod 中要改为继承 `ConsumerWidget`。
+- 原来继承 `StatefulWidget` 的，在 Riverpod 中要改为继承 `ConsumerStatefulWidget`。
 
 <!---
 But this inconvenience is fairly minor in the grand scheme of things. And this requirement might, one day, disappear.
 -->
-但这种不便在宏伟的计划中是相当小的。有朝一日，这种要求可能会消失。
+不过从大局来看，这点不便微不足道。而且说不定哪天，这个要求就不存在了。
 
 <!---
 ### Choosing the right library
 -->
-### 选择正确的库
+### 选择合适的库 {#choosing-the-right-library}
 
 <!---
 You're probably asking yourself: 
 *"So, as a Provider user, should I use Provider or Riverpod?"*.
 -->
-您可能会问自己：*“那么，作为 Provider 用户，我应该使用 Provider 还是 Riverpod？”*
+你可能在想：
+*“那么，我一直在用 Provider，现在该用 Provider 还是 Riverpod？”*
 
 <!---
 We want to answer to this question very clearly:
 -->
-我们想非常清楚地回答这个问题：
+对这个问题，我们的回答非常明确：
 
 <!---
     You probably should be using Riverpod
 -->
-    您可能应该使用 Riverpod
+    你多半应该用 Riverpod
 
 <!---
 Riverpod is overall better designed and could lead to drastic simplifications of your logic.
 -->
-Riverpod 总体上设计得更好，可以大大简化您的逻辑。
+Riverpod 的整体设计更好，能让你的逻辑大大简化。
 
-[ref.watch]: /docs/concepts/reading#using-refwatch-to-observe-a-provider
-[ref.listen]: /docs/concepts/reading#using-reflisten-to-react-to-a-provider-change
+[ref.watch]: https://pub.dev/documentation/riverpod/latest/riverpod/Ref/watch.html
+[ref.listen]: https://pub.dev/documentation/riverpod/latest/riverpod/Ref/listen.html
 [autodispose]: /docs/concepts2/auto_dispose
 [workaround]: https://pub.dev/packages/provider#can-i-obtain-two-different-providers-using-the-same-type
-[.family modifier]: /docs/concepts/modifiers/family
+[.family modifier]: /docs/concepts2/family
 [keepAlive]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/keepAlive.html
-[as these two features go hand-in-hand]: /docs/concepts/modifiers/family#prefer-using-autodispose-when-the-parameter-is-not-constant
-[simplification of logic]: /docs/concepts/modifiers/family#usage
 [we have to]: https://github.com/flutter/flutter/issues/128432
 [it turns out]: https://github.com/flutter/flutter/issues/106549
 [can't react when a consumer stops listening to them]: https://github.com/flutter/flutter/issues/106546
-[Testing]: /docs/cookbooks/testing
-[integrates well with Flutter]: /docs/concepts/reading#using-reflisten-to-react-to-a-provider-change
-
-[解决方法]: https://pub.dev/packages/provider#can-i-obtain-two-different-providers-using-the-same-type
-[无法对消费者程序停止监听他们的情况做出反应]: https://github.com/flutter/flutter/issues/106546
-[我们必须]: https://github.com/flutter/flutter/issues/128432
-[简化逻辑]: /docs/concepts/modifiers/family#usage
-[`.family` 修饰符]: /docs/concepts/modifiers/family
-[因为这两个功能是齐头并进的]: /docs/concepts/modifiers/family#prefer-using-autodispose-when-the-parameter-is-not-constant
-[事实证明]: https://github.com/flutter/flutter/issues/106549
-[测试]: /docs/cookbooks/testing
-[与 Flutter 很好地集成在一起]: /docs/concepts/reading#using-reflisten-to-react-to-a-provider-change

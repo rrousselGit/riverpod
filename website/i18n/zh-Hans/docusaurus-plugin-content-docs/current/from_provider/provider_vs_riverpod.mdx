@@ -1,40 +1,37 @@
 ---
 title: Provider 对比 Riverpod
+version: 2
+description: "本文梳理 Provider 和 Riverpod 的异同。"
 ---
 
-import Tabs from "@theme/Tabs";
-import TabItem from "@theme/TabItem";
-import CodeBlock from "@theme/CodeBlock";
 import family from "/docs/from_provider/family";
 import {
-  trimSnippet,
   AutoSnippet,
-  When,
-} from "@site/src/components/CodeSnippet";
+} from "/src/components/CodeSnippet";
 
 
 <!---
-This article recaps the defferences and the similarities between Provider and Riverpod.
+This article recaps the differences and the similarities between Provider and Riverpod.
 -->
-本文将介绍 Provider 和 Riverpod 之间的差异和相似之处。
+本文梳理 Provider 和 Riverpod 的异同。
 
 <!---
 ## Defining providers
 -->
-## 定义提供者程序
+## 定义提供者程序 {#defining-providers}
 
 <!---
 The primary difference between both packages is how "providers" are defined.
 -->
-这两个包之间的主要区别在于如何定义“提供者程序”。
+两个包最主要的区别在于“提供者程序<sup><a href="https://github.com/rrousselGit/riverpod/blob/master/website/i18n/zh-Hans/TERMINOLOGY.md#provider--提供者程序" title="译名说明：provider">注</a></sup>”的定义方式。
 
 <!---
 With [Provider], providers are widgets and as such placed inside the widget tree,
 typically inside a `MultiProvider`:
 -->
-对于 [Provider]，提供者程序是小部件，因此放置在小部件树中，通常位于 `MultiProvider`：
+在 [Provider] 中，提供者程序就是 widget，所以要放在 widget 树里，一般放在 `MultiProvider` 中：
 
-```dart
+```dart no-analyze
 class Counter extends ChangeNotifier {
  ...
 }
@@ -56,24 +53,24 @@ With Riverpod, providers are **not** widgets. Instead they are plain Dart object
 Similarly, providers are defined outside of the widget tree, and instead are declared
 as global final variables.
 -->
-使用 Riverpod，提供者程序**不是**小部件。相反，它们是普通的 Dart 对象。  
-同样，提供者程序在小部件树之外定义，而且声明为全局 final 变量。
+而在 Riverpod 中，提供者程序**不是** widget，只是普通的 Dart 对象。  
+相应地，提供者程序也不在 widget 树中定义，而是声明为全局的 final 变量。
 
 <!---
 Also, for Riverpod to work, it is necessary to add a `ProviderScope` widget above the
 entire application. As such, the equivalent of the Provider example using Riverpod
 would be:
 -->
-此外，要使 Riverpod 正常工作，必须在整个应用程序上方添加一个小 `ProviderScope` 部件。
-因此，使用 Riverpod 和 Provider 示例等效的版本为：
+另外，要让 Riverpod 正常工作，需要在整个应用的最外层加上一个 `ProviderScope` widget。
+所以，上面的 Provider 示例改用 Riverpod 后是这样的：
 
 ```dart
-// provider 现在是顶级变量
+// 提供者程序现在是顶层变量
 final counterProvider = ChangeNotifierProvider<Counter>((ref) => Counter());
 
 void main() {
   runApp(
-    // 该小部件为整个项目启用了 Riverpod
+    // 这个 widget 为整个项目启用 Riverpod
     ProviderScope(
       child: MyApp(),
     ),
@@ -84,48 +81,50 @@ void main() {
 <!---
 Notice how the provider definition simply moved up a few lines.
 -->
-请注意，这个 ChangeNotifierProvider 的定义只是向上移动了几行。
+可以看到，提供者程序的定义只不过是往上挪了几行。
 
 :::info
+
 <!---
 Since with Riverpod providers are plain Dart objects, it is possible to use
 Riverpod without Flutter.  
 For example, Riverpod can be used to write command line applications.
 -->
-由于 Riverpod 的提供者程序是普通的 Dart 对象，因此可以在没有 Flutter 的情况下使用 Riverpod。  
-例如，Riverpod 可用于编写命令行应用程序。
+Riverpod 的提供者程序是普通的 Dart 对象，所以不用 Flutter 也能使用 Riverpod。  
+比如，可以用 Riverpod 来写命令行应用。
 :::
 
 <!---
 ## Reading providers: BuildContext
 -->
-## 读取提供者程序：使用 BuildContext
+## 读取提供者程序：BuildContext {#reading-providers-buildcontext}
 
 <!---
 With Provider, one way of reading providers is to use a Widget's `BuildContext`.
 -->
-使用 Provider 库，读取提供者程序的一种方法是使用 Widget 的 `BuildContext`。
+在 Provider 中，读取提供者程序的方式之一是通过 widget 的 `BuildContext`。
 
 <!---
 For example, if a provider was defined as:
 -->
-例如，如果 provider 定义为：
+例如，假设提供者程序是这样定义的：
 
-```dart
+```dart no-analyze
 Provider<Model>(...);
 ```
 
 <!---
 then reading it using [Provider] is done with:
 -->
-然后使用 [Provider] 读取它就可以这样做：
+那么用 [Provider] 读取它的写法是：
 
-```dart
+```dart no-analyze
 class Example extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Model model = context.watch<Model>();
 
+    return const Placeholder();
   }
 }
 ```
@@ -133,16 +132,17 @@ class Example extends StatelessWidget {
 <!---
 The equivalent in Riverpod would be:
 -->
-在 Riverpod 中的等效代码是：
+换成 Riverpod，对应的写法是：
 
 ```dart
-final modelProvider = Provider<Model>(...);
+final modelProvider = Provider<Model>((ref) => Model());
 
 class Example extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Model model = ref.watch(modelProvider);
 
+    return const Placeholder();
   }
 }
 ```
@@ -150,41 +150,48 @@ class Example extends ConsumerWidget {
 <!---
 Notice how:
 -->
-请注意：
+注意以下几点：
 
 <!---
 - Riverpod's snippet extends `ConsumerWidget` instead of `StatelessWidget`.
   That different widget type adds one extra parameter to our `build` function:
   `WidgetRef`.
 -->
-- Riverpod 的代码片段是扩展 `ConsumerWidget` 的，而不是 `StatelessWidget`。
-  不同的小部件类型为我们的 `build` 函数添加了一个额外的参数：`WidgetRef`。
+- Riverpod 的代码继承的是 `ConsumerWidget`，而不是 `StatelessWidget`。
+  换了这个 widget 类型后，`build` 函数会多出一个参数：`WidgetRef`。
 
 <!---
 - Instead of `BuildContext.watch`, in Riverpod we do `WidgetRef.watch`, using
   the `WidgetRef` which we obtained from `ConsumerWidget`.
 -->
-- 在 Riverpod 中我们使用 `WidgetRef.watch` 代替 `BuildContext.watch`，
-  `WidgetRef` 是我们从 `ConsumerWidget` 拿到的。
+- Riverpod 中不再调用 `BuildContext.watch`，而是用从 `ConsumerWidget` 拿到的
+  `WidgetRef` 调用 `WidgetRef.watch`。
 
 <!---
 - Riverpod does not rely on generic types. Instead it relies on the variable
   created using provider definition.
 -->
-- Riverpod 不依赖于泛型类型。相反，它依赖于使用提供者程序定义创建的变量。
+- Riverpod 不靠泛型类型来查找提供者程序，而是靠定义提供者程序时创建的那个变量。
 
 <!---
 Notice too how similar the wording is. Both Provider and Riverpod use the keyword
 "watch" to describe "this widget should rebuild when the value changes".
 -->
-还要注意措辞的相似程度。Provider 和 Riverpod 都使用关键字“watch”来描述“当值更改时，这里的小部件应重新生成”。
+还可以看到，两者的用词非常相似。Provider 和 Riverpod 都用“watch”这个关键字来表示
+“值变化时，这个 widget 要重建”。
 
 :::info
+
 <!---
 Riverpod uses the same terminology as Provider for reading providers.
 -->
-Riverpod 使用与 Provider 相同的术语来读取提供者程序。
+读取提供者程序时，Riverpod 沿用了和 Provider 一样的术语。
 
+<!---
+- `BuildContext.watch` -> `WidgetRef.watch`
+- `BuildContext.read` -> `WidgetRef.read`
+- `BuildContext.select` -> `WidgetRef.watch(myProvider.select)`
+-->
 - `BuildContext.watch` -> `WidgetRef.watch`
 - `BuildContext.read` -> `WidgetRef.read`
 - `BuildContext.select` -> `WidgetRef.watch(myProvider.select)`
@@ -194,46 +201,47 @@ The rules for `context.watch` vs `context.read` applies to Riverpod too:
 Inside the `build` method, use "watch". Inside click handlers and other events,
 use "read". When in need of filtering out values and rebuilds, use "select".
 -->
-`context.watch` 相对于 `context.read` 的规则也适用于 Riverpod：  
-在 `build` 方法中，使用 “watch”。在单击处理程序和其他事件中，使用 “read”。
-当需要过滤掉值并重新生成时，请使用 “select”。
+`context.watch` 和 `context.read` 的使用原则在 Riverpod 中同样适用：  
+在 `build` 方法里用“watch”；在点击回调等事件处理中用“read”；
+需要过滤掉不关心的值、减少重建时，用“select”。
 :::
 
 <!---
 ## Reading providers: Consumer
 -->
-## 读取提供者程序：使用 Consumer
+## 读取提供者程序：Consumer {#reading-providers-consumer}
 
 <!---
 Provider optionally comes with a widget named `Consumer` (and variants such as `Consumer2`)
 for reading providers.
 -->
-Provider 可以选择附带一个名为 `Consumer`（以及名为 `Consumer2` 的变体）的小部件，用于读取提供者程序。
+Provider 另外还提供了一个可选的 widget，名为 `Consumer`（以及 `Consumer2` 等变体），用来读取提供者程序。
 
 <!---
 `Consumer` is helpful as a performance optimization, by allowing more granular rebuilds
-of the widget tree - updating only the revelant widgets when the state changes:
+of the widget tree - updating only the relevant widgets when the state changes:
 -->
-`Consumer` 作为性能优化很有帮助，它允许对小部件树进行更精细的重建 - 在状态更改时仅更新相关的小部件：
+`Consumer` 可以用来优化性能：它能让 widget 树的重建粒度更细，状态变化时只更新相关的 widget：
 
 <!---
 As such, if a provider was defined as:
 -->
-因此，如果一个 provider 被定义为：
+所以，假设提供者程序是这样定义的：
 
-```dart
+```dart no-analyze
 Provider<Model>(...);
 ```
 
 <!---
 Provider allows reading that provider using `Consumer` with:
 -->
-Provider 允许使用 `Consumer` 读取这个 provider：
+在 Provider 中，可以这样用 `Consumer` 读取它：
 
-```dart
+```dart no-analyze
 Consumer<Model>(
   builder: (BuildContext context, Model model, Widget? child) {
 
+    return const Placeholder();
   }
 )
 ```
@@ -242,27 +250,28 @@ Consumer<Model>(
 Riverpod has the same principle. Riverpod, too, has a widget named `Consumer`
 for the exact same purpose.
 -->
-Riverpod 也有同样的原理。Riverpod 也有一个以完全相同功能的 `Consumer` 小部件。
+Riverpod 也是同样的思路，它同样有一个名为 `Consumer` 的 widget，用途完全一样。
 
 <!---
 If we defined a provider as:
 -->
-如果我们将一个 provider 定义为：
+假设这样定义一个提供者程序：
 
-```dart
-final modelProvider = Provider<Model>(...);
+```dart name=model_provider
+final modelProvider = Provider<Model>((ref) => Model());
 ```
 
 <!---
 Then using `Consumer` we could do:
 -->
-然后我们可以使用 `Consumer` 实现：
+那么可以这样使用 `Consumer`：
 
 ```dart
 Consumer(
   builder: (BuildContext context, WidgetRef ref, Widget? child) {
     Model model = ref.watch(modelProvider);
 
+    return const Placeholder();
   }
 )
 ```
@@ -271,31 +280,32 @@ Consumer(
 Notice how `Consumer` gives us a `WidgetRef` object. This is the same object
 as we saw in the previous part related to `ConsumerWidget`.
 -->
-注意 `Consumer` 是如何给我们一个 `WidgetRef` 对象。这与我们在上一部分中看到的 `ConsumerWidget` 与相关的对象相同。
+注意，`Consumer` 会提供一个 `WidgetRef` 对象，和前面介绍 `ConsumerWidget` 时看到的是同一种对象。
 
 <!---
 ### There is no `ConsumerN` equivalent in Riverpod
 -->
-### Riverpod 中没有 `ConsumerN` 等效的类
+### Riverpod 中没有与 `ConsumerN` 对应的 widget {#there-is-no-consumern-equivalent-in-riverpod}
 
 <!---
 Notice how pkg:Provider's `Consumer2`, `Consumer3` and such aren't needed nor missed in Riverpod.
 -->
-请注意，在 Riverpod 中不需要 pkg:Provider 的 `Consumer2`、`Consumer3` 等，也不要遗漏重构它们。
+在 Riverpod 中，pkg:Provider 的 `Consumer2`、`Consumer3` 等既用不着，也没人会想念。
 
 <!---
 With Riverpod, if you want to read values from multiple providers, you can simply write multiple `ref.watch` statements,
 like so:
 -->
-使用 Riverpod，如果要从多个提供者程序读取值，只需编写多个 ref.watch 语句即可，如下所示：
+在 Riverpod 中，要读取多个提供者程序的值，只要写多条 `ref.watch` 语句就行，比如：
 
 ```dart
 Consumer(
   builder: (context, ref, child) {
-    Model1 model = ref.watch(model1Provider);
-    Model2 model = ref.watch(model2Provider);
-    Model3 model = ref.watch(model3Provider);
+    Model1 model1 = ref.watch(model1Provider);
+    Model2 model2 = ref.watch(model2Provider);
+    Model3 model3 = ref.watch(model3Provider);
     // ...
+    return const Placeholder();
   }
 )
 ```
@@ -303,25 +313,25 @@ Consumer(
 <!---
 When compared to pkg:Provider's `ConsumerN` APIs, the above solution feels way less heavy and it should be easier to understand.
 -->
-与 pkg:Provider 的 `ConsumerN` API 相比，上述解决方案感觉不那么沉重，应该更容易理解。
+和 pkg:Provider 的 `ConsumerN` 系列 API 相比，上面的写法轻便得多，也更好理解。
 
 <!---
 ## Combining providers: ProxyProvider with stateless objects
 -->
-## 组合提供者程序：ProxyProvider 与无状态对象
+## 组合提供者程序：用 ProxyProvider 组合无状态对象 {#combining-providers-proxyprovider-with-stateless-objects}
 
 <!---
 When using Provider, the official way of combining providers is using the
 `ProxyProvider` widget (or variants such as `ProxyProvider2`).
 -->
-使用 Provider 时，组合提供者程序的官方方法是使用 `ProxyProvider` widget（或变体，例如 `ProxyProvider2`）。
+使用 Provider 时，组合提供者程序的官方做法是使用 `ProxyProvider` widget（或 `ProxyProvider2` 等变体）。
 
 <!---
 For example we may define:
 -->
-例如，我们可以定义：
+比如，可以这样定义：
 
-```dart
+```dart no-analyze
 class UserIdNotifier extends ChangeNotifier {
   String? userId;
 }
@@ -336,10 +346,10 @@ From there we have two options. We may combine `UserIdNotifier` to create a new
 "stateless" provider (typically an immutable value that possibly override ==).
 Such as:
 -->
-在这里我们有两个选择。我们可以组合 `UserIdNotifier` 创建一个新的“无状态”提供者程序 
-（通常是一个可能覆盖 == 的不可变值）。如：
+接下来有两种做法。第一种是组合 `UserIdNotifier`，创建一个新的“无状态”提供者程序
+（通常对外提供一个不可变的值，这个值可能重写了 ==）。例如：
 
-```dart
+```dart no-analyze
 ProxyProvider<UserIdNotifier, String>(
   update: (context, userIdNotifier, _) {
     return 'The user ID of the user is ${userIdNotifier.userId}';
@@ -351,14 +361,14 @@ ProxyProvider<UserIdNotifier, String>(
 This provider would automatically return a new `String` whenever
 `UserIdNotifier.userId` changes.
 -->
-每当 `UserIdNotifier.userId` 发生更改时，这个提供者程序都会自动返回新的 `String` 值。
+每当 `UserIdNotifier.userId` 变化，这个提供者程序都会自动返回一个新的 `String`。
 
 <!---
 We can do something similar in Riverpod, but the syntax is different.  
 First, in Riverpod, the definition of our `UserIdNotifier` would be:
 -->
-我们可以在 Riverpod 中做类似的事情，但语法不同。  
-首先，在 Riverpod 中，我们的 `UserIdNotifier` 定义是：
+在 Riverpod 中也能做到类似的事，只是语法不同。  
+首先，在 Riverpod 中，`UserIdNotifier` 是这样定义的：
 
 ```dart
 class UserIdNotifier extends ChangeNotifier {
@@ -375,9 +385,9 @@ final userIdNotifierProvider = ChangeNotifierProvider<UserIdNotifier>(
 <!---
 From there, to generate our `String` based on the `userId`, we could do:
 -->
-那样的话，要基于 `userId` 生成 `String`，我们可以这样做：
+接着，要根据 `userId` 生成 `String`，可以这样写：
 
-```dart
+```dart continued
 final labelProvider = Provider<String>((ref) {
   UserIdNotifier userIdNotifier = ref.watch(userIdNotifierProvider);
   return 'The user ID of the user is ${userIdNotifier.userId}';
@@ -387,7 +397,7 @@ final labelProvider = Provider<String>((ref) {
 <!---
 Notice the line doing `ref.watch(userIdNotifierProvider)`.
 -->
-请注意这行 ref.watch(userIdNotifierProvider) 做的事。
+注意 `ref.watch(userIdNotifierProvider)` 这一行。
 
 <!---
 This line of code tells Riverpod to obtain the content of the `userIdNotifierProvider`
@@ -395,10 +405,9 @@ and that whenever that value changes, `labelProvider` will be recomputed too.
 As such, the `String` emitted by our `labelProvider` will automatically update
 whenever the `userId` changes.
 -->
-这行代码告诉 Riverpod 获取 `userIdNotifierProvider` 的内容，
-并且每当该值发生变化时， `labelProvider` 也会重新计算。
-因此，每当 `userId` 更改时，
-我们 `labelProvider` 发出的 `String` 都会自动更新。
+这行代码让 Riverpod 去获取 `userIdNotifierProvider` 的内容，并且在这个值变化时，
+让 `labelProvider` 也重新计算。
+所以，只要 `userId` 一变，`labelProvider` 发出的 `String` 就会自动更新。
 
 <!---
 This `ref.watch` line should feel similar. This pattern was covered previously
@@ -406,29 +415,29 @@ when explaining [how to read providers inside widgets](#reading-providers-buildc
 Indeed, providers are now able to listen to other providers in the same way
 that widgets do.
 -->
-这行 `ref.watch` 应该感觉很熟悉。
-之前在解释[如何在小部件中读取提供者程序](#读取-providersbuildcontext)时已经介绍了这个模式。
-事实上，提供者程序现在能够与小部件以相同的方式监听其他提供者程序的改变。
+这行 `ref.watch` 你应该不陌生：前面讲[如何在 widget 中读取提供者程序](#reading-providers-buildcontext)时，
+已经介绍过这种写法。
+没错，现在提供者程序也能像 widget 那样监听其他提供者程序了。
 
 <!---
 ## Combining providers: ProxyProvider with stateful objects
 -->
-## 组合提供者程序：ProxyProvider 与有状态对象
+## 组合提供者程序：用 ProxyProvider 组合有状态对象 {#combining-providers-proxyprovider-with-stateful-objects}
 
 <!---
 When combining providers, another alternative use-case is to expose
 stateful objects, such as a `ChangeNotifier` instance.
 -->
-组合提供者程序时，另一个替代用例是公开有状态对象，例如 `ChangeNotifier` 实例。
+组合提供者程序的另一种场景，是对外提供有状态的对象，比如一个 `ChangeNotifier` 实例。
 
 <!---
 For that, we could use `ChangeNotifierProxyProvider` (or variants such as `ChangeNotifierProxyProvider2`).  
 For example we may define:
 -->
-为此，我们可以使用 `ChangeNotifierProxyProvider`（或变体，例如 `ChangeNotifierProxyProvider2`）。  
-例如，我们可以定义：
+这时可以使用 `ChangeNotifierProxyProvider`（或 `ChangeNotifierProxyProvider2` 等变体）。  
+比如，可以这样定义：
 
-```dart
+```dart no-analyze
 class UserIdNotifier extends ChangeNotifier {
   String? userId;
 }
@@ -442,10 +451,10 @@ ChangeNotifierProvider<UserIdNotifier>(create: (context) => UserIdNotifier()),
 Then, we can define a new `ChangeNotifier` that is based on `UserIdNotifier.userId`.
 For example we could do:
 -->
-然后，我们可以定义基于 `UserIdNotifier.userId` 的一个 `ChangeNotifier`。
-例如，我们可以这样做：
+然后，可以根据 `UserIdNotifier.userId` 定义一个新的 `ChangeNotifier`。
+例如：
 
-```dart
+```dart no-analyze
 class UserNotifier extends ChangeNotifier {
   String? _userId;
 
@@ -472,15 +481,15 @@ ChangeNotifierProxyProvider<UserIdNotifier, UserNotifier>(
 This new provider creates a single instance of `UserNotifier` (which is never re-constructed)
 and prints a string whenever the user ID changes.
 -->
-这个新提供者程序会创建一个 `UserNotifier` 实例（它永远不会重新构造），
-并在用户 ID 更改时打印一个字符串。
+这个新的提供者程序只会创建一个 `UserNotifier` 实例（之后不会再重新构造），
+并在用户 ID 变化时打印一行字符串。
 
 <!---
 Doing the same thing in provider is achieved differently.
 First, in Riverpod, the definition of our `UserIdNotifier` would be:
 -->
-在提供者程序中执行相同的操作是以不同的方式实现的。
-首先，在 Riverpod 中，我们的 `UserIdNotifier` 是这样定义的：
+在 Riverpod 中，实现同样功能的方式有所不同。
+首先，在 Riverpod 中，`UserIdNotifier` 是这样定义的：
 
 ```dart
 class UserIdNotifier extends ChangeNotifier {
@@ -491,15 +500,15 @@ class UserIdNotifier extends ChangeNotifier {
 
 final userIdNotifierProvider = ChangeNotifierProvider<UserIdNotifier>(
   (ref) => UserIdNotifier(),
-),
+);
 ```
 
 <!---
 From there, the equivalent to the previous `ChangeNotifierProxyProvider` would be:
 -->
-相比于上面 `ChangeNotifierProxyProvider` 的等价代码将是：
+接着，和前面的 `ChangeNotifierProxyProvider` 等价的写法是：
 
-```dart
+```dart continued
 class UserNotifier extends ChangeNotifier {
   String? _userId;
 
@@ -533,29 +542,28 @@ The core of this snippet is the `ref.listen` line.
 This `ref.listen` function is a utility that allows listening to a provider,
 and whenever the provider changes, executes a function.
 -->
-这个片段的核心是 `ref.listen` 这行代码。  
-这里的 `ref.listen` 函数是一个实用程序，它允许监听一个提供者程序，
-并在提供者程序更改时执行函数。
+这段代码的关键是 `ref.listen` 这一行。  
+`ref.listen` 是一个工具方法，用来监听某个提供者程序，并在这个提供者程序变化时执行一个函数。
 
 <!---
 The `previous` and `next` parameters of that function correspond to the
 last value before the provider changed and the new value after it changed.
 -->
-该函数的 `previous` 和 `next` 参数对应于提供者程序更改前的最后一个值和更改后的新值。
+这个函数的 `previous` 和 `next` 参数，分别对应提供者程序变化前的最后一个值，以及变化后的新值。
 
 <!---
 ## Scoping Providers vs `.family` + `.autoDispose`
 -->
-## 作用域提供者程序与 `.family` + `.autoDispose`
+## 提供者程序作用域与 `.family` + `.autoDispose` 的对比 {#scoping-providers-vs-family--autodispose}
 
 <!---
 In pkg:Provider, scoping was used for two things:
   - destroying state when leaving a page
   - having custom state per page
 -->
-在 pkg:Provider 中，作用域用于两件事：
-  - 离开页面时处置状态
-  - 每页具有自定义状态
+在 pkg:Provider 中，作用域有两个用途：
+  - 离开页面时销毁状态；
+  - 让每个页面拥有自己的状态。
 
 <!---
 Using scoping just to destroy state isn't ideal.  
@@ -563,58 +571,57 @@ The problem is that scoping doesn't work well over large applications.
 For example, state often is created in one page, but destroyed later in a different page after navigation.  
 This doesn't allow for multiple caches to be active over different pages.
 -->
-仅使用作用域来破坏状态并不理想。  
-问题在于，作用域在大型应用程序上效果不佳。  
-例如，状态通常在一个页面中创建，但在导航后稍后在另一个页面中处置。  
-这不允许多个缓存在不同的页面上处于活动状态。
+只为了销毁状态而使用作用域，并不是好办法。  
+问题在于，作用域在大型应用中不太好用。  
+例如，状态常常在一个页面中创建，却要等导航到另一个页面后才销毁。  
+这样一来，多个缓存就没法在不同页面中同时生效。
 
 <!---
 Similarly, the "custom state per page" approach quickly becomes difficult to handle if that state 
 needs to be shared with another part of the widget tree, 
 like you'd need with modals or a with a multi-step form.
 -->
-同样，如果需要与小部件树的另一部分共享状态，
-“自定义每个页面状态”的方法很快就会变得难以处理，
-就像你需要模态或多步骤表单一样。
+同样，如果状态需要和 widget 树的其他部分共享（比如模态框或多步骤表单就有这种需要），
+“每个页面拥有自己的状态”这种做法很快就会变得难以维护。
 
 <!---
 Riverpod takes a different approach: first, scoping providers is kind-of discouraged; second, 
 `.family` and `.autoDispose` are a complete replacement solution for this.
 -->
-Riverpod 采取了不同的方法：首先，不鼓励使用作用域提供者；
-其次， `.family` 和 `.autoDispose` 是完整的替代解决方案。
+Riverpod 的做法不一样：第一，不太提倡给提供者程序限定作用域；第二，
+`.family` 和 `.autoDispose` 可以完全取代作用域的这两种用途。
 
 <!---
 Within Riverpod, Providers marked as `.autoDispose` automatically destroy their state when they aren't used anymore.  
 When the last widget removing a provider is unmounted, Riverpod will detect this and destroy the provider.  
 Try using these two lifecycle methods in a provider to test this behavior:
 -->
-在 Riverpod 中，当一个提供者程序标记为 `.autoDispose` 在不再使用时会自动处置的状态。  
-当卸载最后一个删除提供者程序的小部件时，Riverpod 将检测到卸载并处置提供者程序。  
-尝试在提供者程序中使用以下两种生命周期方法来测试此行为：
+在 Riverpod 中，标记为 `.autoDispose` 的提供者程序不再被使用后，会自动销毁自己的状态。  
+使用某个提供者程序的最后一个 widget 被卸载时，Riverpod 会察觉到这一点，并销毁这个提供者程序。  
+可以在提供者程序里调用下面这两个生命周期方法，验证这一行为：
 
 ```dart
 ref.onCancel((){
-  print("我一个监听程序都没有了！");
+  print("No one listens to me anymore!");
 });
 ref.onDispose((){
-  print("如果我已经被定义为 `.autoDispose`，我将被处置！");
+  print("If I've been defined as `.autoDispose`, I just got disposed!");
 });
 ```
 
 <!---
 This inherently solves the "destroying state" problem.
 -->
-这从本质上解决了“破坏状态”问题。
+这一机制本身就解决了“销毁状态”的问题。
 
 <!---
 Also it is possible to mark a Provider as `.family` (and, at the same time, as `.autoDispose`).  
 This enables passing parameters to providers, which make multiple providers to be spawned and tracked internally.  
 In other words, when passing parameters, *a unique state is created per unique parameter*.
 -->
-此外，还可以将提供者程序标记为 `.family`（同时，也可以标记为 `.autoDispose`）。  
-这样就可以将参数传递给提供者程序，从而在内部生成和跟踪多个提供者程序。  
-换句话说，在传递参数时，*会为每个唯一参数创建一个唯一状态*。
+此外，还可以把提供者程序标记为 `.family`（同时也可以标记为 `.autoDispose`）。  
+这样就能给提供者程序传参，Riverpod 会在内部生成并跟踪多个提供者程序。  
+换句话说，传参时，*每个不同的参数都会对应一份独立的状态*。
 
 <AutoSnippet language="dart" {...family}></AutoSnippet>
 
@@ -623,31 +630,24 @@ In other words, when passing parameters, *a unique state is created per unique p
 This solves the "custom state per page" problem. Actually, there's another advantage: such state is no-longer bound to one specific page.  
 Instead, if a different page tries to access the same state, such page will be able to do so by just reusing the parameters.
 -->
-这解决了“每页自定义状态”问题。实际上，还有另一个优点：这种状态不再绑定到一个特定的页面。  
-相反，如果不同的页面尝试访问相同的状态，则该页面只需重用参数即可实现。
+这就解决了“每个页面拥有自己的状态”的问题。而且还有一个额外的好处：这份状态不再和某个特定页面绑定。  
+如果另一个页面想访问同一份状态，只要传入相同的参数就行。
 
 <!---
 In many ways, passing parameters to providers is equivalent to a Map key.  
 If the key is the same, the value obtained is the same. If it's a different key, a different state will be obtained.
 -->
-在许多方面，将参数传递给提供者程序等同于 Map 的键。  
-如果键相同，则获取的值相同。如果是不同的键，则将获得不同的状态。
+在很多方面，给提供者程序传参就相当于使用 Map 的键。  
+键相同，得到的值就相同；键不同，得到的就是另一份状态。
 
 [provider]: https://pub.dev/packages/provider
-[ref.watch]: /docs/concepts/reading#using-refwatch-to-observe-a-provider
-[ref.listen]: /docs/concepts/reading#using-reflisten-to-react-to-a-provider-change
 [autodispose]: /docs/concepts2/auto_dispose
 [workaround]: https://pub.dev/packages/provider#can-i-obtain-two-different-providers-using-the-same-type
-[.family modifier]: /docs/concepts/modifiers/family
 [keepAlive]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Ref/keepAlive.html
-[as these two features go hand-in-hand]: /docs/concepts/modifiers/family#prefer-using-autodispose-when-the-parameter-is-not-constant
-[simplification of logic]: /docs/concepts/modifiers/family#usage
 [we have to]: https://github.com/flutter/flutter/issues/128432
 [it turns out]: https://github.com/flutter/flutter/issues/106549
 [*can't* react when a consumer stops listening to them]: https://github.com/flutter/flutter/issues/106546
-[integrates well with Flutter]: /docs/concepts/reading#using-reflisten-to-react-to-a-provider-change
 [ChangeNotifierProvider]: https://pub.dev/documentation/hooks_riverpod/latest/legacy/ChangeNotifierProvider-class.html
-[Code generation]: /docs/about_code_generation
-[AsyncNotifiers]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/Notifier-class.html
-[combining Providers]: /docs/concepts/combining_providers
+[Code generation]: /docs/concepts/about_code_generation
+[AsyncNotifiers]: https://pub.dev/documentation/hooks_riverpod/latest/hooks_riverpod/AsyncNotifierProvider-class.html
 [global final variable]: /docs/concepts2/providers#creating-a-provider

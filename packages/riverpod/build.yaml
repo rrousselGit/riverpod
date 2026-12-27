@@ -1,0 +1,8 @@
+targets:
+  $default:
+    sources:
+      # example/ is its own package with its own builders (see example/build.yaml).
+      # Without this, running build_runner here also picks up the example's
+      # files and deletes its generated models.g.dart.
+      exclude:
+        - example/**

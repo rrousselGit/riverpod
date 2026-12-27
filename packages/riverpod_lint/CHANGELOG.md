@@ -1,3 +1,25 @@
+## Unreleased patch
+
+- Fixed `unsupported_provider_value` never reporting anything.
+- Fixed the `provider_dependencies` fix producing `@Riverpod(, dependencies: [...])`
+  on a `@Riverpod()` annotation without arguments.
+- Fixed "Wrap with ProviderScope" being offered only with the cursor on the
+  `const` or `new` keyword of a widget creation, not on its name.
+- Fixed "Wrap with Consumer" not being offered with the cursor on the `const`
+  or `new` keyword of a widget creation, or on the name of a named constructor,
+  and wrapping the enclosing widget when the cursor is on a type argument.
+- Removed `printDebugInfo`, an internal helper that nothing used.
+- Fixed converting a stateful widget to a stateless one keeping the
+  constructors of its State, the fields they assign, and overrides that only
+  call `super`, which do not compile in the widget.
+- Fixed converting a stateful widget to a stateless one when its State has
+  static members: the widget lost its `createState` but kept its State. The
+  static members now move to the widget, and references such as
+  `_MyState.value` become `MyWidget.value`.
+- Fixed converting a stateful widget to a stateless one turning `other.field`
+  into `field` when `other` is another instance of the widget. Only `widget.`
+  is now removed.
+
 ## 3.2.0 - 2026-11-06
 
 - Updated widget assists to recognize imports from `material_ui` and

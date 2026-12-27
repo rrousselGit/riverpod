@@ -1,0 +1,38 @@
+@TestFor.provider_dependencies
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/experimental/scope.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../test_annotation.dart';
+
+part 'indirectly_used.g.dart';
+
+@riverpod
+int root(Ref ref) => 0;
+
+@Riverpod(dependencies: [])
+int dep(Ref ref) => 0;
+
+@Riverpod(dependencies: [])
+int dep2(Ref ref) => 0;
+
+// Count the state too for determining if a dependency is unused
+@Dependencies([dep])
+class IndirectlyUsed extends ConsumerStatefulWidget {
+  IndirectlyUsed({super.key, this.child});
+  final Widget? child;
+
+  @override
+  IndirectlyUsedState createState() => IndirectlyUsedState();
+}
+
+class IndirectlyUsedState extends ConsumerState<IndirectlyUsed> {
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(depProvider);
+    return const Placeholder();
+  }
+}
