@@ -1,5 +1,7 @@
 ## Unreleased patch
 
+- Fix a paused provider reactivating its dependencies when rebuilt by an
+  explicit read (#5125). (thanks to @babyakd)
 - Fix the deprecation messages of `exists` pointing to `provider.exist`, which does not exist, instead of `provider.exists`. (thanks to @BiAksoy)
 - Fix the devtool failing to refresh when several tools inspect an application at the same time.
 - Fix debug builds slowing down as more providers are mounted: each devtool

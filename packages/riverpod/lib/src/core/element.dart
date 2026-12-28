@@ -226,7 +226,9 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
 
       final asyncSub = (
         cancel: subscription.cancel,
-        pause: subscription.pause,
+        pause: () {
+          if (!subscription.isPaused) subscription.pause();
+        },
         resume: subscription.resume,
         abort: subscription.cancel,
       );
@@ -239,14 +241,14 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   void onCancel() {
     super.onCancel();
 
-    _cancelSubscription?.pause?.call();
+    if (!isActive) _cancelSubscription?.pause?.call();
   }
 
   @override
   void onResume() {
     super.onResume();
 
-    _cancelSubscription?.resume?.call();
+    if (isActive) _cancelSubscription?.resume?.call();
   }
 
   ProviderDisposedException _missingLastValueError() {
@@ -690,6 +692,12 @@ depending on itself.
     try {
       buildState(ref);
 
+      // A read can rebuild a paused provider without adding a listener.
+      // Keep its new subscriptions inactive until a listener resumes.
+      if (!_didCancelOnce && hasNonWeakListeners && !isActive) {
+        _notifyCancel();
+      }
+
       visitListenables((listenable) {
         listenable.unlockNotification();
       });
@@ -1072,14 +1080,15 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
   }
 
   void onCancel() {
-    subscriptions?.forEach((sub) {
-      sub.impl.deactivate();
+    subscriptions?.toList().forEach((sub) {
+      // A callback may have resumed the provider, or even paused it again.
+      if (!isActive && !sub.closed && sub.impl.active) sub.impl.deactivate();
     });
   }
 
   void onResume() {
-    subscriptions?.forEach((sub) {
-      sub.impl.reactivate();
+    subscriptions?.toList().forEach((sub) {
+      if (isActive && !sub.closed && !sub.impl.active) sub.impl.reactivate();
     });
   }
 
@@ -1246,6 +1255,12 @@ $this''',
     );
   }
 
+  void _notifyCancel() {
+    _didCancelOnce = true;
+    _runCallbacks(container, ref?._onCancelListeners);
+    onCancel();
+  }
+
   void _onChangeSubscription(ProviderSubscription sub, void Function() apply) {
     final wasActive = isActive;
     final previousListenerCount = listenerCount;
@@ -1259,9 +1274,7 @@ $this''',
         onResume();
 
       case (wasActive: true, isActive: false):
-        _didCancelOnce = true;
-        _runCallbacks(container, ref?._onCancelListeners);
-        onCancel();
+        _notifyCancel();
 
       default:
       // No state change, so do nothing
