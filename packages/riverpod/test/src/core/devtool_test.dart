@@ -392,6 +392,29 @@ void main() {
       expect(devtool.frames.single.events, isEmpty);
     });
 
+    test('does not list the snapshot to fold the next frame', () async {
+      final container = ProviderContainer.test();
+      final provider = NotifierProvider<_TestNotifier, int>(_TestNotifier.new);
+      container.read(provider);
+      await _waitForDevtoolEvent();
+      final previous = devtool.frames.single;
+
+      container.read(provider.notifier).increment();
+      await _waitForDevtoolEvent();
+
+      // A snapshot lists its events when first read, from the state the
+      // snapshots share. Had the next frame been folded by reading the
+      // previous snapshot, that list would still hold the first state.
+      expect(
+        previous.events
+            .whereType<ProviderElementUpdateEvent>()
+            .single
+            .next
+            .state,
+        1,
+      );
+    });
+
     test('lists the events of a snapshot once', () async {
       final container = ProviderContainer.test();
       container.read(Provider((ref) => 0));
