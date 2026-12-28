@@ -7010,15 +7010,6 @@ baseline:
       - ref.onDispose(sub.cancel);
       + ;
     - |-
-      - await riverpodEval.waitUntil(
-      -   'RiverpodDevtool.instance._pendingFrame == null',
-      -   isAlive: isAlive,
-      - );
-      + ;
-    - |-
-      - 'RiverpodDevtool.instance._pendingFrame == null',
-      + '',
-    - |-
       - int startIndex = 0,
       + int startIndex = 1,
     - |-

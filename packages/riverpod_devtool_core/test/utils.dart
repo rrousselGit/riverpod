@@ -84,6 +84,16 @@ void testFakeAsync(String name, Future<void> Function(FakeTime time) body) {
   });
 }
 
+/// The line of `test/fixtures/app.dart` where `doubleProvider` reads the
+/// counter, which runs each time the counter changes.
+int doubleProviderBuildLine() {
+  final lines = File('test/fixtures/app.dart').readAsLinesSync();
+  return lines.indexWhere(
+        (line) => line.contains('ref.watch(counterProvider)'),
+      ) +
+      1;
+}
+
 /// The application of `test/fixtures/app.dart`, running in its own process.
 class TestApp {
   TestApp._(this._process, this.connection);
