@@ -288,6 +288,15 @@ extension NotifierPersistX<StateT, ValueT> on AnyNotifier<StateT, ValueT> {
             }
 
             final decoded = decode(value.data);
+
+            // The provider emitted data before the decoding completed. That
+            // data is more recent than the persisted one, so keep it. This
+            // also covers a provider that emitted data then started reloading
+            // or failed, as it still holds that data.
+            if (this case $AsyncNotifierBase(:final state)) {
+              if (state.hasValue && !state.isFromCache) return null;
+            }
+
             _setStateFromValue(decoded);
           }),
         );
