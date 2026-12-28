@@ -374,13 +374,16 @@ void main() {
     });
 
     test('folds each frame into the snapshot once', () async {
-      // Folding the whole snapshot again at each frame would take minutes
-      // here, one frame per disposed container, instead of about a second.
+      // Folding the whole snapshot again at each frame would take about a
+      // minute here, one frame per disposed container, instead of about a
+      // second. The gap has to stay wide: mutation testing gives a test 10 s
+      // on a loaded machine, and with 10,000 containers that folding took
+      // about as long, so it was caught on some days and not on others.
       final a = Provider((ref) => 0);
       final b = Provider((ref) => ref.watch(a));
       final c = Provider((ref) => ref.watch(b));
       final containers = [
-        for (var i = 0; i < 10000; i++) ProviderContainer()..read(c),
+        for (var i = 0; i < 20000; i++) ProviderContainer()..read(c),
       ];
       await _waitForDevtoolEvent();
       expect(devtool.frames.single.events, hasLength(4 * containers.length));

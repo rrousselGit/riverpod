@@ -1,15 +1,51 @@
 // The application that the tests inspect through its VM service.
 import 'dart:io';
 
+import 'dart:async';
+
 import 'package:riverpod/misc.dart';
 import 'package:riverpod/riverpod.dart';
+// To hold rebuilds, as Flutter does.
+import 'package:riverpod/src/framework.dart'
+    show InternalProviderContainer, Task, Vsync;
 
 class Counter extends Notifier<int> {
   @override
   int build() => 0;
 
   void increment() => state++;
+
+  /// Increments, with the providers that depend on this one rebuilt only
+  /// after [_heldRebuild], as Flutter rebuilds them at its next frame. The
+  /// frame of the change is published once they rebuilt: until then, the
+  /// devtool has to wait for it.
+  void incrementWithHeldRebuild() {
+    final vsyncs = ref.container.scheduler.flutterVsyncs;
+    vsyncs.add(_heldRebuild);
+    try {
+      state++;
+    } finally {
+      vsyncs.remove(_heldRebuild);
+    }
+  }
 }
+
+/// Runs the rebuilds of providers some time later, unlike a microtask or a
+/// timer of no duration, which run before the devtool can ask for frames.
+final class _HeldRebuild implements Vsync {
+  const _HeldRebuild();
+
+  void Function() _later(Task task) =>
+      Timer(const Duration(milliseconds: 300), task.call).cancel;
+
+  @override
+  void Function()? scheduleRefresh(Task task) => _later(task);
+
+  @override
+  void Function()? scheduleDispose(Task task) => _later(task);
+}
+
+const _heldRebuild = _HeldRebuild();
 
 final counterProvider = NotifierProvider<Counter, int>(
   Counter.new,
