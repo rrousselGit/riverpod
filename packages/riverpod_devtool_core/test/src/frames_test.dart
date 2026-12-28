@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:riverpod/src/internals.dart' as internals;
 import 'package:riverpod_devtool_core/src/frames.dart';
 import 'package:riverpod_devtool_core/src/vm_service.dart';
 import 'package:test/test.dart';
+import 'package:vm_service/vm_service.dart'
+    show EventKind, EventStreams, RPCError, Success;
 
 import '../utils.dart';
 
@@ -210,8 +215,52 @@ void main() {
       }
 
       final before = int.parse((await state())!);
+
+      // Holds the frame of the change: doubleProvider watches the counter, and
+      // the frame is only published once it has rebuilt.
+      final service = app.connection.service;
+      final isolateId = app.connection.isolate!.id!;
+      await service
+          .streamListen(EventStreams.kDebug)
+          .catchError(
+            (Object _) => Success(),
+            test: (error) => error is RPCError,
+          );
+      final paused = service.onDebugEvent.firstWhere(
+        (event) => event.kind == EventKind.kPauseBreakpoint,
+      );
+      final breakpoint = await service.addBreakpointWithScriptUri(
+        isolateId,
+        Uri.file(File('test/fixtures/app.dart').absolute.path).toString(),
+        doubleProviderBuildLine(),
+      );
+      var held = true;
+      Future<void> release() async {
+        if (!held) return;
+        held = false;
+        await service.removeBreakpoint(isolateId, breakpoint.id!);
+        await service.resume(isolateId);
+      }
+
+      // Other tests use the same application.
+      addTearDown(release);
       await container.increment();
-      await container.read(framesProvider.notifier).sync();
+      await paused;
+
+      var syncedWhileHeld = false;
+      final synced = container.read(framesProvider.notifier).sync();
+      unawaited(synced.then((_) => syncedWhileHeld = true));
+      // Long enough for a sync that does not wait to be done, and shorter than
+      // the 2 s that sync waits for a frame at most.
+      await Future<void>.delayed(const Duration(seconds: 1));
+      expect(
+        syncedWhileHeld,
+        isFalse,
+        reason: 'sync did not wait for the frame',
+      );
+
+      await release();
+      await synced;
 
       expect(await state(), '${before + 1}');
     });
