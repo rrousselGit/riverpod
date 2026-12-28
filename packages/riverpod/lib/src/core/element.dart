@@ -777,7 +777,7 @@ depending on itself.
 
     _dependencyMayHaveChanged = false;
 
-    visitAncestors((element) => element.flush());
+    _visitAncestors((element) => element.flush(), includeWeak: false);
   }
 
   // Hook for async provider to init state with AsyncLoading
@@ -1470,20 +1470,25 @@ $this''',
   /// If this provider both [Ref.watch] and [Ref.listen] an element, or if it
   /// [Ref.listen] multiple times to an element, that element may be visited multiple times.
   void visitAncestors(void Function(ProviderElement element) visitor) {
-    if (subscriptions case final subscriptions?) {
+    _visitAncestors(visitor, includeWeak: true);
+  }
+
+  void _visitAncestors(
+    void Function(ProviderElement element) visitor, {
+    required bool includeWeak,
+  }) {
+    void visitSubscriptions(List<ProviderSubscription>? subscriptions) {
+      if (subscriptions == null) return;
       for (var i = 0; i < subscriptions.length; i++) {
         final sub = subscriptions[i];
+        if (!includeWeak && sub.weak) continue;
 
         if (sub.impl._listenedElement case final element?) visitor(element);
       }
     }
-    if (_inactiveSubscriptions case final inactiveSubscriptions?) {
-      for (var i = 0; i < inactiveSubscriptions.length; i++) {
-        final sub = inactiveSubscriptions[i];
 
-        if (sub.impl._listenedElement case final element?) visitor(element);
-      }
-    }
+    visitSubscriptions(subscriptions);
+    visitSubscriptions(_inactiveSubscriptions);
   }
 }
 

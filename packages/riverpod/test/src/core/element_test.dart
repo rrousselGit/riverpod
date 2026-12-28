@@ -917,6 +917,22 @@ void main() {
     );
 
     group('visitAncestors', () {
+      test('includes weak ref.listen subscriptions', () {
+        final container = ProviderContainer.test();
+        final provider = Provider((ref) => 0);
+        final dependent = Provider((ref) {
+          ref.listen(provider, (_, _) {}, weak: true);
+        });
+
+        container.read(dependent);
+        container.read(provider);
+
+        final ancestors = <ProviderElement>[];
+        container.readProviderElement(dependent).visitAncestors(ancestors.add);
+
+        expect(ancestors, [container.readProviderElement(provider)]);
+      });
+
       test('includes inactive subscriptions', () async {
         final container = ProviderContainer.test();
         final provider = Provider<void>((ref) => 0);
@@ -1782,6 +1798,33 @@ void main() {
         expect(container.read(provider), 2);
         expect(nestedReads, [2, 2]);
         expect(buildCount, 2);
+      });
+
+      test('does not rebuild a dirty provider only listened weakly', () async {
+        // Regression test for https://github.com/rrousselGit/riverpod/issues/5144
+        final container = ProviderContainer.test();
+        final dep = NotifierProvider(() => SettableNotifier((ref) => 0));
+        var sourceBuilds = 0;
+        final source = Provider<int>((ref) {
+          ref.watch(dep);
+          return ++sourceBuilds;
+        });
+        final owner = Provider<void>(
+          (ref) => ref.listen(source, (_, _) {}, weak: true),
+        );
+
+        container.listen(owner, (_, _) {});
+        container.listen(source, (_, _) {}).close();
+        await container.pump();
+        expect(sourceBuilds, 1);
+
+        container.read(dep.notifier).state++;
+        await container.pump();
+        expect(sourceBuilds, 1);
+
+        container.read(owner);
+
+        expect(sourceBuilds, 1);
       });
     });
 
