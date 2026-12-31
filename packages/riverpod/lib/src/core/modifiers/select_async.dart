@@ -46,43 +46,45 @@ final class _AsyncSelector<InputT, OutputT>
     Completer<OutputT>? selectedCompleter;
     Future<OutputT>? selectedFuture;
 
-    void emitData(OutputT data, {required bool callListeners}) {
+    void emitData(OutputT data, {required bool notifyFirst}) {
       final previousFuture = selectedFuture;
       if (selectedCompleter != null) {
+        final future = selectedFuture!;
         selectedCompleter!.complete(data);
         selectedCompleter = null;
+        if (notifyFirst && !providerSub.closed) {
+          providerSub._notifyData(null, future);
+        }
       } else {
         if (providerSub.closed) return;
 
         selectedFuture = Future.value(data);
-        if (callListeners) {
-          providerSub._notifyData(previousFuture, selectedFuture!);
-        }
+        providerSub._notifyData(previousFuture, selectedFuture!);
       }
     }
 
-    void emitError(
-      Object err,
-      StackTrace stack, {
-      required bool callListeners,
-    }) {
+    void emitError(Object err, StackTrace stack, {required bool notifyFirst}) {
       final error = ProviderException(err, stack);
       final previousFuture = selectedFuture;
       if (selectedCompleter != null) {
+        final future = selectedFuture!;
         selectedCompleter!.completeError(error, stack);
         selectedCompleter = null;
+        if (providerSub.closed) {
+          future.ignore();
+        } else if (notifyFirst) {
+          providerSub._notifyData(null, future);
+        }
       } else {
         if (providerSub.closed) return;
 
         selectedFuture = Future.error(error, stack);
-        if (callListeners) {
-          providerSub._notifyData(previousFuture, selectedFuture!);
-        }
+        providerSub._notifyData(previousFuture, selectedFuture!);
       }
     }
 
     Future<InputT> listenedFuture;
-    void playValue(Future<InputT> newFuture, {bool callListeners = true}) {
+    void playValue(Future<InputT> newFuture, {bool notifyFirst = false}) {
       void onLoading() {
         if (selectedFuture == null) {
           // The first time a future is emitted
@@ -107,13 +109,13 @@ final class _AsyncSelector<InputT, OutputT>
           switch (newSelectedValue) {
             case $ResultData():
               if (newSelectedValue != lastSelectedValue) {
-                emitData(newSelectedValue.value, callListeners: callListeners);
+                emitData(newSelectedValue.value, notifyFirst: notifyFirst);
               }
             case $ResultError():
               emitError(
                 newSelectedValue.error,
                 newSelectedValue.stackTrace,
-                callListeners: callListeners,
+                notifyFirst: notifyFirst,
               );
           }
 
@@ -122,7 +124,7 @@ final class _AsyncSelector<InputT, OutputT>
         onError: (Object err, StackTrace stack) {
           // A new future has been emitted since, ignore
           if (listenedFuture != newFuture) return;
-          emitError(err, stack, callListeners: callListeners);
+          emitError(err, stack, notifyFirst: notifyFirst);
 
           // Error in the provider, it should've already been propagated
           // so no need to pollute the stack
@@ -133,19 +135,25 @@ final class _AsyncSelector<InputT, OutputT>
 
     final sub = future._addListener(
       node,
-      (prev, input) => playValue(input),
+      (prev, input) => playValue(input, notifyFirst: weak),
       weak: weak,
       onDependencyMayHaveChanged: onDependencyMayHaveChanged,
       onError: onError,
     );
 
-    playValue(switch (sub.readSafe()) {
-      $ResultData<Future<InputT>>() && final d => d.value,
-      $ResultError<Future<InputT>>() && final d => Future.error(
-        d.error,
-        d.stackTrace,
-      )..ignore(),
-    }, callListeners: false);
+    // Reading a weak subscription would initialize the provider, so only
+    // strong listeners read the initial future here.
+    final initial = weak ? null : sub.readSafe();
+    if (initial != null) {
+      playValue(switch (initial) {
+        $ResultData<Future<InputT>>() && final d => d.value,
+
+        $ResultError<Future<InputT>>() && final d => Future.error(
+          d.error,
+          d.stackTrace,
+        )..ignore(),
+      });
+    }
 
     return providerSub =
         ExternalProviderSubscription<Future<InputT>, Future<OutputT>>.fromSub(
@@ -157,6 +165,12 @@ final class _AsyncSelector<InputT, OutputT>
             final result = sub.readSafe();
             if (result case $ResultError(:final error, :final stackTrace)) {
               return $Result.error(error, stackTrace);
+            }
+
+            // An already initialized provider may not notify a weak listener
+            // when read, so initialize the selected future lazily.
+            if (selectedFuture == null) {
+              playValue(result.value!);
             }
 
             return $ResultData(selectedFuture!);
