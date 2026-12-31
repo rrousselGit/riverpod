@@ -66,6 +66,16 @@ void main() {
         'key': {'type': 'String', 'value': 'nan'},
         'value': {'type': 'double', 'value': 'NaN'},
       });
+      // Each level is one less deep: the values of the map are not opened.
+      expect((map['entries']! as List)[1], {
+        'key': {'type': 'String', 'value': 'big'},
+        'value': {
+          'type': 'List',
+          'size': 150,
+          'truncated': true,
+          'path': [3],
+        },
+      });
     });
 
     test('describes values without children', () async {
